@@ -1,0 +1,86 @@
+.el-menu-vertical-demo:not(.el-menu--collapse) {
+  width: 200px;
+  min-height: 400px;
+}
+
+.el-menu {
+  border-right: none;
+}
+
+.el-table td,
+.el-table th {
+  text-align: center;
+}
+
+.el-submenu__title,
+.el-menu-item {
+  height: 48px;
+  line-height: 48px;
+  color: #333854;
+  font-size: 12px;
+}
+
+.el-submenu__title i,
+.el-menu-item i {
+  color: #333854;
+  font-size: 18px;
+}
+
+.is-opened .el-submenu__title,
+.is-active .el-submenu__title {
+  color: #3a8ee6;
+}
+
+.is-opened .el-submenu__title i,
+.is-active .el-submenu__title i {
+  color: #3a8ee6;
+}
+
+.el-input__inner,
+.el-button {
+  border-radius: 0;
+}
+
+.el-menu-item.is-active,
+.el-menu-item.is-active {
+  color: #3a8ee6;
+}
+
+.el-menu-item.is-active i,
+.el-menu-item.is-active i {
+  color: #3a8ee6;
+}
+
+.icon_svg {
+  height: 21.6px;
+  width: 21.6px;
+  cursor: pointer;
+}
+
+.cell i {
+  font-size: 12px;
+}
+
+.el-pagination .el-select .el-input .el-input__inner {
+  height: 23px;
+  line-height: 23px;
+  border-radius: 0;
+}
+
+.el-button--mini.is-circle {
+  padding: 6px;
+}
+
+.el-menu-item-group__title {
+  padding: 0;
+}
+
+.el-form-item__label,
+.el-input--small,
+.el-select-dropdown__item {
+  font-size: 12px !important;
+}
+
+.el-divider--horizontal {
+  margin: 16px 0 24px 0;
+}

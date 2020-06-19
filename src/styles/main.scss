@@ -1,0 +1,18 @@
+@import"./el.scss";
+@import"./unitl.scss";
+
+body {
+  margin: 0;
+  font-size: $font_size;
+
+  i {
+    cursor: pointer;
+    font-size: $icon_size;
+  }
+}
+
+.el-checkbox__label,
+.el-link,
+.el-radio__label {
+  font-size: 12px;
+}
