@@ -1180,6 +1180,7 @@
                 '<span class="lnk"' + (curRole === 'city' ? ' style="color:#c3c8d0"' : '') + ' onclick="playAdmin(\'' + d.id + '\')">播 放</span>' +
                 '<span class="lnk" onclick="togglePushMenu(event, \'' + d.id + '\')">平台推送<span class="caret">▾</span></span>' +
                 '<span class="lnk" onclick="toggleMoreMenu(event, \'' + d.id + '\')">更 多<span class="caret">▾</span></span>' +
+                '<span class="lnk" style="color:#e5484d" onclick="deleteDevice(\'' + d.id + '\')">删 除</span>' +
                 '</div></td>' +
                 '</tr>';
         }).join('') || '<tr><td colspan="14" style="text-align:center;color:#99a0ab;padding:40px;">暂无符合条件的设备</td></tr>';
@@ -1667,6 +1668,23 @@
             if (d) return d;
         }
         return null;
+    }
+    /* 删除设备：平台 / 地市 / 企业可用，总部只读（入口不渲染） */
+    function deleteDevice(id) {
+        var d = findDevice(id);
+        if (!d) return;
+        __pcConfirm('删除设备', '删除后设备将移出列表，并同步释放资源包关联。确定删除「' + d.name + '」？', function () {
+            devices = devices.filter(function (x) { return x.id !== id; });
+            groups.forEach(function (g) {
+                g.devices = g.devices.filter(function (x) { return x.id !== id; });
+            });
+            if (adminPlaying === id) adminPlaying = null;
+            if (currentEntDeviceId === id) { currentEntDeviceId = null; currentEntDevice = null; }
+            renderAdminTable(true);
+            renderEntTree();
+            renderEntBody();
+            __pcToast('已删除设备：' + d.name, 'success');
+        });
     }
     function findPushDevice(id) {
         var ent2iewEl = document.getElementById('ent2iew');
@@ -2505,6 +2523,7 @@
                 '<span class="lnk" onclick="playDevice(' + currentGroup + ',' + i + ')">播 放</span>' +
                 '<span class="lnk" onclick="togglePushMenu(event, \'' + d.id + '\')">平台推送<span class="caret">▾</span></span>' +
                 '<span class="lnk" onclick="toggleMoreMenu(event, \'' + d.id + '\')">更 多<span class="caret">▾</span></span>' +
+                '<span class="lnk" style="color:#e5484d" onclick="deleteDevice(\'' + d.id + '\')">删 除</span>' +
                 '</div></td>' +
                 '</tr>';
         }).join('') || '<tr><td colspan="14" style="text-align:center;color:#99a0ab;padding:40px;">' +
