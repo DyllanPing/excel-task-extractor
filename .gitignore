@@ -30,3 +30,8 @@ logs/
 *.log
 .DS_Store
 Thumbs.db
+
+# 工具技能（模板工作区不入库）
+工具/禅道文档生成/.trae/*
+!工具/禅道文档生成/.trae/skills/
+!工具/禅道文档生成/.trae/skills/**

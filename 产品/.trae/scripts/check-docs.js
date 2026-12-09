@@ -75,12 +75,10 @@ for (const d of versionDirs) {
   const xlsx = files.filter((f) => /功能清单.*\.xlsx$/.test(f));
   if (xlsx.length > 1) err(`功能清单同义文件不唯一: ${d} -> ${xlsx.join(' | ')}`);
   for (const f of xlsx) {
-    if (!new RegExp(`^AI商企视界V${ver.replace(/\./g, '\\.')}功能清单\\.xlsx$`).test(f)) {
-      warn(`功能清单命名不规范: ${d}/02-需求/${f}`);
-    }
+    if (f !== '功能清单.xlsx') warn(`功能清单命名不规范（应为 功能清单.xlsx）: ${d}/02-需求/${f}`);
   }
   for (const f of files.filter((x) => /^产品需求文档PRD.*\.md$/.test(x))) {
-    if (!new RegExp(`_v${ver.replace(/\./g, '\\.')}\\.md$`).test(f)) warn(`PRD 命名不规范: ${d}/02-需求/${f}`);
+    if (f !== '产品需求文档PRD.md') warn(`PRD 命名不规范（应为 产品需求文档PRD.md）: ${d}/02-需求/${f}`);
   }
 }
 

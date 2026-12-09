@@ -44,12 +44,11 @@ function stage1(dir) {
   return { ok: hit.length > 0, detail: hit.length ? `入口 ${hit.length} 个` : '缺 prototype 入口页' };
 }
 
-function stage2(dir, ver) {
+function stage2(dir) {
   const p = path.join(dir, '02-需求');
-  const v = ver.replace(/^v/, '');
   const need = [
-    [`功能清单`, (f) => new RegExp(`^AI商企视界V${v.replace(/\./g, '\\.')}功能清单\\.xlsx$`).test(f)],
-    [`产品需求文档PRD`, (f) => new RegExp(`^产品需求文档PRD_v${v.replace(/\./g, '\\.')}\\.md$`).test(f)],
+    [`功能清单.xlsx`, (f) => f === '功能清单.xlsx'],
+    [`产品需求文档PRD.md`, (f) => f === '产品需求文档PRD.md'],
     [`原型.md`, (f) => f === '原型.md'],
   ];
   const miss = need.filter(([, re]) => !has(p, re)).map(([n]) => n);
@@ -62,25 +61,25 @@ function stage3(dir) {
   return { ok, detail: ok ? '发版公告已定稿' : '缺 发版公告.md' };
 }
 
-function stage4(dir, ver) {
+function stage4(dir) {
   const p = path.join(dir, '04-交付');
-  const v = ver.replace(/^v/, '');
   const need = [
-    [`任务书`, (f) => /任务书.*\.xlsx$/.test(f) && f.includes(v)],
-    [`产品需求规格说明书`, (f) => /产品需求规格说明书.*\.docx$/.test(f)],
-    [`评审报告`, (f) => /评审报告.*\.xlsx$/.test(f)],
-    [`功能清单正式版`, (f) => /功能清单.*\.xlsx$/.test(f)],
-    [`用户操作手册`, (f) => /用户操作手册.*\.docx$/.test(f)],
+    [`任务书.xlsx`, (f) => f === '任务书.xlsx'],
+    [`产品需求规格说明书.docx`, (f) => f === '产品需求规格说明书.docx'],
+    [`评审报告.xlsx`, (f) => f === '评审报告.xlsx'],
+    [`功能清单-禅道.xlsx`, (f) => f === '功能清单-禅道.xlsx'],
+    [`用户操作手册（PC端）.docx`, (f) => f === '用户操作手册（PC端）.docx'],
+    [`用户操作手册（移动端）.docx`, (f) => f === '用户操作手册（移动端）.docx'],
   ];
-  const miss = need.filter(([, re]) => !has(p, re)).map(([n]) => n);
-  return { ok: miss.length === 0, detail: miss.length ? `缺 ${miss.length} 项` : '五件套齐全', miss };
+  const miss = need.filter(([, test]) => !has(p, test)).map(([n]) => n);
+  return { ok: miss.length === 0, detail: miss.length ? `缺 ${miss.length} 项` : '六件套齐全', miss };
 }
 
 const NEXT = {
   1: '先补齐 01-原型/prototype 入口页与页面清单',
   2: '运行 bizvision-version-docs 生成 02-需求 三件套',
   3: '运行 bizvision-release-notes 生成 03-发版/发版公告.md',
-  4: '运行 bizvision-chandao-docs 生成 04-交付 五件套',
+  4: '运行 bizvision-chandao-docs 生成 04-交付 六件套',
 };
 
 let violations = 0;
@@ -88,7 +87,7 @@ const lines = [];
 
 for (const ver of versions) {
   const dir = path.join(ROOT, ver);
-  const s = [stage1(dir), stage2(dir, ver), stage3(dir, ver), stage4(dir, ver)];
+  const s = [stage1(dir), stage2(dir), stage3(dir), stage4(dir)];
   const names = ['01-原型', '02-需求', '03-发版', '04-交付'];
   const firstBad = s.findIndex((x) => !x.ok);
 
@@ -115,7 +114,7 @@ for (const ver of versions) {
 if (onlyNext) {
   const ver = versions[versions.length - 1];
   const dir = path.join(ROOT, ver);
-  const s = [stage1(dir), stage2(dir, ver), stage3(dir, ver), stage4(dir, ver)];
+  const s = [stage1(dir), stage2(dir), stage3(dir), stage4(dir)];
   const i = s.findIndex((x) => !x.ok);
   if (i < 0) console.log(`${ver}：四阶全部完成`);
   else console.log(`${ver}：当前 [${i + 1}] ${['01-原型', '02-需求', '03-发版', '04-交付'][i]} 未完成（${s[i].detail}）\n下一步：${NEXT[i + 1]}`);

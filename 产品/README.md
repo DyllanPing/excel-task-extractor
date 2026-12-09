@@ -50,7 +50,7 @@
 | 01-原型 | 入口页可打开，页面清单与文件一致 | 补齐 prototype 入口页 |
 | 02-需求 | 功能清单 xlsx + PRD + 原型.md 齐全 | 运行 bizvision-version-docs |
 | 03-发版 | `发版公告.md` 条目可回溯功能清单 | 运行 bizvision-release-notes |
-| 04-交付 | 禅道 5 件套齐全、版本号一致 | 运行 bizvision-chandao-docs |
+| 04-交付 | 禅道 6 件套齐全、版本号一致 | 运行 bizvision-chandao-docs |
 
 每完成一阶先跑门禁：
 
