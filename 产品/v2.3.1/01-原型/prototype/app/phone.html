@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI商企视界 · APP 原型</title>
     <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/req-panel.css">
     <style>
         /* ============================================================
            演示资产：APP 完整手机模拟（勿删 / 勿弱化）
@@ -79,11 +80,26 @@
                 var cs = getComputedStyle(document.documentElement);
                 var W = parseFloat(cs.getPropertyValue("--phone-w")) || 390;
                 var H = parseFloat(cs.getPropertyValue("--phone-h")) || 844;
-                var s = Math.min(1, (innerHeight - 88) / H, (innerWidth - 88) / W);
+                /* 需求面板展开时，让出左侧宽度后重新等比缩放 */
+                var panelW = document.body.classList.contains("reqp-open")
+                    ? (parseFloat(cs.getPropertyValue("--reqp-w")) || 0) : 0;
+                var s = Math.min(1, (innerHeight - 88) / H, (innerWidth - 88 - panelW) / W);
                 document.documentElement.style.setProperty("--s", s.toFixed(3));
             }
             fit();
             addEventListener("resize", fit);
+        })();
+    </script>
+    <script src="../js/requirements-map.js"></script>
+    <script src="../js/req-panel.js"></script>
+    <script>
+        (function () {
+            var frame = document.getElementById("appFrame");
+            if (!frame) return;
+            /* 手机壳内页面跳转不刷新外层，iframe 每次加载后同步需求面板 */
+            frame.addEventListener("load", function () {
+                if (window.ReqPanel) window.ReqPanel.refresh();
+            });
         })();
     </script>
 </body>

@@ -13,6 +13,20 @@
 
         topLabels: { home: "首页", video: "视频设备", resource: "视频资源包", patrol: "巡店管家", account: "账号管理" },
 
+        /* 需求树专用：页面名 → 原型文件 + 目录归属（l1/l2）+ 角色可见性判断依据
+         * top/side 对应 js/site.js 的 PC_ROLES；APP 页面用 roles 显式声明可见角色 */
+        pageFiles: {
+            "告警查询": { file: "alarm-list.html", top: "patrol", side: "alarmlist", l1: "巡店管家", l2: "告警与工单" },
+            "自动建单配置": { file: "alarm-work-order-config.html", top: "patrol", side: "autoconfig", l1: "巡店管家", l2: "告警与工单" },
+            "工单详情": { file: "work-order-detail.html", top: "patrol", side: "workorders", l1: "巡店管家", l2: "工单管理" },
+            "工单管理": { file: "work-orders.html", top: "patrol", side: "workorders", l1: "巡店管家", l2: "工单管理" },
+            "用户列表": { file: "roles.html", top: "patrol", side: "users", l1: "巡店管家", l2: "巡店配置" },
+            "视频设备": { file: "video-device.html", top: "video", l1: "视频设备", l2: "算法配置" },
+            "告警转工单确认页": { file: "alarm-to-order.html", roles: ["enterprise"], l1: "告警转工单", l2: "告警详情" },
+            "待办工单详情": { file: "order-detail.html", roles: ["enterprise"], l1: "工单", l2: "工单详情" },
+            "无独立页面（登录提示）": { file: "login.html", roles: ["enterprise", "supervisor"], l1: "账号", l2: "登录拦截" }
+        },
+
         reqs: [
             {
                 no: 1, platform: "后端", tops: ["patrol"],

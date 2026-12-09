@@ -13,6 +13,28 @@
 
         topLabels: { home: "首页", video: "视频设备", warn: "智能预警", resource: "视频资源包", analysis: "统计分析", patrol: "巡店管家", account: "账号管理" },
 
+        /* 需求树专用：页面名 → 原型文件 + 目录归属（l1/l2）+ 角色可见性判断依据
+         * top/side 对应 js/site.js 的 PC_ROLES；APP 页面用 roles 显式声明可见角色 */
+        pageFiles: {
+            "首页": { file: "index.html", top: "home", l1: "首页", l2: "总部账号" },
+            "账号管理": { file: "account-management.html", top: "account", l1: "账号管理", l2: "总部账号" },
+            "视频设备": { file: "video-device.html", top: "video", l1: "视频设备", l2: "总部视图" },
+            "视频资源包": { file: "resource-package.html", top: "resource", l1: "视频资源包", l2: "总部视图" },
+            "巡店管家": { file: "report-overview.html", top: "patrol", side: "overview", l1: "巡店管家", l2: "经营报表" },
+            "点检配置": { file: "inspection-config.html", top: "patrol", side: "inspection", l1: "巡店管家", l2: "点检配置" },
+            "门店管理": { file: "store-management.html", top: "patrol", side: "storemgmt", l1: "巡店管家", l2: "门店管理" },
+            "用户列表": { file: "roles.html", top: "patrol", side: "users", l1: "巡店管家", l2: "用户列表" },
+            "报表总览": { file: "report-overview.html", top: "patrol", side: "overview", l1: "巡店管家", l2: "经营报表" },
+            "日报表": { file: "report-period.html", period: "day", top: "patrol", side: "day", l1: "巡店管家", l2: "经营报表" },
+            "周报表": { file: "report-period.html", period: "week", top: "patrol", side: "week", l1: "巡店管家", l2: "经营报表" },
+            "月报表": { file: "report-period.html", period: "month", top: "patrol", side: "month", l1: "巡店管家", l2: "经营报表" },
+            "年报表": { file: "report-period.html", period: "year", top: "patrol", side: "year", l1: "巡店管家", l2: "经营报表" },
+            "店铺对比": { file: "report-store-compare.html", top: "patrol", side: "storecmp", l1: "巡店管家", l2: "经营报表" },
+            "区域对比": { file: "report-area-compare.html", top: "patrol", side: "areacmp", l1: "巡店管家", l2: "经营报表" },
+            "节假日报表": { file: "report-holiday.html", top: "patrol", side: "holiday", l1: "巡店管家", l2: "经营报表" },
+            "APP 添加设备": { file: "camera-list.html", roles: ["enterprise"], l1: "视频设备", l2: "设备接入" }
+        },
+
         reqs: [
             {
                 no: 1, platform: "后端", tops: ["account"],
