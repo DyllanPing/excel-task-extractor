@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+/**
+ * check-docs.js — AI商企视界 机械规则校验
+ * 覆盖：单源文件存在性 / 版本目录命名 / 文档命名 / 功能清单唯一性 / 工具残留 / 附录行 / 技能双份一致性
+ * 用法：node 产品/.trae/scripts/check-docs.js
+ * 退出码：0 = 无 ERROR；1 = 存在 ERROR
+ */
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const PRODUCT_ROOT = path.resolve(__dirname, '..', '..');
+const GLOBAL_SKILLS = path.join(os.homedir(), '.trae-cn', 'skills');
+const NON_VERSION_DIRS = new Set(['.trae', '竞品分析', 'node_modules', '巡店终版']);
+const TOOL_ARTIFACTS = ['node_modules', 'package.json', 'package-lock.json', '.uploads', '.iga', '.trae-html-share-packages', '_archive'];
+
+const errors = [];
+const warns = [];
+const err = (m) => errors.push(m);
+const warn = (m) => warns.push(m);
+
+function listDirs(p) {
+  return fs.readdirSync(p, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+}
+function listFiles(p) {
+  return fs.readdirSync(p, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name);
+}
+
+// 1. 单源文件存在性
+for (const f of ['CONTEXT.md', 'DATA-CONTRACT.md', '.trae/rules.md']) {
+  if (!fs.existsSync(path.join(PRODUCT_ROOT, f))) err(`单源文件缺失: ${f}`);
+}
+
+// 2. 版本目录命名 + 工具残留
+const versionDirs = listDirs(PRODUCT_ROOT).filter((d) => !NON_VERSION_DIRS.has(d));
+for (const d of versionDirs) {
+  if (!/^\d+\.\d+\.\d+$/.test(d)) warn(`目录不符合三段式版本号: ${d}`);
+  for (const art of TOOL_ARTIFACTS) {
+    if (fs.existsSync(path.join(PRODUCT_ROOT, d, art))) warn(`版本目录含工具残留: ${d}/${art}`);
+  }
+}
+
+// 3. 文档命名 + 功能清单唯一性
+for (const d of versionDirs) {
+  const dir = path.join(PRODUCT_ROOT, d);
+  const files = listFiles(dir);
+  const xlsx = files.filter((f) => /功能清单.*\.xlsx$/.test(f));
+  if (xlsx.length > 1) err(`功能清单同义文件不唯一: ${d} -> ${xlsx.join(' | ')}`);
+  for (const f of xlsx) {
+    if (!new RegExp(`^AI商企视界V${d.replace(/\./g, '\\.')}功能清单\\.xlsx$`).test(f)) {
+      warn(`功能清单命名不规范: ${d}/${f}`);
+    }
+  }
+  for (const f of files.filter((x) => /^产品需求文档PRD.*\.md$/.test(x))) {
+    if (!new RegExp(`_v${d.replace(/\./g, '\\.')}\\.md$`).test(f)) warn(`PRD 命名不规范: ${d}/${f}`);
+  }
+}
+
+// 4. 附录独立行（md 表格最后单元格出现「附录」）
+function scanTables(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim().startsWith('|')) return;
+    const cells = line.split('|').slice(1, -1).map((s) => s.trim());
+    if (cells.length >= 2 && /附录/.test(cells[cells.length - 1]) && !/^附录/.test(cells[1] || '')) {
+      warn(`附录疑似嵌入功能描述: ${path.relative(PRODUCT_ROOT, file)}:${i + 1}`);
+    }
+  });
+}
+for (const d of versionDirs) {
+  const dir = path.join(PRODUCT_ROOT, d);
+  for (const f of listFiles(dir).filter((x) => x.endsWith('.md'))) scanTables(path.join(dir, f));
+}
+
+// 5. 技能双份一致性（项目 vs 全局）
+const projSkills = path.join(PRODUCT_ROOT, '.trae', 'skills');
+if (fs.existsSync(projSkills)) {
+  for (const s of listDirs(projSkills)) {
+    const a = path.join(projSkills, s, 'SKILL.md');
+    const b = path.join(GLOBAL_SKILLS, s, 'SKILL.md');
+    if (fs.existsSync(a) && fs.existsSync(b)) {
+      if (fs.readFileSync(a, 'utf8') !== fs.readFileSync(b, 'utf8')) err(`技能双份不一致（需同步）: ${s}`);
+    }
+  }
+}
+
+// 6. 输出
+const rel = (p) => p.replace(PRODUCT_ROOT + path.sep, '');
+console.log(`\n=== check-docs @ ${rel(PRODUCT_ROOT)} ===`);
+if (errors.length) errors.forEach((m) => console.log(`[ERROR] ${m}`));
+if (warns.length) warns.forEach((m) => console.log(`[WARN ] ${m}`));
+if (!errors.length && !warns.length) console.log('全部通过');
+console.log(`\nERROR ${errors.length} / WARN ${warns.length}`);
+process.exit(errors.length ? 1 : 0);

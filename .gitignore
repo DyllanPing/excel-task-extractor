@@ -1,12 +1,32 @@
-node_modules/
+﻿node_modules/
 dist/
 target/
 unpackage/
-.trae/
 .idea/
 .vscode/
+
+# trae 本地配置：仅版本化 skills（与技能依赖脚本）
+.trae/*
+!.trae/skills/
+!.trae/skills/**
+产品/.trae/*
+!产品/.trae/skills/
+!产品/.trae/skills/**
+!产品/.trae/scripts/
+!产品/.trae/scripts/**
+video-cloud-cbss/.trae/*
+!video-cloud-cbss/.trae/skills/
+!video-cloud-cbss/.trae/skills/**
+
+# 缓存与临时文件
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.cache/
+**/.cache/
+logs/
+**/logs/
 *.log
 .DS_Store
 Thumbs.db
