@@ -63,7 +63,7 @@ description: "AI商企视界数据契约闸门：从 DATA-CONTRACT.md 生成版�
 ## 动作二：校验原型字段（可执行）
 
 ```bash
-node 产品/.trae/skills/bizvision-data-contract/scripts/check-data-contract.js 产品/2.3.0/prototype
+node 产品/.trae/skills/bizvision-data-contract/scripts/check-data-contract.js 产品/v2.3.0/01-原型/prototype
 ```
 
 - 解析 `产品/DATA-CONTRACT.md`：许可集（第二~四章字段）+ 禁止集（第五章 D3、第六章 DX）

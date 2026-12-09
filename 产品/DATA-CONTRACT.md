@@ -162,7 +162,7 @@
 | `FLOW_FLAP` 日客流波动 | 较上期 ±10% 以内为正常波动 |
 | `SEG_FLAP` 旬度平稳带 | 旬度日均波动 ±20% 以内为平稳 |
 
-> 前端实现与后端实现必须同源：分档函数见 `产品/2.3.0/prototype/js/analysis-dict.js`（`kpiGrade / scoreGrade / alarmGrade`）。
+> 前端实现与后端实现必须同源：分档函数见 `产品/v2.3.0/01-原型/prototype/js/analysis-dict.js`（`kpiGrade / scoreGrade / alarmGrade`）。
 
 ### 4.6 数据质量与展示口径
 

@@ -1,4 +1,4 @@
-import openpyxl
+﻿import openpyxl
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
@@ -294,6 +294,6 @@ for idx, row in enumerate(DATA):
 # freeze first column (A) so platform column always visible (like template feel)
 ws.freeze_panes = 'B1'
 
-out = r'e:\Desktop\项目代码\AI商企视界\产品\2.0.0\AI商企视界V2.0.0功能清单.xlsx'
+out = r'e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.0.0\02-需求\AI商企视界V2.0.0功能清单.xlsx'
 wb.save(out)
 print('Saved:', out)

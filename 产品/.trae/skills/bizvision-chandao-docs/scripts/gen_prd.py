@@ -1,11 +1,11 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import docx, copy, sys
 from docx.shared import Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 sys.stdout.reconfigure(encoding="utf-8")
 
-SRC = r"e:\Desktop\项目代码\AI商企视界\产品\2.2.0\AI商企视界-v2.2.0-产品需求规格说明书.docx"
-DST = r"e:\Desktop\项目代码\AI商企视界\产品\2.2.1\禅道文档\AI商企视界-v2.2.1-产品需求规格说明书.docx"
+SRC = r"e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.2.0\04-交付\AI商企视界-v2.2.0-产品需求规格说明书.docx"
+DST = r"e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.2.1\04-交付\AI商企视界-v2.2.1-产品需求规格说明书.docx"
 IMG = r"C:\Users\Dyllan\AppData\Local\Temp\shot\img"
 
 doc = docx.Document(SRC)

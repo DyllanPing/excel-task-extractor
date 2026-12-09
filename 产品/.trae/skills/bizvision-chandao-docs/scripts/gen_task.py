@@ -1,10 +1,10 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import openpyxl, sys, datetime
 from openpyxl.styles import Font, Alignment, Border, Side
 sys.stdout.reconfigure(encoding="utf-8")
 
-SRC = r"e:\Desktop\项目代码\AI商企视界\产品\2.2.0\商企视界V2.2.0任务书.xlsx"
-DST = r"e:\Desktop\项目代码\AI商企视界\产品\2.2.1\禅道文档\商企视界V2.2.1任务书.xlsx"
+SRC = r"e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.2.0\04-交付\商企视界V2.2.0任务书.xlsx"
+DST = r"e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.2.1\04-交付\商企视界V2.2.1任务书.xlsx"
 
 wb = openpyxl.load_workbook(SRC)
 ws = wb["任务书审批表-临时"]

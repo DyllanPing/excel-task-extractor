@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * check-docs.js — AI商企视界 机械规则校验
- * 覆盖：单源文件存在性 / 版本目录命名 / 文档命名 / 功能清单唯一性 / 工具残留 / 附录行 / 技能双份一致性
+ * 覆盖：单源文件存在性 / 版本目录命名 / 分层结构 / 文档命名 / 功能清单唯一性 / 工具残留 / 附录行 / 技能双份一致性
+ * 结构约定：产品/vX.Y.Z/{01-原型,02-需求,03-发版,04-交付}
  * 用法：node 产品/.trae/scripts/check-docs.js
  * 退出码：0 = 无 ERROR；1 = 存在 ERROR
  */
@@ -11,8 +12,9 @@ const os = require('os');
 
 const PRODUCT_ROOT = path.resolve(__dirname, '..', '..');
 const GLOBAL_SKILLS = path.join(os.homedir(), '.trae-cn', 'skills');
-const NON_VERSION_DIRS = new Set(['.trae', '竞品分析', 'node_modules', '巡店终版']);
-const TOOL_ARTIFACTS = ['node_modules', 'package.json', 'package-lock.json', '.uploads', '.iga', '.trae-html-share-packages', '_archive'];
+const LAYERS = ['01-原型', '02-需求', '03-发版', '04-交付'];
+const NON_VERSION_DIRS = new Set(['.trae', '_archive', '_baseline', '竞品分析', 'node_modules']);
+const TOOL_ARTIFACTS = ['node_modules', 'package.json', 'package-lock.json', '.uploads', '.iga', '.trae-html-share-packages'];
 
 const errors = [];
 const warns = [];
@@ -25,34 +27,57 @@ function listDirs(p) {
 function listFiles(p) {
   return fs.readdirSync(p, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name);
 }
-
-// 1. 单源文件存在性
-for (const f of ['CONTEXT.md', 'DATA-CONTRACT.md', '.trae/rules.md']) {
-  if (!fs.existsSync(path.join(PRODUCT_ROOT, f))) err(`单源文件缺失: ${f}`);
+function exists(p) {
+  return fs.existsSync(p);
 }
 
-// 2. 版本目录命名 + 工具残留
-const versionDirs = listDirs(PRODUCT_ROOT).filter((d) => !NON_VERSION_DIRS.has(d));
+// 1. 单源文件存在性
+for (const f of ['CONTEXT.md', 'DATA-CONTRACT.md', '00-版本索引.md', '_baseline/README.md', '.trae/rules.md']) {
+  if (!exists(path.join(PRODUCT_ROOT, f))) err(`单源文件缺失: ${f}`);
+}
+
+// 2. 版本目录命名 + 分层 + 工具残留
+const versionDirs = listDirs(PRODUCT_ROOT).filter(
+  (d) => !NON_VERSION_DIRS.has(d) && /^v\d+\.\d+\.\d+$/.test(d)
+);
+for (const d of listDirs(PRODUCT_ROOT)) {
+  if (NON_VERSION_DIRS.has(d) || /^v\d+\.\d+\.\d+$/.test(d)) continue;
+  warn(`目录未归类（应为 vX.Y.Z 或归入 _archive）: ${d}`);
+}
 for (const d of versionDirs) {
-  if (!/^\d+\.\d+\.\d+$/.test(d)) warn(`目录不符合三段式版本号: ${d}`);
+  const dir = path.join(PRODUCT_ROOT, d);
+  for (const layer of listDirs(dir)) {
+    if (!LAYERS.includes(layer) && !TOOL_ARTIFACTS.includes(layer)) {
+      warn(`版本目录存在未分层内容: ${d}/${layer}`);
+    }
+  }
+  for (const f of listFiles(dir)) {
+    warn(`版本根目录不应直接放文件（应放入 02-需求 等分层）: ${d}/${f}`);
+  }
   for (const art of TOOL_ARTIFACTS) {
-    if (fs.existsSync(path.join(PRODUCT_ROOT, d, art))) warn(`版本目录含工具残留: ${d}/${art}`);
+    if (exists(path.join(dir, '01-原型', art))) warn(`原型目录含工具残留: ${d}/01-原型/${art}`);
+    if (exists(path.join(dir, art))) warn(`版本目录含工具残留: ${d}/${art}`);
   }
 }
 
-// 3. 文档命名 + 功能清单唯一性
+// 3. 需求层文档命名 + 功能清单唯一性
 for (const d of versionDirs) {
-  const dir = path.join(PRODUCT_ROOT, d);
-  const files = listFiles(dir);
+  const reqDir = path.join(PRODUCT_ROOT, d, '02-需求');
+  if (!exists(reqDir)) {
+    warn(`缺少需求层: ${d}/02-需求`);
+    continue;
+  }
+  const files = listFiles(reqDir);
+  const ver = d.replace(/^v/, '');
   const xlsx = files.filter((f) => /功能清单.*\.xlsx$/.test(f));
   if (xlsx.length > 1) err(`功能清单同义文件不唯一: ${d} -> ${xlsx.join(' | ')}`);
   for (const f of xlsx) {
-    if (!new RegExp(`^AI商企视界V${d.replace(/\./g, '\\.')}功能清单\\.xlsx$`).test(f)) {
-      warn(`功能清单命名不规范: ${d}/${f}`);
+    if (!new RegExp(`^AI商企视界V${ver.replace(/\./g, '\\.')}功能清单\\.xlsx$`).test(f)) {
+      warn(`功能清单命名不规范: ${d}/02-需求/${f}`);
     }
   }
   for (const f of files.filter((x) => /^产品需求文档PRD.*\.md$/.test(x))) {
-    if (!new RegExp(`_v${d.replace(/\./g, '\\.')}\\.md$`).test(f)) warn(`PRD 命名不规范: ${d}/${f}`);
+    if (!new RegExp(`_v${ver.replace(/\./g, '\\.')}\\.md$`).test(f)) warn(`PRD 命名不规范: ${d}/02-需求/${f}`);
   }
 }
 
@@ -68,17 +93,20 @@ function scanTables(file) {
   });
 }
 for (const d of versionDirs) {
-  const dir = path.join(PRODUCT_ROOT, d);
-  for (const f of listFiles(dir).filter((x) => x.endsWith('.md'))) scanTables(path.join(dir, f));
+  for (const layer of LAYERS) {
+    const dir = path.join(PRODUCT_ROOT, d, layer);
+    if (!exists(dir)) continue;
+    for (const f of listFiles(dir).filter((x) => x.endsWith('.md'))) scanTables(path.join(dir, f));
+  }
 }
 
 // 5. 技能双份一致性（项目 vs 全局）
 const projSkills = path.join(PRODUCT_ROOT, '.trae', 'skills');
-if (fs.existsSync(projSkills)) {
+if (exists(projSkills)) {
   for (const s of listDirs(projSkills)) {
     const a = path.join(projSkills, s, 'SKILL.md');
     const b = path.join(GLOBAL_SKILLS, s, 'SKILL.md');
-    if (fs.existsSync(a) && fs.existsSync(b)) {
+    if (exists(a) && exists(b)) {
       if (fs.readFileSync(a, 'utf8') !== fs.readFileSync(b, 'utf8')) err(`技能双份不一致（需同步）: ${s}`);
     }
   }

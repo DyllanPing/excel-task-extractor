@@ -1,9 +1,9 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import docx, sys
 sys.stdout.reconfigure(encoding="utf-8")
 
-SRC = r"e:\Desktop\项目代码\AI商企视界\产品\2.2.0\AI商企视界V2.2.0用户操作手册.docx"
-DST = r"e:\Desktop\项目代码\AI商企视界\产品\2.2.1\禅道文档\AI商企视界V2.2.1用户操作手册.docx"
+SRC = r"e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.2.0\04-交付\AI商企视界V2.2.0用户操作手册.docx"
+DST = r"e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.2.1\04-交付\AI商企视界V2.2.1用户操作手册.docx"
 
 doc = docx.Document(SRC)
 

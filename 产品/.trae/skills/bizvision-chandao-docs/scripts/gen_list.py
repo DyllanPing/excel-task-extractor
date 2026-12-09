@@ -1,11 +1,11 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import openpyxl, sys
 from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
 from openpyxl.utils import get_column_letter
 sys.stdout.reconfigure(encoding="utf-8")
 
-SRC = r"e:\Desktop\项目代码\AI商企视界\产品\2.2.1\AI商企视界V2.2.1功能清单.xlsx"
-DST = r"e:\Desktop\项目代码\AI商企视界\产品\2.2.1\禅道文档\AI商企视界V2.2.1功能清单.xlsx"
+SRC = r"e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.2.1\02-需求\AI商企视界V2.2.1功能清单.xlsx"
+DST = r"e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.2.1\04-交付\AI商企视界V2.2.1功能清单.xlsx"
 
 src = openpyxl.load_workbook(SRC, data_only=True).active
 rows = []
