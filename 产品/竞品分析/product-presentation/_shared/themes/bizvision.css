@@ -1,0 +1,85 @@
+/* theme: bizvision — AI商企视界品牌主题 (based on corporate-clean) */
+:root{
+  --bg:#ffffff;
+  --bg-soft:#f6f7fb;
+  --surface:#ffffff;
+  --surface-2:#f2f4f9;
+  --border:rgba(16,24,64,.10);
+  --border-strong:rgba(16,24,64,.22);
+  --text-1:#12173a;
+  --text-2:#48506e;
+  --text-3:#8b91ad;
+  --accent:#ff6b35;
+  --accent-2:#e2541d;
+  --accent-3:#3a3f8f;
+  --good:#12a05f;
+  --warn:#e08a00;
+  --bad:#dc3545;
+  --grad:linear-gradient(135deg,#ff6b35 0%,#ff9330 100%);
+  --grad-soft:linear-gradient(135deg,#fff3ec,#ffe8d6);
+  --radius:14px;--radius-sm:8px;--radius-lg:22px;
+  --shadow:0 1px 3px rgba(18,23,58,.06),0 8px 22px rgba(18,23,58,.06);
+  --shadow-lg:0 8px 20px rgba(18,23,58,.10),0 28px 60px rgba(18,23,58,.10);
+  --font-sans:'Noto Sans SC','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-display:'Noto Sans SC','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Inter',sans-serif;
+  /* 业务角色品牌色 */
+  --role-blue:#2196f3;
+  --role-orange:#ff6b35;
+  --role-green:#4caf50;
+  --role-purple:#9c27b0;
+}
+.card{border:1px solid var(--border)}
+.divider-accent{background:var(--accent);height:3px;width:64px}
+.kicker{color:var(--accent)}
+h1.title,h2.title,.h1,.h2{font-weight:700;color:var(--text-1)}
+
+/* ---------- 封面品牌背景 ---------- */
+.cover-bg .placeholder{
+  background:
+    radial-gradient(58% 55% at 16% 24%, rgba(255,107,53,.42), transparent 62%),
+    radial-gradient(55% 60% at 84% 26%, rgba(70,120,255,.44), transparent 66%),
+    radial-gradient(72% 62% at 58% 98%, rgba(124,74,224,.40), transparent 68%),
+    linear-gradient(150deg,#0d1444 0%,#1b2f7c 50%,#2b3aa2 100%);
+}
+.cover-scrim{background:linear-gradient(180deg,rgba(6,10,40,.30) 0%,rgba(6,10,40,.74) 100%)}
+
+/* ---------- 象限矩阵 ---------- */
+.quad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px;margin-top:22px;flex:1}
+.quad .q{border-radius:var(--radius);padding:24px 28px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
+.quad .q .qt{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.quad .q h3{margin:0 0 6px;font-size:26px;font-weight:700;color:var(--text-1)}
+.quad .q p{font-size:15px;color:var(--text-2);margin:0;line-height:1.5}
+.quad .q .num{font-size:38px;font-weight:800;margin-top:auto;padding-top:10px;font-variant-numeric:tabular-nums;color:var(--text-1);line-height:1}
+.quad .q.hi{background:var(--grad);border:none;box-shadow:0 12px 34px rgba(255,107,53,.32)}
+.quad .q.hi .qt{color:rgba(255,255,255,.78)}
+.quad .q.hi h3{color:#fff}
+.quad .q.hi p{color:rgba(255,255,255,.92)}
+.quad .q.hi .num{color:#fff}
+
+/* ---------- 能力分组卡 ---------- */
+.capgroup{padding:26px 28px;display:flex;flex-direction:column}
+.capgroup .gh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+.capgroup .gh h3{margin:0;font-size:21px;font-weight:700}
+.capgroup .gh .n{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.capgroup ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.capgroup li{position:relative;padding-left:20px;font-size:15px;line-height:1.45;color:var(--text-2)}
+.capgroup li::before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.capgroup li.have{color:var(--text-1);font-weight:600}
+.capgroup li.have::before{background:var(--good)}
+
+/* ---------- 优势卡 ---------- */
+.adv{padding:30px 30px 32px;display:flex;flex-direction:column}
+.adv .idx{font-size:44px;font-weight:800;line-height:1;color:var(--accent);opacity:.28;font-variant-numeric:tabular-nums}
+.adv h3{font-size:22px;font-weight:700;margin:12px 0 14px;line-height:1.25}
+.adv p{font-size:15px;line-height:1.68;color:var(--text-2);margin:0}
+.adv .tagline{margin-top:auto;padding-top:16px;font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.04em}
+
+/* ---------- 数字条 ---------- */
+.statbar{display:flex;align-items:center;gap:0;margin-top:26px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.statbar .s{flex:1;padding:22px 26px;border-right:1px solid var(--border)}
+.statbar .s:last-child{border-right:none}
+.statbar .s .lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.statbar .s .v{font-size:40px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+.statbar .s .v .unit{font-size:16px;font-weight:500;opacity:.5;margin-left:4px}
+.statbar .s.hi{background:var(--grad-soft)}
+.statbar .s.hi .v{color:var(--accent)}

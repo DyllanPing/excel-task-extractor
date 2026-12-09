@@ -1,0 +1,837 @@
+<template>
+  <!--视频播放器-->
+  <view
+    id="myVideo"
+    ref="myVideo"
+    class="video"
+  >
+  <!--设备编号43010105991327070000-->
+  <MyPlayer v-if="url != emptySymbol && url!=''" ref="player" :src="url"
+            @onError="onError" class="my-player" @onScreenshot="onScreenshot" @onExitFullscreen="onExitFullscreen" @onPrepared="onPrepared"
+			></MyPlayer>
+  
+    <!--播放失败-->
+    <view
+      class="error"
+      v-if="url === emptySymbol"
+    >
+      <!--失败图标-->
+      <image
+        src="/static/images/device/monitor/icon_error.png"
+        class="error-icon"
+      />
+      <!--失败文本-->
+      <text class="error-text">
+        视界什么都没看到~
+      </text>
+    </view>
+		<!--全屏状态下视频遮罩-->
+		<view class="full-mask" v-if="isFull" :style="{ width: `${screenHeight}px`, opacity: 0 }" @click='handleVideoClick' ></view>
+		<!--视频头部信息-->
+		<view 
+			class="header"
+			v-if="isFull && showContrlBar"
+			:style="{ width: `${screenHeight}px` }"
+		>
+			<!--背景-->
+			<image
+				src="/static/images/device/monitor/icon_header_back.png"
+				class="header-shadow"
+				:style="{ width: `${screenHeight}px` }"
+			/>
+			<!--返回图标-->
+			<image
+				src="/static/images/device/monitor/icon_back.png"
+				class="header-back"
+				@click="exitFullscreen"
+			/>
+			<!--设备名称-->
+			<text class="header-name">
+				{{ title }}
+			</text>
+			<!--提示文字-->
+			<view class="header-remind">
+			  <!--图标-->
+			  <view
+			    class="header-remind-icon"
+			    v-if="[0, 1].includes(broadcastStatus)"
+			    :style="{ backgroundColor : broadcastStatus === 1 ? '#46ECC3' : '#F01243' }"
+			  />
+			  <text class="header-remind-describe">
+			    {{ getDescribe() }}
+			  </text>
+			</view>
+		</view>
+		
+		<!--实时喊话控制-->
+		<image
+			src="/static/images/device/monitor/icon_shout_working.png"
+			class="shout-control"
+			v-if="[0, 1].includes(broadcastStatus) && isFull && !isHistory"
+			:style="{top: `${(screenWidth - 56) / 2}px`}"
+			@click="onVoiceControl"
+		/>
+		<image
+			src="/static/images/device/monitor/icon_start_shout.png"
+			class="shout-control"
+			v-if="![0, 1].includes(broadcastStatus) && isFull && !isHistory"
+			:style="{top: `${(screenWidth - 56) / 2}px`}"
+			@click="onVoiceControl"
+		/>
+		
+		<!--非全屏状态下倍速选项-->
+		<view 
+			class="normal-speed-option"
+			v-if="showNormalSpeedOption"
+		>
+			<text
+				v-for="(item, index) in STATIC_SPEED_LIST"
+				:key="index"
+				class="normal-speed-option-item"
+				:class="{ 'normal-speed-active': speed === item.value }"
+				@click="onSpeedControl(item.value)"
+			>
+				{{ item.label }}
+			</text>
+		</view>
+		
+		<!--全屏状态下倍速选项-->
+		<view 
+			class="full-speed-option"
+			v-if="showFullSpeedOption"
+			:style="{ height: `${screenWidth}px`}"
+		>
+			<!--背景-->
+			<image
+				src="/static/images/device/monitor/icon_speed_option_back.png"
+				class="full-speed-option-back"
+				:style="{ height: `${screenWidth}px`}"
+			/>
+			<!--取消-->
+			<image
+				src="/static/images/device/monitor/icon_speed_cancel.png"
+				class="full-speed-option-cancel"
+				@click="showFullSpeedOption = false"
+			/>
+			<text
+				v-for="(item, index) in STATIC_SPEED_LIST"
+				:key="index"
+				class="full-speed-option-item"
+				:class="{ 'full-speed-active': speed === item.value }"
+				@click="onSpeedControl(item.value)"
+			>
+				{{ item.label }}
+			</text>
+		</view>
+		
+		<!--非全屏状态下实时视频喊话状态图标-->
+		<view
+			class="realtime-control"
+			v-if="!isHistory && !isFull && url !== emptySymbol && [0, 1].includes(broadcastStatus)"
+			:style="{ opacity: !isHistory && !isFull && url !== emptySymbol && [0, 1].includes(broadcastStatus) ? 1 : 0 }"
+		>
+				<!--声音控制-->
+				<image
+					:src="`${dependencyFile.oss}/device/monitor/icon_cancel_mute_shadow.png`"
+					class="normal-control-icon"
+					v-if="!isMute"
+					@click="onMuteControl"
+				/>
+				<image
+					:src="`${dependencyFile.oss}/device/monitor/icon_mute_shadow.png`"
+					class="normal-control-icon"
+					v-else
+					@click="onMuteControl"
+				/>
+				<!--截图控制-->
+				<image
+					:src="`${dependencyFile.oss}/device/monitor/icon_shot_shadow.png`"
+					class="normal-control-icon"
+					@click="onShot"
+				/>
+				<!--全屏控制-->
+				<image
+					:src="`${dependencyFile.oss}/device/monitor/icon_full_shadow.png`"
+					class="normal-control-icon"
+					@click="onFullControl"
+					style="margin-right: 0"
+				/>
+			<!--喊话连接中-->
+			<image
+				src="/static/images/device/monitor/icon_realtime_connecting.png"
+				class="realtime_connecting"
+				v-if="broadcastStatus === 0"
+			/>
+			<!--喊话中-->
+			<image
+				src="/static/images/device/monitor/icon_realtime_shouting.png"
+				class="realtime_shouting"
+				v-if="broadcastStatus === 1"
+			/>
+		</view>
+		
+		<!--非全屏状态下回放视频底部控制条-->
+		<view
+			class="normal-control"
+			v-if="isHistory && !isFull && url !== emptySymbol"
+			:style="{ opacity: isHistory && !isFull && url !== emptySymbol ? 1 : 0 }"
+		>
+			<!--暂停、播放控制-->
+			<image
+				src="/static/images/device/monitor/icon_play_shadow.png"
+				class="normal-switch"
+				v-if="isPlaying"
+				@click="onPause"
+			/>
+			<image
+				src="/static/images/device/monitor/icon_pause_shadow.png"
+				class="normal-switch"
+				v-else
+				@click="onPlay"
+			/>
+			<!--倍速控制：回放且非本地录像时显示，云存支持倍速（非AAC音频可能无效）-->
+			<text 
+			  class="normal-speed"
+			  v-if="canUseSpeed"
+			  @click="showNormalSpeedOption = !showNormalSpeedOption"
+			>
+				{{ speed }}x
+			</text>
+			<!--声音控制-->
+			<image
+				src="/static/images/device/monitor/icon_cancel_mute_shadow.png"
+				class="normal-control-icon"
+				v-if="!isMute"
+				@click="onMuteControl"
+			/>
+			<image
+				src="/static/images/device/monitor/icon_mute_shadow.png"
+				class="normal-control-icon"
+				v-else
+				@click="onMuteControl"
+			/>
+			<!--截图控制-->
+			<image
+				src="/static/images/device/monitor/icon_shot_shadow.png"
+				class="normal-control-icon"
+				@click="onShot"
+			/>
+			<!--全屏控制-->
+			<image
+				src="/static/images/device/monitor/icon_full_shadow.png"
+				class="normal-control-icon"
+				@click="onFullControl"
+				style="margin-right: 0;"
+			/>
+		</view>
+			
+		
+		<!--全屏状态下底部控制条-->
+		<view
+			class="full-control"
+			v-if="isFull && showContrlBar"
+			:style="{ width: `${screenHeight}px`, opacity: isFull ? 1 : 0 }"
+		>
+			<!--回看视频 暂停、播放控制-->
+			<image
+				src="/static/images/device/monitor/icon_play.png"
+				class="full-control-icon switch"
+				v-if="isPlaying && isHistory"
+				@click="onPause"
+			/>
+			<image
+				src="/static/images/device/monitor/icon_pause.png"
+				class="full-control-icon switch"
+				v-else-if="!isPlaying && isHistory"
+				@click="onPlay"
+			/>
+			
+			<!--回看视频 倍速控制：全屏 + 回放 + 非本地录像-->
+			<text 
+				v-if="isFull && canUseSpeed"
+				class="full-speed"
+				@click="showFullSpeedOption = !showFullSpeedOption"
+			>
+				{{ speed }}x
+			</text>
+			
+			<!--实时视频 喊话连接中-->
+			<image
+				src="/static/images/device/monitor/icon_connecting.png"
+				class="shout_connecting"
+				:style="{left: `${(screenHeight - 41) / 2}px`}"
+				v-if="broadcastStatus === 0 && !isHistory"
+			/>
+			<!--实时视频 喊话中-->
+			<image
+				src="/static/images/device/monitor/icon_shouting.png"
+				class="shouting"
+				:style="{left: `${(screenHeight - 40) / 2}px`}"
+				v-if="broadcastStatus === 1 && !isHistory"
+			/>
+			
+		</view>
+  </view>
+</template>
+
+<script>
+import { STATIC } from "@/utils/constant";
+import { toast } from "@/plugins/message";
+import { setSeek } from "@/api/device/monitor";
+let videoContext = null;
+export default {
+  name: "Video",
+  data() {
+    return {
+      // 视频链接
+      url: STATIC.VIDEO_LINK_EMPTY_SYMBOL,
+      // 名称
+      title: "",
+      // 是否全屏
+      isFull: false,
+			// 是否回放
+			isHistory: true,
+			// 是否播放中
+			isPlaying: true,
+			// 是否静音
+			isMute: true,
+			// 选中tabBar
+			currentTab: 0,
+			// 通话状态
+			broadcastStatus: this.STATIC_CODE_DISCONNECT,
+			// 屏幕宽度
+			screenWidth: 0,
+			// 屏幕高度
+			screenHeight: 0,
+			// 播放速度
+			speed: 1,
+			// 倍速选项列表
+			STATIC_SPEED_LIST: [
+				{
+					label: "2.0x",
+					value: 2
+				},
+				{
+					label: "1.0x",
+					value: 1
+				},
+				{
+					label: "0.5x",
+					value: 0.5
+				}
+			],
+			// 是否显示非全屏倍速选项
+			showNormalSpeedOption: false,
+			// 是否显示全屏倍速选项
+			showFullSpeedOption: false,
+			// 是否显示控制条 
+			showContrlBar: false,
+		    // 控制组定时器
+            controlBarTimer: null,
+			// 是否本地录像
+			isLocal: false,
+			// 本地录像流
+			stream:'',
+			// 保存所有事件回调
+			eventHandlers: {},
+    }
+  },
+	computed: {
+		// 链接为空符号
+		emptySymbol() {
+			return STATIC.VIDEO_LINK_EMPTY_SYMBOL;
+		},
+		// 回放且非本地录像（云存）时可使用倍速；直播流 isHistory=false 不支持
+		canUseSpeed() {
+			return this.isHistory && !this.isLocal;
+		}
+	},
+	beforeCreate() {
+	  // 喊话断开
+	  this.STATIC_CODE_DISCONNECT = -1;
+	  // 喊话连接中
+	  this.STATIC_CODE_CONNECTING = 0;
+	  // 喊话中
+	  this.STATIC_CODE_SHOUTING = 1;
+	},
+  created() {
+    uni.getSystemInfo({
+      success:(res) => {
+				this.screenHeight = res.screenHeight + res.statusBarHeight / 2;
+				this.screenWidth = res.screenWidth;
+      }
+    })
+	console.log(" video  created -------------- created")
+	this.init()
+
+  },
+
+  beforeDestroy() {
+    if(videoContext) {
+      videoContext.pausePlayVideo();
+    }
+    Object.keys(this.eventHandlers).forEach(eventName => {
+      uni.$off(eventName, this.eventHandlers[eventName]);
+    });
+  },
+  methods: {
+	/*
+	*初始化
+	*/
+	init(){
+		// 统一注册事件函数
+		const registerEvent = (eventName, callback) => {
+			this.eventHandlers[eventName] = callback;
+			uni.$on(eventName, callback);
+		}
+
+		// 播放进度控制
+		registerEvent("video::replay::processControl", async (res) => {
+			if(res == 0) return;
+			if(this.isLocal){
+				await setSeek(this.stream, res);
+				return;
+			}
+			videoContext?.seek(res);
+		});
+
+		// 视频链接更改
+		registerEvent("video::replay::changeUrl", (res) => {
+			console.log("this.url", this.url);
+			console.log("video changeUrl", res);
+			if(res !== this.emptySymbol) {
+				this.isPlaying = true;
+			}
+			this.$nextTick(()=>{
+				this.url = res;
+			});
+		});
+
+		// 暂停控制
+		registerEvent("video::replay::pauseControl", () => {
+			this.onPause();
+		});
+
+		// 喊话状态变化
+		registerEvent("video::replay::changeBroadcastStatus", (res) => {
+			this.broadcastStatus = res;
+		});
+
+		// 设置标题
+		registerEvent("video::replay::setTitle", (name) => {
+			this.title = name;
+		});
+
+		// 播放控制
+		registerEvent("video::replay::playControl", () => {
+			this.onPlay();
+		});
+
+		// 本地录像播放
+		registerEvent("video::replay::vedioPlayType", (res) => {
+			this.isLocal = res.isLocal;
+		});
+
+		// 设置stream
+		registerEvent("video::replay::setStream", (res) => {
+			this.stream = res;
+		});
+
+	},
+	/**
+	* 显示控制组
+	*/
+	handleVideoClick(){
+		this.showContrlBar = !this.showContrlBar
+		this.showFullSpeedOption = false
+		if(this.showContrlBar){
+			this.controlBarTimer = setTimeout(() => {
+				this.showContrlBar = false;
+			}, 3000);
+		}else{
+          clearTimeout(this.controlBarTimer);
+        }
+	},
+	
+    /**
+     * 暂停
+     */
+    onPause() {
+		this.isPlaying = false;
+		videoContext.pausePlayVideo();
+	    uni.$emit("switchControl", this.isPlaying);
+    },
+    /**
+     * 播放
+     */
+    onPlay() {
+		this.isPlaying = true;
+        videoContext.playVideo();
+		uni.$emit("switchControl", this.isPlaying);
+    },
+    /**
+     * 全屏控制
+     */
+    onFullControl(res) {
+	  this.isFull = !this.isFull;
+      this.isFull && videoContext.enterFullscreen();
+	  // 防止全屏控制后倍速选项显示
+	  this.showFullSpeedOption = false;
+	  this.showNormalSpeedOption = false;
+		// if(!this.isFull) {
+		// 	videoContext.exitFullScreen();
+		// }
+    },
+	onExitFullscreen(){
+		console.log("执行onExitFullscreen")
+		this.isFull = false;
+	},
+	onScreenshot(res){
+		const params = res.detail;
+		console.log("res.detail.code",res.detail.code)
+		if(params.code === -1){
+			toast("截图失败")
+		}else{
+			toast("截图成功")
+		}
+	},
+	
+	onPrepared(){
+		videoContext = this.$refs.player;
+		if(videoContext){
+			videoContext.setIsHistory(true);
+			this.applySpeedAfterPrepared();
+		}
+	},
+	/**
+	 * 换源/reset 后恢复倍速，需在 onPrepared 之后调用
+	 */
+	applySpeedAfterPrepared() {
+		if (!this.canUseSpeed || !videoContext) return;
+		videoContext.setSpeed(this.speed);
+	},
+  
+  
+		/**
+		 * 获取描述文字
+		 * @returns {string}
+		 */
+		getDescribe() {
+		  // 处理 broadcastStatus 的不同情况
+		  switch (this.broadcastStatus) {
+		    case this.STATIC_CODE_CONNECTING:
+		      return "正在连接...";
+		    case this.STATIC_CODE_SHOUTING:
+		      return "正在喊话...";
+		    default:
+		      // 当 broadcastStatus 不是 0 或 1 时，根据 currentTab 决定返回
+		      if (this.currentTab === 1) {
+		        return "回放";
+		      }
+		      // 如果不是回放，默认是实时
+		      return "实时";
+		  }
+		},
+		/**
+		 * 倍速控制
+		 * @param speed 速度
+		 */
+		onSpeedControl(speed) {
+			if (!this.canUseSpeed) return;
+			this.speed = speed;
+			videoContext?.setSpeed(speed);
+			uni.$emit("speedControl", this.speed);
+			if(!this.isFull) this.showNormalSpeedOption = false;
+			if(this.isFull) this.showFullSpeedOption = false;
+		},
+		/**
+		 * 声音控制
+		 */
+		onMuteControl() {
+			this.isMute = !this.isMute;
+			videoContext.controlMute(this.isMute);
+		},
+		/**
+		 * 截图
+		 */
+		onShot() {
+			videoContext.takeScreenshot();
+		},
+		/**
+		 * 喊话控制
+		 */
+		onVoiceControl() {
+			uni.$emit("voiceControl");
+		},
+		onError(e){
+			//console.log(e.detail)
+		},
+  }
+}
+</script>
+
+<style scoped>
+.video{
+  width: 750rpx;
+  height: 436rpx;
+  position: relative;
+}
+.error{
+  width: 750rpx;
+  height: 436rpx;
+  background-color: #222222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+	padding-top: 38rpx;
+}
+.my-player{
+	position: absolute;
+	left: 0;
+	right: 0;
+	z-index: 1;
+	width:750rpx;
+	height: 518rpx;
+}
+.error-icon{
+	width: 194rpx;
+	height: 128rpx;
+	margin-bottom: 30rpx;
+}
+.error-text{
+	width: 216rpx;
+	height: 34rpx;
+	font-weight: 400;
+	font-size: 24rpx;
+	color: rgba(255, 255, 255, 0.49);
+	line-height: 34rpx;
+}
+.header{
+	width: 750rpx;
+	height: 80rpx;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	padding: 32rpx 40rpx 0;
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 9999;
+}
+.header-shadow{
+	height: 80rpx;
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+.header-back{
+	width: 48rpx;
+	height: 48rpx;
+	margin-right: 20rpx;
+}
+.header-name{
+	height: 44rpx;
+	font-size: 32rpx;
+	color: #FFFFFF;
+	line-height: 44rpx;
+	margin-right: 32rpx;
+}
+.header-remind{
+	height: 34rpx;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
+.header-remind-icon{
+	width: 8rpx;
+	height: 8rpx;
+	background: #F01243;
+	border-radius: 4rpx;
+	margin-right: 8rpx;
+}
+.header-remind-describe{
+	font-weight: 500;
+	font-size: 24rpx;
+	color: #FFFFFF;
+}
+.shout-control{
+	width: 112rpx;
+	height: 112rpx;
+	position: absolute;
+	right: 48rpx;
+}
+.realtime-control{
+	width: 750rpx;
+	height: 48rpx;
+	background-color: rgba(38, 38, 38, 0.5);
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.realtime_connecting{
+	width: 64rpx;
+	height: 8rpx;
+}
+.realtime_shouting{
+	width: 64rpx;
+	height: 32rpx;
+}
+.normal-control{
+	width: 750rpx;
+	height: 64rpx;
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-end;
+	flex-direction: row;
+	position: absolute;
+	bottom: 20rpx;
+	padding: 0 40rpx;
+}
+.normal-control-icon{
+	width: 52rpx;
+	height: 52rpx;
+	margin-right: 16rpx;
+}
+.normal-switch{
+	width: 64rpx;
+	height: 64rpx;
+	position: absolute;
+	left: 40rpx;
+	bottom: 0;
+}
+.normal-speed{
+	width: 92rpx;
+	height: 52rpx;
+	background-color: rgba(34, 34, 34, 0.5);
+	border-radius: 26rpx;
+	margin-right: 16rpx;
+	font-weight: 400;
+	font-size: 20rpx;
+	color: #FFFFFF;
+	line-height: 52rpx;
+	text-align: center;
+}
+.normal-speed-option{
+	width: 92rpx;
+	height: 132rpx;
+	background-color: rgba(34, 34, 34, 0.5);
+	border-radius: 16rpx;
+	padding: 16rpx 20rpx;
+	position: absolute;
+	right: 244rpx;
+	bottom: 80rpx;
+}
+.normal-speed-option-item{
+	width: 52rpx;
+	height: 28rpx;
+	font-weight: 400;
+	font-size: 20rpx;
+	color: #FFFFFF;
+	text-align: center;
+	line-height: 28rpx;
+	margin-bottom: 8rpx;
+}
+.normal-speed-option-item:last-child{
+	margin-bottom: 0;
+}
+.normal-speed-active{
+	font-weight: 500;
+	color: #12DED8;
+}
+.full-speed-option{
+	width: 380rpx;
+	position: absolute;
+	right: 0;
+	top: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index:10;
+}
+.full-speed-option-back{
+	width: 380rpx;
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+.full-speed-option-cancel{
+	width: 40rpx;
+	height: 40rpx;
+	position: absolute;
+	top: 32rpx;
+	left: 40rpx;
+}
+.full-speed-option-item{
+	width: 300rpx;
+	height: 90rpx;
+	background-color: rgba(34, 34, 34, 0.5);
+	border-radius: 8rpx;
+	font-weight: 400;
+	font-size: 32rpx;
+	color: #FFFFFF;
+	line-height: 90rpx;
+	text-align: center;
+	margin-bottom: 16rpx;
+}
+.full-speed-option-item:last-child{
+	margin-bottom: 0;
+}
+.full-speed-active{
+	border: 2rpx solid #12DED8;
+	color: #12DED8;
+}
+.full-mask{
+	width: 0;
+	height: 750px;
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	z-index:-10;
+}
+.full-control{
+	width: 750rpx;
+	height: 100rpx;
+	background-color: rgba(0, 0, 0, 0.5);
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-end;
+	padding: 0 40rpx;
+	z-index:9999;
+}
+.full-control-icon{
+	width: 52rpx;
+	height: 52rpx;
+	margin-right: 40rpx;
+}
+.switch{
+	margin-right: 0;
+	position: absolute; 
+	left: 40rpx;
+}
+.shout_connecting{
+	width: 81rpx;
+	height: 10rpx;
+	position: absolute;
+	top: 46rpx;
+}
+.shouting{
+	width: 80rpx;
+	height: 40rpx;
+	position: absolute;
+	top: 30rpx;
+}
+.full-speed{
+	height: 44rpx;
+	font-weight: 400;
+	font-size: 32rpx;
+	color: #FFFFFF;
+	margin-right: 40rpx;
+}
+</style>

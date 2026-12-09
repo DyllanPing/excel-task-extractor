@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 - PC端</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/pc.css">
+    <style>
+        .home-container { display: flex; align-items: center; justify-content: center; min-height: 70vh; }
+        .home-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 720px; width: 100%; }
+        .home-card { background: #fff; border-radius: 12px; padding: 40px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); text-align: center; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+        .home-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .home-card.config { border-color: rgba(255, 107, 53, 0.2); }
+        .home-card.config:hover { border-color: #ff6b35; }
+        .home-card.users { border-color: rgba(64, 158, 255, 0.2); }
+        .home-card.users:hover { border-color: #409eff; }
+        .home-card .card-icon { font-size: 64px; margin-bottom: 16px; }
+        .home-card .card-title { font-size: 20px; font-weight: 600; color: #333; margin-bottom: 8px; }
+        .home-card .card-desc { font-size: 14px; color: #999; line-height: 1.6; }
+        .home-card.config .card-icon { color: #ff6b35; }
+        .home-card.users .card-icon { color: #409eff; }
+    </style>
+</head>
+<body>
+    <div class="pc-container">
+        <aside class="pc-sidebar">
+            <div class="logo">📺 AI商企视界</div>
+            <nav class="nav">
+                <div class="nav-item active" onclick="navigate('index.html')">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">首页</span>
+                </div>
+                <div class="nav-item" onclick="navigate('inspection-config.html')">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">点检配置</span>
+                </div>
+                <div class="nav-item" onclick="navigate('roles.html')">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-text">用户列表</span>
+                </div>
+                <div class="nav-item" onclick="navigate('store-management.html')">
+                    <span class="nav-icon">🏪</span>
+                    <span class="nav-text">门店管理</span>
+                </div>
+            </nav>
+            <div class="user-bar">
+                <div class="user-avatar" id="userAvatar">张</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">张三</div>
+                    <div class="user-role" id="userRole">管理员</div>
+                </div>
+            </div>
+        </aside>
+        <main class="pc-main">
+            <header class="pc-header">
+                <div class="breadcrumb">
+                    <span class="current">首页</span>
+                </div>
+                <div class="header-actions">
+                    <span style="color:#999; font-size:14px;">2026-07-10</span>
+                </div>
+            </header>
+            <div class="pc-content">
+                <div class="home-container">
+                    <div class="home-cards">
+                        <div class="home-card config" onclick="navigate('inspection-config.html')">
+                            <div class="card-icon">⚙️</div>
+                            <div class="card-title">点检配置</div>
+                            <div class="card-desc">管理点检模板、分类、点检项<br>设置当前使用模板</div>
+                        </div>
+                        <div class="home-card users" onclick="navigate('roles.html')">
+                            <div class="card-icon">👤</div>
+                            <div class="card-title">用户列表</div>
+                            <div class="card-desc">管理系统用户账号<br>分配所属角色</div>
+                        </div>
+                        <div class="home-card" style="border-color: rgba(82,196,26,0.2);" onclick="navigate('store-management.html')">
+                            <div class="card-icon" style="color: #52c41a;">🏪</div>
+                            <div class="card-title">门店管理</div>
+                            <div class="card-desc">管理门店信息<br>关联摄像头设备</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script>
+        function navigate(page) {
+            window.location.href = page;
+        }
+
+        function init() {
+            // PC端默认以巡店管理员登录
+            const user = MockData.users.find(u => u.role === 'store_admin') || MockData.currentUser;
+            MockData.currentUser = user;
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = user.roleName;
+            document.getElementById('userAvatar').textContent = user.name.charAt(0);
+        }
+
+        init();
+    </script>
+</body>
+</html>

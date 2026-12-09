@@ -1,0 +1,320 @@
+﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 新建门店</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+</head>
+<body class="p-store-create" data-title="新建门店" data-back-call="goBack">
+    <div id="app">
+        <header class="app-header"></header>
+
+        <main class="app-content content-padded">
+            <div class="form-group">
+                <div class="form-group-title">门店信息</div>
+                <div class="form-field">
+                    <label>门店名称 <span class="required">*</span></label>
+                    <input type="text" id="storeName" placeholder="请输入门店名称" maxlength="50">
+                </div>
+                <div class="form-field">
+                    <label>省份 <span class="required">*</span></label>
+                    <select id="storeProvince" onchange="updateCities()">
+                        <option value="">请选择省份</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>城市 <span class="required">*</span></label>
+                    <select id="storeCity" onchange="updateDistricts()" disabled>
+                        <option value="">请选择城市</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>区/县 <span class="required">*</span></label>
+                    <select id="storeDistrict" disabled>
+                        <option value="">请选择区/县</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>详细地址 <span class="required">*</span></label>
+                    <input type="text" id="storeAddress" placeholder="请输入街道门牌号" maxlength="100">
+                </div>
+                <div class="form-field">
+                    <label>所属区域</label>
+                    <select id="storeRegion">
+                        <option value="华东区">华东区</option>
+                        <option value="华南区">华南区</option>
+                        <option value="华中区">华中区</option>
+                        <option value="华北区">华北区</option>
+                        <option value="西南区">西南区</option>
+                        <option value="东北区">东北区</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="camera-section">
+                <div class="camera-section-title">
+                    <span class="title">关联摄像头</span>
+                    <span class="count" id="cameraCount">0 个可用</span>
+                </div>
+                <div class="camera-list" id="cameraList">
+                    <!-- 动态渲染 -->
+                </div>
+            </div>
+        </main>
+
+        <div class="bottom-actions">
+            <button class="btn btn-cancel" onclick="goBack()">取消</button>
+            <button class="btn btn-submit" id="submitBtn" onclick="submitStore()">确定</button>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js?v=20261119"></script>
+<script src="../js/mock-data.js"></script>
+    <script>
+        let currentUser = MockData.currentUser;
+        let fromPage = '';
+
+        // 省市区三级联动数据（仿顺丰小程序模式）
+        const provinceCityDistrict = {
+            '湖南省': { '长沙市': ['天心区', '芙蓉区', '岳麓区', '开福区', '雨花区', '望城区', '长沙县', '浏阳市', '宁乡市'] },
+            '四川省': { '成都市': ['锦江区', '青羊区', '金牛区', '武侯区', '成华区', '龙泉驿区', '新都区', '温江区', '双流区', '郫都区'] },
+            '江苏省': { '苏州市': ['吴中区', '姑苏区', '吴江区', '相城区', '工业园区', '高新区', '太仓市', '昆山市', '常熟市', '张家港市'], '南京市': ['鼓楼区', '玄武区', '秦淮区', '建邺区', '栖霞区', '雨花台区', '江宁区', '浦口区', '六合区', '溧水区', '高淳区'] },
+            '浙江省': { '杭州市': ['西湖区', '上城区', '下城区', '拱墅区', '滨江区', '余杭区', '萧山区', '富阳区', '临安区'] },
+            '安徽省': { '合肥市': ['蜀山区', '庐阳区', '瑶海区', '包河区', '长丰县', '肥东县', '肥西县', '庐江县'] }
+        };
+
+        function goBack() {
+            const urlParams = new URLSearchParams(window.location.search);
+            fromPage = urlParams.get('from') || 'inspection-home';
+            if (fromPage === 'remote') {
+                window.location.href = 'remote-store-select.html';
+            } else if (fromPage === 'onsite') {
+                window.location.href = 'onsite-location.html';
+            } else {
+                window.location.href = 'inspection-home.html';
+            }
+        }
+
+        // 摄像头按巡店管理员账号隔离
+        function getVisibleCameras() {
+            const cameras = MockData.cameras || [];
+            const user = MockData.currentUser;
+            if (!user) return [];
+            if (user.role === 'admin') return cameras;
+            return cameras.filter(c => c.ownerAdminId === user.id);
+        }
+
+        // 获取已被门店关联的摄像头ID集合
+        function getUsedCameraIds() {
+            const used = new Set();
+            (MockData.stores || []).forEach(s => {
+                (s.deviceIds || []).forEach(did => used.add(did));
+            });
+            return used;
+        }
+
+        // 查询某个摄像头被哪个门店关联
+        function getStoreByCameraId(cameraId) {
+            const store = (MockData.stores || []).find(s => (s.deviceIds || []).includes(cameraId));
+            return store ? store.name : null;
+        }
+
+        // 初始化省份下拉
+        function initAddressSelects() {
+            const provinceSelect = document.getElementById('storeProvince');
+            // 遍历省份数据，填充省份下拉选项
+            Object.keys(provinceCityDistrict).forEach(province => {
+                const option = document.createElement('option');
+                option.value = province;
+                option.textContent = province;
+                provinceSelect.appendChild(option);
+            });
+        }
+
+        // 省份变化时更新城市下拉
+        function updateCities() {
+            const provinceSelect = document.getElementById('storeProvince');
+            const citySelect = document.getElementById('storeCity');
+            const districtSelect = document.getElementById('storeDistrict');
+            const province = provinceSelect.value;
+
+            // 重置城市下拉
+            citySelect.innerHTML = '<option value="">请选择城市</option>';
+            // 重置区县下拉
+            districtSelect.innerHTML = '<option value="">请选择区/县</option>';
+            districtSelect.disabled = true;
+
+            // 未选择省份时禁用城市下拉
+            if (!province) {
+                citySelect.disabled = true;
+                return;
+            }
+
+            // 启用城市下拉并填充选项
+            citySelect.disabled = false;
+            const cities = Object.keys(provinceCityDistrict[province]);
+            cities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city;
+                option.textContent = city;
+                citySelect.appendChild(option);
+            });
+        }
+
+        // 城市变化时更新区/县下拉
+        function updateDistricts() {
+            const provinceSelect = document.getElementById('storeProvince');
+            const citySelect = document.getElementById('storeCity');
+            const districtSelect = document.getElementById('storeDistrict');
+            const province = provinceSelect.value;
+            const city = citySelect.value;
+
+            // 重置区县下拉
+            districtSelect.innerHTML = '<option value="">请选择区/县</option>';
+
+            // 未选择城市时禁用区县下拉
+            if (!city) {
+                districtSelect.disabled = true;
+                return;
+            }
+
+            // 启用区县下拉并填充选项
+            districtSelect.disabled = false;
+            const districts = provinceCityDistrict[province][city];
+            districts.forEach(district => {
+                const option = document.createElement('option');
+                option.value = district;
+                option.textContent = district;
+                districtSelect.appendChild(option);
+            });
+        }
+
+        function renderCameraList() {
+            const container = document.getElementById('cameraList');
+            const visibleCameras = getVisibleCameras();
+            const usedIds = getUsedCameraIds();
+
+            const availableCount = visibleCameras.filter(c => !usedIds.has(c.id)).length;
+            document.getElementById('cameraCount').textContent = `${availableCount} 个可用 / ${visibleCameras.length} 个总计`;
+
+            if (visibleCameras.length === 0) {
+                container.innerHTML = '<div class="empty-cameras">暂无可用的摄像头</div>';
+                return;
+            }
+
+            container.innerHTML = visibleCameras.map(cam => {
+                const isUsed = usedIds.has(cam.id);
+                const usedBy = isUsed ? getStoreByCameraId(cam.id) : null;
+
+                return `
+                    <div class="camera-item ${isUsed ? 'disabled' : ''}">
+                        <input type="checkbox" id="cam_${cam.id}" value="${cam.id}" ${isUsed ? 'disabled' : ''}>
+                        <div class="cam-info">
+                            <div class="cam-name">${cam.name}</div>
+                            <div class="cam-meta">
+                                <span class="cam-status ${cam.status}">${cam.status === 'online' ? '在线' : '离线'}</span>
+                                ${isUsed ? `<span class="used-tag">已被"${usedBy}"关联</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        
+        function submitStore() {
+            const name = document.getElementById('storeName').value.trim();
+            const province = document.getElementById('storeProvince').value;
+            const city = document.getElementById('storeCity').value;
+            const district = document.getElementById('storeDistrict').value;
+            const address = document.getElementById('storeAddress').value.trim();
+            const region = document.getElementById('storeRegion').value;
+
+            // 表单验证
+            if (!name) {
+                UI.toast('请输入门店名称', 'warn');
+                return;
+            }
+            if (!province) {
+                UI.toast('请选择省份', 'warn');
+                return;
+            }
+            if (!city) {
+                UI.toast('请选择城市', 'warn');
+                return;
+            }
+            if (!district) {
+                UI.toast('请选择区/县', 'warn');
+                return;
+            }
+            if (!address) {
+                UI.toast('请输入详细地址', 'warn');
+                return;
+            }
+
+            // 获取选中的摄像头
+            const selectedCameras = [];
+            document.querySelectorAll('.camera-item input[type="checkbox"]:checked:not(:disabled)').forEach(cb => {
+                selectedCameras.push(cb.value);
+            });
+
+            // 构建门店对象，包含省市区三级地址信息
+            const newStore = {
+                id: 's' + Date.now(),
+                name: name,
+                province: province,
+                city: city,
+                district: district,
+                address: address,
+                fullAddress: province + city + district + address,
+                region: region,
+                industry: '零食行业',
+                ownerAdminId: currentUser.id,
+                deviceIds: selectedCameras
+            };
+
+            // 添加到 MockData.stores
+            if (!MockData.stores) MockData.stores = [];
+            MockData.stores.push(newStore);
+
+            // 同时保存到 localStorage 以便持久化
+            let storedStores = localStorage.getItem('app_stores');
+            let appStores = storedStores ? JSON.parse(storedStores) : [];
+            appStores.push(newStore);
+            localStorage.setItem('app_stores', JSON.stringify(appStores));
+
+            UI.toast('门店创建成功', 'success');
+
+            // 根据来源页面跳转
+            setTimeout(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                fromPage = urlParams.get('from') || 'inspection-home';
+                if (fromPage === 'remote') {
+                    // 远程巡店场景：创建成功后直接进入该门店的远程巡店
+                    localStorage.setItem('currentPatrolStoreId', newStore.id);
+                    window.location.href = 'remote-patrol.html';
+                } else if (fromPage === 'onsite') {
+                    // 现场巡店场景：创建成功后回到门店列表
+                    window.location.href = 'onsite-location.html';
+                } else {
+                    window.location.href = 'inspection-home.html';
+                }
+            }, 800);
+        }
+
+        function init() {
+            // 初始化省市区三级联动下拉
+            initAddressSelects();
+            renderCameraList();
+        }
+
+        init();
+    </script>
+</body>
+</html>

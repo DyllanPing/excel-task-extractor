@@ -1,0 +1,123 @@
+diff --git a/docs/iterations/v2.2.0/P12.md b/docs/iterations/v2.2.0/P12.md
+index e3441a11..92fdf301 100644
+--- a/docs/iterations/v2.2.0/P12.md
++++ b/docs/iterations/v2.2.0/P12.md
+@@ -42,10 +42,54 @@
+ 
+ 按基线中的Maven命令运行AlarmSmsSimulationTest，或仅选择此测试类、保留failIfNoSpecifiedTests和测试classpath兼容参数。该测试不启动Spring/Kafka/数据库；账号、告警存储与Redis均为Mock，手机号为示例测试号码。只有日志输出模拟文案，不发送短信。
+ 
+-用例T01预期receiver为138****0001，固定时间2026-10-15 10:20:30、设备“测试设备”、类型“测试告警”；T02依次保存失败、异常、频率过滤，不调用simulate；T03关闭开关/空模板时连账号读取也不发生，账号缺失/已删/非手机号则返回false；T04模拟抛异常时createAlarm正常返回，save先于simulate。检查配置kafka.enabled仍为false。不要通过开启Kafka或调用真实MessageUtils来补验。
++用例T01预期receiver为138****0001，固定时间2026-10-15 10:20:30、设备“测试设备”、类型“测试告警”，文案为“【联通湖南产业互联】(AI商企视界) 测试设备于2026-10-15 10:20:30识别到测试告警异常情况，请悉知！”；T02依次保存失败、异常、频率过滤，不调用simulate；T03关闭开关/空模板时连账号读取也不发生，账号缺失/已删/非手机号则返回false；T04模拟抛异常时createAlarm正常返回，save先于simulate。检查配置kafka.enabled仍为false。不要通过开启Kafka或调用真实MessageUtils来补验。
+ 
+ ## 执行结果与交付
+ 
+ - 2026-10-15 10:43:27 最终回归构建成功，43项零失败/零错误/零跳过，其中AlarmSmsSimulationTest的3个方法覆盖T01–T04，均通过；证据为 `video_server/target/P04-P07-P12-final-tests.log` 及surefire报告。
+ - 隔离模拟验收通过；真实Kafka消费和数据库告警保存未执行，不在本次模拟结果中推定通过。生产配置保持模拟关闭、模板为空。
+ - 差异材料为同目录 `P04-P07-P12.patch`；本包归属KafkaClient、AlarmSmsSimulationService、AlarmSmsSimulationTest及application.yml的alarm段。共享记录见基线；用户审查尚未完成。
++
++## 2026-10-23 模板文案调整
++
++- 状态：已实现待审查；本轮模板调整隔离验收通过，用户审查未完成。授权和起始状态见 [P12-template-baseline.md](P12-template-baseline.md)。
++- 用户指定模板：`【联通湖南产业互联】(AI商企视界) ${arg1}于${arg2}识别到${arg3}异常情况，请悉知！`。三个变量分别取 `camera.name`、`alarm.alarmTime`（`yyyy-MM-dd HH:mm:ss`）、`algorithm.algorithmName`。没有新增真实发送授权或模板ID。
++- 修改范围：模拟 Service 的文案、已有测试的精确断言和日期边界、计划 C08 及本包记录。复用现有字符串拼接，不增加模板引擎。
++
++### 本轮用例与执行步骤
++
++主体均为隔离单测中设备30所属账号7（示例），无HTTP身份、数据库连接或真实发送；Mock返回账号加密用户名，日志只校验脱敏号码。以下步骤以 `AlarmSmsSimulationTest` 顺序设置依赖，不依赖运行中服务或固定真库ID。
++
++| ID | 验收 | 前置条件与输入 | 操作 | 预期响应、日志与数据变化 | 结果 |
++|---|---|---|---|---|---|
++| P12-T05 | 2 | 模拟开启、模板ID为test-template；账号7有效；设备测试设备、时间2026-10-15 10:20:30、算法测试告警 | 调用simulate；捕获第一条日志 | 返回true；完整文案逐字等于用户模板替换结果；receiver=138****0001，无完整手机号；无业务写入 | 通过，完整日志精确相等断言通过 |
++| P12-T06 | 2 | 沿T05，将告警时间改为2027-01-01 00:02:03 | 清空日志后再次调用simulate | 返回true；日历年为2027，月日时分秒补零，文案其余字符完全一致；无业务写入 | 通过，跨年完整日志精确相等断言通过 |
++| P12-T01–T04回归 | 1、2、3 | 沿用上表已有用例的账号/设备/告警及Mock | 执行已有3个测试方法 | 归属与脱敏正确；关闭/缺模板/缺手机号/已删告警跳过；落库失败和过滤不模拟；模拟异常不阻断；无外部发送或业务写入 | 全部通过，实际结果符合左列；仅Mock隔离验证 |
++
++- 命令：临时使用JDK8，执行 `mvn -pl video_server -am test -Dtest=AlarmSmsSimulationTest -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.dependency.excludes=org.springframework:spring-test`。沿用现有兼容参数，不改POM或依赖。
++- 无新API或数据库行为，本轮HTTP/数据库验收不适用；真实Kafka消费、真实告警落库和真实短信未覆盖。不能用这些Mock结果声称真库链路验收通过。
++
++### 本轮增量审查
++
++- 实际文件：`AlarmSmsSimulationService.java` 更新模拟文案；`AlarmSmsSimulationTest.java` 精确验证完整文案、脱敏及跨年日期；`plan.md` 同步用户已确认的 C08 文案；`P12.md` 记录用例、结果与审查；`P12-template-baseline.md` 保存本轮起始版本和范围。
++- 契约变化仅限用户指定的文案及变量含义；模拟默认关闭、模板ID为空的门禁、接收人归属、告警保存后调用及异常隔离保持既有实现。
++- 已审查 Service 本轮两处文案替换、测试断言、C08 和调用方 `KafkaClient.createAlarm`；未发现本轮增量问题。`git diff --check` 通过。配置静态检查确认 `kafka.enabled=false`、`alarm.sms-simulation.enabled=false`、`template-id=''`；Service 无真实短信/HTTP通道依赖。
++- 审查边界为本轮增量，不包含基线已有三个未提交文件或历史其他包；未授权提交、部署、数据库迁移及真实发送。本轮差异材料为 `P12-template.patch`，不覆盖历史交付材料。
++- 后续无须其他包配合；用户审查尚未完成。真实发送不属于P12范围，如需上线真实短信须另行明确通道、模板ID及发送授权。
++
++### 本轮执行证据与结论
++
++- 2026-10-23，Windows本地/JDK 1.8.0_281，上述 Maven 命令退出码0，四个模块 `BUILD SUCCESS`；仅执行 `AlarmSmsSimulationTest` 的3个方法，0失败、0错误、0跳过。无服务启动或网络/数据库连接。
++- T01/T05/T06：`simulationLogsOwnerMaskedPhoneAndExactMessage`，按账号7读取接收人、两条完整日志及无明文手机号断言全部通过。
++- T03：`disabledMissingTemplateOrMissingPhoneSkips`，关闭/空模板不读取账号，账号缺失/删除/号码非法与已删告警返回false断言通过。
++- T02/T04：`onlySavedEffectiveAlarmsSimulateAndSimulationFailureDoesNotEscape`，save先于simulate；save=false、save抛错与频率过滤不模拟；simulate抛错不向上传播，断言全部通过。
++- 原始构建日志：`video_server/target/P12-template-tests.log`；独立报告：`video_server/target/surefire-reports/com.unicom.video_server.component.AlarmSmsSimulationTest.txt` 和同目录 `TEST-com.unicom.video_server.component.AlarmSmsSimulationTest.xml`。控制台中文受本机编码影响，精确中文断言在JVM内执行，模板判定依据为上述通过的测试及UTF-8源码。
++- 增量审查与静态配置检查通过；没有因该文案调整发现需修复的问题。必需模拟用例已通过，本轮隔离验收通过；真实Kafka消费、真实数据库告警保存仍未执行，不扩大验收结论。用户审查状态继续为“已实现待审查”，不自动进入下一包。
++
++## 2026-10-23 单条真实短信测试（追加授权）
++
++- 用户随后明确要求向指定号码发送一条测试短信，并提供实际模板ID `SQSJ-yichangqingkuang`。此授权仅用于本次单条测试，覆盖上文此前“没有真实发送授权/模板ID”的历史状态；不启用生产告警自动发送或Kafka，不改默认配置。
++- P12-T07：主体为用户指定的接收人 `156****6960`；设备名“测试设备”、算法名“测试算法”，均为测试占位值；arg2为实际发送时的北京时间 `2026-10-23 16:48:10`。预期短信网关接受模板与三个变量，不产生本项目业务数据库写入；手机送达以最终回执或用户实际收到为准。
++- 执行：JDK8独立编译被忽略目录 `video_server/target/sms-one-off/AlarmSmsOneOff.java`；通过现有测试classpath运行 `AlarmSmsOneOff send-once`，接收号码从标准输入传入。复用 `MessageUtils.getSendBodyByTemplate`、`AesEncryptUtil` 和 `MessageUtils.sendPostKeyVal`，从已有源码读取加密配置，不新增凭证文件。发送前断言模板/单一接收人及三个变量加解密结果；只调用一次发送方法，没有再次发送。
++- 实际响应：`respcode=3000`，`respdesc=发送成功`；`msgid=supplyorderno=2113553065118515202`；明细 `status=-99`，`failedReason=发送状态未同步`。进程退出码0。网关受理通过，终端送达待验证，不能由“发送成功”推定手机已经收到。
++- 脱敏证据：`video_server/target/sms-one-off/receipt.txt`。未启动Spring/Kafka、未调用项目告警API、未访问业务数据库；无告警记录前后SQL适用项。该测试只验证单条短信网关调用，不替代设备归属、真实告警落库及自动触发验收。
+diff --git a/docs/iterations/v2.2.0/plan.md b/docs/iterations/v2.2.0/plan.md
+index 4e89afeb..1eb8870f 100644
+--- a/docs/iterations/v2.2.0/plan.md
++++ b/docs/iterations/v2.2.0/plan.md
+@@ -157,7 +157,7 @@ R26 仅处理各包触及接口的业务错误文案，响应结构不变。所
+ - “稍后”不持久确认；“我知道了/本次不再提示”均持久确认该用户该版本。已发布版本内容更改须用新版本，避免旧确认掩盖新内容。[建议] 每次 current 返回当前最新已发布版本；发布范围/上下线和APP预告时间见 D05。
+ - 专用认证日志表置 role_right_shiro，含 userId/eventType(login/logout)/eventTime/IP/clientType，客户端缺失 unknown；原登录参数兼容，客户端字段仅用于记录，不授予权限。IP取真实连接信息，只在已确认可信代理时采信转发头。
+ - 密码/短信及实际其他成功认证入口统一覆盖；登录主体来自成功认证上下文。主动登出先捕获主体、完成登出后记事件；失败登录、会话过期不写成功事件。审计写库失败策略见 D06；不启用会原样序列化凭证的 OperationLogAspect。
+-- 短信模拟配置默认关闭；未配置模板不模拟；只在有效告警落库成功后模拟。接收人设备所属账号手机号，文案“【模拟告警】设备{设备名称}于{时间}发生{告警类型}，请及时查看。”；失败不影响告警，手机号日志脱敏。Kafka保持关闭，不调用 MessageUtils 真实发送，不新增短信队列/通道。
++- 短信模拟配置默认关闭；未配置模板不模拟；只在有效告警落库成功后模拟。接收人设备所属账号手机号，文案“【联通湖南产业互联】(AI商企视界) {设备名称}于{告警发生时间}识别到{算法名称}异常情况，请悉知！”；告警时间格式为 `yyyy-MM-dd HH:mm:ss`，失败不影响告警，手机号日志脱敏。Kafka保持关闭，不调用 MessageUtils 真实发送，不新增短信队列/通道。
+ 
+ ## 5. 依赖与交付顺序
+ 
+diff --git a/video_server/src/main/java/com/unicom/video_server/service/AlarmSmsSimulationService.java b/video_server/src/main/java/com/unicom/video_server/service/AlarmSmsSimulationService.java
+index e4b13009..9ee3cebe 100644
+--- a/video_server/src/main/java/com/unicom/video_server/service/AlarmSmsSimulationService.java
++++ b/video_server/src/main/java/com/unicom/video_server/service/AlarmSmsSimulationService.java
+@@ -30,9 +30,9 @@ public class AlarmSmsSimulationService {
+         // 本项目手机号存放在AES加密的sys_user.username，不从巡店角色或告警请求获取接收人。
+         String phone = AesEncryptUtil.aesDecrypt(owner.getUsername());
+         if (phone == null || !phone.matches("1[0-9]{10}")) return false;
+-        String message = "【模拟告警】设备" + camera.getName() + "于"
++        String message = "【联通湖南产业互联】(AI商企视界) " + camera.getName() + "于"
+                 + alarm.getAlarmTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+-                + "发生" + algorithm.getAlgorithmName() + "，请及时查看。";
++                + "识别到" + algorithm.getAlgorithmName() + "异常情况，请悉知！";
+         log.info("短信模拟 alarmId={}, receiver={}, content={}", alarm.getId(),
+                 phone.substring(0, 3) + "****" + phone.substring(7), message);
+         return true;
+diff --git a/video_server/src/test/java/com/unicom/video_server/component/AlarmSmsSimulationTest.java b/video_server/src/test/java/com/unicom/video_server/component/AlarmSmsSimulationTest.java
+index b08eec91..f10af41c 100644
+--- a/video_server/src/test/java/com/unicom/video_server/component/AlarmSmsSimulationTest.java
++++ b/video_server/src/test/java/com/unicom/video_server/component/AlarmSmsSimulationTest.java
+@@ -36,7 +36,12 @@ class AlarmSmsSimulationTest {
+             verify(users).getById(7L);
+             String message = logs.list.get(0).getFormattedMessage();
+             assertTrue(message.contains("receiver=138****0001")); assertFalse(message.contains("13800000001"));
+-            assertTrue(message.contains("【模拟告警】设备测试设备于2026-10-15 10:20:30发生测试告警，请及时查看。"));
++            assertEquals("短信模拟 alarmId=null, receiver=138****0001, content=【联通湖南产业互联】(AI商企视界) 测试设备于2026-10-15 10:20:30识别到测试告警异常情况，请悉知！", message);
++            logs.list.clear();
++            alarm.setAlarmTime(LocalDateTime.of(2027, 1, 1, 0, 2, 3));
++            assertTrue(component.simulate(alarm, camera(), algorithm()));
++            assertEquals("短信模拟 alarmId=null, receiver=138****0001, content=【联通湖南产业互联】(AI商企视界) 测试设备于2027-01-01 00:02:03识别到测试告警异常情况，请悉知！",
++                    logs.list.get(0).getFormattedMessage());
+         } finally { logger.detachAppender(logs); logs.stop(); }
+     }
+ 
+diff --git a/docs/iterations/v2.2.0/P12-template-baseline.md b/docs/iterations/v2.2.0/P12-template-baseline.md
+new file mode 100644
+index 00000000..8fdfe087
+--- /dev/null
++++ b/docs/iterations/v2.2.0/P12-template-baseline.md
+@@ -0,0 +1,10 @@
++# P12 短信模板调整基线（2026-10-23）
++
++- 用户本轮调用 back-task P12 并给出模板，随后回复“继续”；仅调整已实现 P12 的模拟文案、对应回归和交付记录。
++- 起始提交：`5b656dfa6a51a9bc148b3f331671675ad9d23506`。本轮相关 Service、测试、P12.md、plan.md 起始均无差异，起始内容保留于该提交；新增文件起始不存在。
++- 起始已有修改（不属于本包，不覆盖、不暂存、不提交）：`role_right_shiro/src/main/java/com/unicom/role_right_shiro/service/impl/UserServiceImpl.java`、`role_right_shiro/src/main/java/com/unicom/role_right_shiro/shiro/realm/UserRealm.java`、`video_server/src/main/java/com/unicom/video_server/controller/OpenApiController.java`。检查包括未跟踪文件，起始无未跟踪文件。
++- 复查路径：`KafkaClient.createAlarm` 保存成功且有效时调用 `AlarmSmsSimulationService.simulate`，全项目仅此生产调用方；模拟门禁、账号归属、脱敏与异常隔离均复用已有实现。
++- 文案契约依据用户原文：`【联通湖南产业互联】(AI商企视界) ${arg1}于${arg2}识别到${arg3}异常情况，请悉知！`。arg1=设备名称，arg2=告警发生时间，arg3=算法名称。保留半角括号、括号后一个空格及中文感叹号。
++- Java 日期格式沿用 `yyyy-MM-dd HH:mm:ss` 表示日历年（不能改为代表周所属年的 `YYYY`）；不引入模板引擎或新增模板配置。
++- 预计修改：模拟 Service 文案、已有测试精确断言、C08 文案及 P12 实施记录；通过聚焦 Maven 测试、增量审查和配置静态检查验证。无新 API、数据库变更、真实短信、Kafka消费或部署。
++- 本轮差异保存在 `P12-template.patch`，从上述提交提取并排除既有三个文件的修改；基线保留至用户审查完成。

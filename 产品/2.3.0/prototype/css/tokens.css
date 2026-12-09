@@ -1,0 +1,61 @@
+/* AI商企视界 2.3.0 —— 由 demo 设计稿拆分，勿手工加 !important */
+/* 唯一令牌源：PC 与 APP 共用，差异只在布局文件 */
+
+  @font-face{font-family:AlimamaShuHeiTi;src:url(../images/fonts/alimama.ttf) format("truetype");font-display:swap}
+  /* 思源黑体（GB2312 全字符集 + ASCII 子集 woff2），全局默认字体 */
+  @font-face{font-family:"Source Han Sans CN";src:url(../images/fonts/SourceHanSansCN-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+
+  /* ============ 基础 ============ */
+  /* 设计规范
+     语义色：--good 好/涨 · --bad 坏/跌 · --warn 需关注 · --neutral 事实/持平
+     涨跌表达：方向用箭头图标，颜色由业务好坏决定，不按数字正负
+     字号阶梯：11 / 12 / 13 / 14 / 15 / 16 / 18 / 20 / 24 / 30+（仅主数字）
+     圆角阶梯：6 小标签 / 8 控件 / 10 内层 / 12–16 卡片 / 999 胶囊 */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  :root{
+    --blue:#2d68f6;
+    --blue-dark:#0043e2;
+    --brand:#2d68f6;
+    --brand-soft:#edf2ff;
+    --grad:linear-gradient(135deg,#2d68f6 0%,#8b5cf6 100%);
+    --text:#1f2329;
+    --text-2:#5f6673;
+    --text-3:#99a0ab;
+    --line:#e5e7eb;
+    --box-shadow:0 1px 2px rgba(16,24,40,.04);
+    /* ===== 语义色：全站唯一来源，业务好坏决定颜色 ===== */
+    --good:#15803d;        /* 好 / 上涨 / 达标 */
+    --good-soft:#e9f8ef;
+    --bad:#c2413a;         /* 坏 / 下跌 / 超时 */
+    --bad-soft:#fdeeec;
+    --warn:#b45309;        /* 需关注 / 偏长 / 临近阈值 */
+    --warn-soft:#fff4e6;
+    --warn-vivid:#f59e0b;  /* 仅用于图标与图形填充 */
+    --neutral:#8a9099;     /* 事实 / 持平 / 无方向 */
+    /* 涨跌色（A 股习惯）：上涨红、下跌绿 */
+    --up:#c2413a;
+    --up-soft:#fdeeec;
+    --down:#15803d;
+    --down-soft:#e9f8ef;
+    --teal:#0e9c8a;
+    --ink:#1f2329;
+    --fill:#f7f8fa;
+    --fill-2:#fafbfc;
+    --star:#ffb400;
+    --page:#f4f5f7;
+    /* demo 旧变量名别名，统一指向语义令牌 */
+    --muted:var(--text-3);
+    --sub:var(--text-2);
+    --bg:var(--page);
+  }
+  body{
+    font-family:"Source Han Sans CN","SourceHanSansCN",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",Arial,sans-serif;
+    font-size:13px;color:var(--text);
+    background:var(--page);
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font-family:inherit}
+  .app{display:flex;flex-direction:column;height:100vh}
+

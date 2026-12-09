@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 选择门店</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        .store-search-wrap { padding: 12px 16px; background: #fff; position: sticky; top: 48px; z-index: 50; }
+        .store-search-wrap input { width: 100%; padding: 10px 12px 10px 36px; border: 1px solid #e8e8e8; border-radius: 20px; font-size: 14px; background: #f5f5f5; }
+        .store-search-wrap .search-icon { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); color: #999; font-size: 14px; }
+        .store-tabs { display: flex; background: #fff; border-bottom: 1px solid #f0f0f0; }
+        .store-tabs .tab { flex: 1; text-align: center; padding: 12px 0; font-size: 14px; color: #666; cursor: pointer; }
+        .store-tabs .tab.active { color: #ff6b35; font-weight: 600; border-bottom: 2px solid #ff6b35; }
+        .store-alpha-group { padding: 0 16px; }
+        .store-alpha-group .alpha-label { font-size: 14px; font-weight: 600; color: #999; padding: 10px 0 6px; }
+        .store-alpha-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f5f5f5; cursor: pointer; }
+        .store-alpha-item .store-icon { width: 40px; height: 40px; background: #fff5f0; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 18px; }
+        .store-alpha-item .store-info { flex: 1; }
+        .store-alpha-item .store-name { font-size: 15px; color: #333; }
+        .store-alpha-item .store-region { font-size: 12px; color: #999; margin-top: 2px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="app-header">
+            <div class="back-btn" onclick="goTo('inspection-home.html')">←</div>
+            <div class="header-title">选择门店</div>
+            <div class="header-right" id="headerRight">
+                <span onclick="goTo('history-list.html')">巡店记录</span>
+            </div>
+        </header>
+        <div class="store-search-wrap" style="position:relative;">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="storeSearchInput" placeholder="搜索门店名称" oninput="filterStores()">
+        </div>
+        <div class="store-tabs">
+            <div class="tab active" onclick="switchTab(this,'org')">组织架构</div>
+            <div class="tab" onclick="switchTab(this,'tag')">标签</div>
+        </div>
+        <main class="app-content" id="storeListContainer">
+            <!-- 动态渲染 -->
+        </main>
+    </div>
+    <script src="../js/mock-data.js"></script>
+    <script>
+        let currentTab = 'org';
+        let currentUser = MockData.currentUser;
+
+        // 获取当前用户可见的门店（按角色过滤）
+        function getVisibleStores() {
+            if (!currentUser) return MockData.stores || [];
+            if (currentUser.role === 'admin') return MockData.stores || [];
+            // 巡店管理员：只看自己账号下的门店；巡检员/现场员工：看所属巡店管理员的门店
+            const adminId = currentUser.role === 'store_admin' ? currentUser.id : currentUser.parentAdminId;
+            return (MockData.stores || []).filter(s => s.ownerAdminId === adminId);
+        }
+
+        function goTo(page) {
+            window.location.href = page;
+        }
+
+        function isStoreAdmin() {
+            return currentUser && (currentUser.role === 'store_admin' || currentUser.role === 'admin');
+        }
+
+        function initHeader() {
+            const headerRight = document.getElementById('headerRight');
+            if (isStoreAdmin()) {
+                headerRight.innerHTML = `
+                    <span onclick="goTo('history-list.html')" style="margin-right:12px;">巡店记录</span>
+                    <span onclick="goTo('store-create.html?from=remote')" style="color:#ff6b35;font-weight:600;">+新建门店</span>
+                `;
+            } else {
+                headerRight.innerHTML = `<span onclick="goTo('history-list.html')">巡店记录</span>`;
+            }
+        }
+
+        function switchTab(el, tab) {
+            currentTab = tab;
+            document.querySelectorAll('.store-tabs .tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            renderStores();
+        }
+
+        function getFirstLetter(str) {
+            if (!str) return '#';
+            const first = str.charAt(0);
+            if (/[a-zA-Z]/.test(first)) return first.toUpperCase();
+            const map = { '长':'C','成':'C','苏':'S','杭':'H','合':'H','哈':'H','海':'H','济':'J','江':'J' };
+            return map[first] || first;
+        }
+
+        function groupByLetter(stores) {
+            const groups = {};
+            stores.forEach(s => {
+                const letter = getFirstLetter(s.name);
+                if (!groups[letter]) groups[letter] = [];
+                groups[letter].push(s);
+            });
+            return groups;
+        }
+
+        function renderStores() {
+            const container = document.getElementById('storeListContainer');
+            const keyword = document.getElementById('storeSearchInput').value.trim().toLowerCase();
+            let list = getVisibleStores();
+            if (keyword) {
+                list = list.filter(s => s.name.toLowerCase().includes(keyword));
+            }
+            const groups = groupByLetter(list);
+            const sortedLetters = Object.keys(groups).sort();
+
+            let html = '';
+            sortedLetters.forEach(letter => {
+                html += `<div class="store-alpha-group">
+                    <div class="alpha-label">${letter}</div>`;
+                groups[letter].forEach(store => {
+                    html += `<div class="store-alpha-item" onclick="selectStore('${store.id}')">
+                        <div class="store-icon">🏪</div>
+                        <div class="store-info">
+                            <div class="store-name">${store.name}</div>
+                            <div class="store-region">${store.region || ''} · ${store.address || ''}</div>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            });
+
+            if (sortedLetters.length === 0) {
+                html = '<div class="empty-state"><div class="icon">🔍</div><div class="text">暂无匹配门店</div></div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function filterStores() {
+            renderStores();
+        }
+
+        function selectStore(storeId) {
+            localStorage.setItem('currentPatrolStoreId', storeId);
+            window.location.href = 'remote-patrol.html';
+        }
+
+        initHeader();
+        renderStores();
+    </script>
+</body>
+</html>

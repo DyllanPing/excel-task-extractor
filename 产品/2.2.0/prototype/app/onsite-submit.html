@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 现场巡店确认</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        .submit-page { min-height: 100vh; background: #f5f5f5; padding-bottom: 80px; }
+        .stats-card { background: #fff; border-radius: 12px; margin: 12px 16px; padding: 20px; }
+        .stats-card .card-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+        .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; margin-bottom: 16px; }
+        .result-stats .stat-item .num { font-size: 22px; font-weight: 600; color: #ff6b35; }
+        .result-stats .stat-item .label { font-size: 12px; color: #999; margin-top: 4px; }
+        .result-meta { display: flex; justify-content: space-between; font-size: 13px; color: #666; padding-top: 12px; border-top: 1px solid #f0f0f0; }
+        .unchecked-tip { margin-top: 12px; padding: 10px 12px; background: #fff2f0; border: 1px solid #ffccc7; border-radius: 6px; font-size: 13px; color: #ff4d4f; font-weight: 600; line-height: 1.6; }
+        .hidden { display: none; }
+
+        .confirm-card { background: #fff; border-radius: 12px; margin: 12px 16px; padding: 20px; }
+        .confirm-card .card-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+        .status-check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; }
+        .status-check .check-icon { font-size: 18px; }
+        .status-check.pass { color: #52c41a; }
+        .status-check.fail { color: #ff4d4f; }
+
+        .signature-area { margin-bottom: 16px; }
+        .signature-area .sig-label { font-size: 13px; color: #666; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .signature-area .sig-label .reset { font-size: 12px; color: #ff6b35; cursor: pointer; }
+        .signature-area .sig-pad { width: 100%; height: 100px; border: 2px dashed #d9d9d9; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #fafafa; cursor: pointer; }
+        .signature-area .sig-pad .pad-hint { color: #999; font-size: 14px; }
+        .signature-area .sig-pad.has-sig { border-style: solid; border-color: #52c41a; background: #f6ffed; }
+
+        .summary-area { margin-bottom: 16px; }
+        .summary-area .summary-label { font-size: 13px; color: #666; margin-bottom: 6px; }
+        .summary-area textarea { width: 100%; padding: 10px; border: 1px solid #e8e8e8; border-radius: 4px; font-size: 13px; resize: vertical; min-height: 80px; }
+
+        .signout-area {}
+        .signout-area .signout-label { font-size: 13px; color: #666; margin-bottom: 6px; }
+        .signout-area .signout-btn { width: 100%; height: 100px; background: #f5f5f5; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border: 2px dashed #d9d9d9; }
+        .signout-area .signout-btn .icon { font-size: 28px; color: #ccc; }
+        .signout-area .signout-btn .text { font-size: 13px; color: #999; }
+        .signout-area .signout-photo { width: 100%; border-radius: 8px; overflow: hidden; }
+        .signout-area .signout-photo img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+
+        .fixed-bottom-btn { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; padding: 12px 16px; background: #fff; border-top: 1px solid #f0f0f0; z-index: 100; }
+        .fixed-bottom-btn button { width: 100%; height: 44px; border-radius: 22px; background: linear-gradient(90deg, #ff6b35, #ff8c5a); color: #fff; font-size: 15px; font-weight: 600; border: none; }
+        .fixed-bottom-btn button:disabled { background: #ccc; }
+    </style>
+</head>
+<body>
+    <div id="app" class="submit-page">
+        <header class="app-header">
+            <div class="header-left" style="min-width: 32px;">
+                <div class="back-btn" onclick="goBack()">←</div>
+            </div>
+            <div class="header-center">
+                <div style="font-size: 16px; font-weight: 600;">现场巡店确认</div>
+            </div>
+            <div class="header-right" style="min-width: 32px;"></div>
+        </header>
+
+        <div class="stats-card">
+            <div class="card-title">巡店结果</div>
+            <div class="result-stats">
+                <div class="stat-item">
+                    <div class="num" id="statScore">0</div>
+                    <div class="label">得分</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num" id="statChecked">0</div>
+                    <div class="label">已检查项</div>
+                </div>
+                <div class="stat-item">
+                    <div class="num" id="statDuration">0</div>
+                    <div class="label">耗时</div>
+                </div>
+            </div>
+            <div class="result-meta">
+                <span id="metaStore">--</span>
+                <span id="metaType">现场巡店</span>
+            </div>
+            <div class="unchecked-tip hidden" id="uncheckedTip"></div>
+        </div>
+
+        <div class="confirm-card">
+            <div class="card-title">现场确认</div>
+
+            <div class="status-check" id="statusManager">
+                <span class="check-icon">✕</span>
+                <span>店长签名</span>
+            </div>
+            <div class="signature-area">
+                <div class="sig-label">店长签名<span class="reset" onclick="clearSignature('manager')">清除</span></div>
+                <div class="sig-pad" id="managerSigPad" onclick="doSignature('manager')">
+                    <div class="pad-hint">✍️ 点击签名</div>
+                </div>
+            </div>
+
+            <div class="summary-area">
+                <div class="summary-label">巡店总结</div>
+                <textarea placeholder="请输入巡店总结（限500字）" maxlength="500" id="summaryText"></textarea>
+            </div>
+
+            <div class="status-check" id="statusInspector">
+                <span class="check-icon">✕</span>
+                <span>巡店人签名</span>
+            </div>
+            <div class="signature-area">
+                <div class="sig-label">巡店人签名<span class="reset" onclick="clearSignature('inspector')">清除</span></div>
+                <div class="sig-pad" id="inspectorSigPad" onclick="doSignature('inspector')">
+                    <div class="pad-hint">✍️ 点击签名</div>
+                </div>
+            </div>
+
+            <div class="status-check" id="statusSignout">
+                <span class="check-icon">✕</span>
+                <span>拍照签退</span>
+            </div>
+            <div class="signout-area">
+                <div class="signout-label">拍照签退</div>
+                <div class="signout-btn" id="signoutBtn" onclick="takeSignoutPhoto()">
+                    <div class="icon">📷</div>
+                    <div class="text">拍照签退</div>
+                </div>
+                <div class="signout-photo hidden" id="signoutPhoto">
+                    <img src="" id="signoutImg" alt="签退照片">
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed-bottom-btn">
+            <button id="btnSubmit" onclick="doSubmit()" disabled>确认提交</button>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script>
+        let patrolData = null;
+        let sigManager = false;
+        let sigInspector = false;
+        let hasSignoutPhoto = false;
+
+        function fmtDateTime(ms) {
+            const d = new Date(ms || Date.now());
+            const p = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+        }
+
+        function init() {
+            patrolData = JSON.parse(localStorage.getItem('currentOnsitePatrol') || '{}');
+            if (!patrolData || !patrolData.itemStatus) {
+                showToast('暂无巡店数据');
+                setTimeout(() => { window.location.href = 'onsite-patrol.html'; }, 1500);
+                return;
+            }
+            renderStats();
+            updateStatusChecks();
+        }
+
+        function renderStats() {
+            const allItems = patrolData.allItems || [];
+            const doneIds = Object.keys(patrolData.itemStatus).filter(id => patrolData.itemStatus[id]);
+            const qualified = doneIds.filter(id => patrolData.itemStatus[id] === 'qualified').length;
+            const unqualified = doneIds.filter(id => patrolData.itemStatus[id] === 'unqualified').length;
+            const na = doneIds.filter(id => patrolData.itemStatus[id] === 'not_applicable').length;
+            let score = 0;
+            doneIds.forEach(id => {
+                const item = allItems.find(i => i.id === id);
+                if (patrolData.itemStatus[id] === 'qualified') score += item ? item.score : 0;
+                if (patrolData.itemStatus[id] === 'minus') {
+                    const deduct = patrolData.itemDeductScores ? (patrolData.itemDeductScores[id] || 0) : 0;
+                    score += Math.max(0, (item ? item.score : 0) - deduct);
+                }
+            });
+            const totalScore = doneIds.reduce((sum, id) => {
+                const item = allItems.find(i => i.id === id);
+                return sum + (item ? item.score : 0);
+            }, 0);
+
+            document.getElementById('statScore').textContent = score + '/' + totalScore;
+            document.getElementById('statChecked').textContent = doneIds.length + '/' + allItems.length;
+            document.getElementById('statDuration').textContent = patrolData.duration || '00:00';
+            document.getElementById('metaStore').textContent = patrolData.storeName || '--';
+
+            // 未检查项提示（与远程巡店口径一致）
+            const uncheckedCount = Math.max(0, allItems.length - doneIds.length);
+            const tip = document.getElementById('uncheckedTip');
+            if (uncheckedCount > 0) {
+                tip.classList.remove('hidden');
+                tip.innerHTML = `⚠️ 当前巡店有 <span style="font-size:16px;">${uncheckedCount}</span> 项未检查，未检查项将按合格计分`;
+            } else {
+                tip.classList.add('hidden');
+            }
+        }
+
+        function updateStatusChecks() {
+            updateStatus('statusManager', sigManager);
+            updateStatus('statusInspector', sigInspector);
+            updateStatus('statusSignout', hasSignoutPhoto);
+            checkSubmitReady();
+        }
+
+        function updateStatus(id, isDone) {
+            const el = document.getElementById(id);
+            const icon = el.querySelector('.check-icon');
+            if (isDone) {
+                el.classList.remove('fail');
+                el.classList.add('pass');
+                icon.textContent = '✓';
+            } else {
+                el.classList.remove('pass');
+                el.classList.add('fail');
+                icon.textContent = '✕';
+            }
+        }
+
+        function checkSubmitReady() {
+            const btn = document.getElementById('btnSubmit');
+            btn.disabled = !(sigManager && sigInspector && hasSignoutPhoto);
+        }
+
+        function doSignature(type) {
+            const pad = document.getElementById(type + 'SigPad');
+            pad.innerHTML = '<div style="font-size: 28px; color: #333; font-family: cursive;">' + (type === 'manager' ? '李员工' : (MockData.currentUser?.name || '孙长慧')) + '</div>';
+            pad.classList.add('has-sig');
+            if (type === 'manager') sigManager = true;
+            if (type === 'inspector') sigInspector = true;
+            updateStatusChecks();
+        }
+
+        function clearSignature(type) {
+            const pad = document.getElementById(type + 'SigPad');
+            pad.innerHTML = '<div class="pad-hint">✍️ 点击签名</div>';
+            pad.classList.remove('has-sig');
+            if (type === 'manager') sigManager = false;
+            if (type === 'inspector') sigInspector = false;
+            updateStatusChecks();
+        }
+
+        function takeSignoutPhoto() {
+            const btn = document.getElementById('signoutBtn');
+            const photoWrap = document.getElementById('signoutPhoto');
+            const img = document.getElementById('signoutImg');
+
+            img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyNSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyNSIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjIwMCIgeT0iMTEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjOTk5Ij7lj5bor4Hnqbrpl7Tnq5nlt6XkuK08L3RleHQ+PHRleHQgeD0iMjAwIiB5PSIxNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiNiYmIiPue+juWbvuaYpeWto+WFrOWPuDwvdGV4dD48L3N2Zz4=';
+            photoWrap.classList.remove('hidden');
+            btn.classList.add('hidden');
+            hasSignoutPhoto = true;
+            updateStatusChecks();
+        }
+
+        function doSubmit() {
+            const recordId = 'r' + Date.now();
+            const allItems = patrolData.allItems || [];
+            const doneIds = Object.keys(patrolData.itemStatus).filter(id => patrolData.itemStatus[id]);
+            let score = 0;
+            doneIds.forEach(id => {
+                const item = allItems.find(i => i.id === id);
+                if (patrolData.itemStatus[id] === 'qualified') score += item ? item.score : 0;
+                if (patrolData.itemStatus[id] === 'minus') {
+                    const deduct = patrolData.itemDeductScores ? (patrolData.itemDeductScores[id] || 0) : 0;
+                    score += Math.max(0, (item ? item.score : 0) - deduct);
+                }
+            });
+            const totalScore = doneIds.reduce((sum, id) => {
+                const item = allItems.find(i => i.id === id);
+                return sum + (item ? item.score : 0);
+            }, 0);
+
+            // 生成分类得分数据（从localStorage获取模板或使用默认）
+            const template = JSON.parse(localStorage.getItem('currentOnsitePatrol'))?.template || MockData.inspectionTemplates[0];
+            const categoryScores = (template.categories || []).map(cat => {
+                const catItems = cat.items || [];
+                const catDoneItems = catItems.filter(it => patrolData.itemStatus[it.id]);
+                const catScore = catDoneItems.reduce((sum, it) => {
+                    const status = patrolData.itemStatus[it.id];
+                    if (status === 'qualified') return sum + it.score;
+                    if (status === 'minus') {
+                        const deduct = patrolData.itemDeductScores ? (patrolData.itemDeductScores[it.id] || 0) : 0;
+                        return sum + Math.max(0, it.score - deduct);
+                    }
+                    return sum;
+                }, 0);
+                const catTotalScore = catDoneItems.reduce((sum, it) => sum + it.score, 0);
+                return {
+                    name: cat.name,
+                    score: catScore,
+                    totalScore: catTotalScore,
+                    percent: catTotalScore > 0 ? Math.round(catScore / catTotalScore * 100) : 0
+                };
+            });
+
+            // 生成点检项结果数据
+            const itemResults = allItems.map(item => {
+                const status = patrolData.itemStatus[item.id] || 'qualified';
+                let itemScore = 0;
+                if (status === 'qualified') itemScore = item.score;
+                else if (status === 'minus') {
+                    const deduct = patrolData.itemDeductScores ? (patrolData.itemDeductScores[item.id] || 0) : 0;
+                    itemScore = Math.max(0, item.score - deduct);
+                }
+                return {
+                    itemId: item.id,
+                    name: item.name,
+                    standard: item.standard || '',
+                    status: status,
+                    score: itemScore,
+                    photo: patrolData.itemPhotos?.[item.id] || '',
+                    remark: patrolData.itemRemarks?.[item.id] || '',
+                    workOrderId: null
+                };
+            });
+
+            const recordData = {
+                id: recordId,
+                recordId: recordId,
+                // 现场巡店：1 次提交 = 1 个会话 = 1 条门店整体明细（不归属摄像头）
+                sessionId: 'ses' + Date.now(),
+                type: 'onsite',
+                storeId: patrolData.storeId || '',
+                storeName: patrolData.storeName || '',
+                inspectorId: MockData.currentUser.id,
+                inspectorName: MockData.currentUser.name,
+                deviceId: '',
+                deviceName: '',
+                startTime: fmtDateTime(patrolData.startTimeMs),
+                endTime: fmtDateTime(patrolData.endTimeMs || Date.now()),
+                score: score,
+                totalScore: totalScore,
+                duration: patrolData.duration || '0分0秒',
+                qualifiedCount: doneIds.filter(id => patrolData.itemStatus[id] === 'qualified' || patrolData.itemStatus[id] === 'minus').length,
+                unqualifiedCount: doneIds.filter(id => patrolData.itemStatus[id] === 'unqualified').length,
+                notApplicableCount: doneIds.filter(id => patrolData.itemStatus[id] === 'not_applicable').length,
+                checkedCount: doneIds.length,
+                totalCount: allItems.length,
+                categoryScores: categoryScores,
+                itemResults: itemResults,
+                summary: document.getElementById('summaryText').value.trim(),
+                signStoreManager: sigManager ? '李员工' : '',
+                signInspector: sigInspector ? MockData.currentUser.name : '',
+                createdOrderIds: []
+            };
+
+            let records = JSON.parse(localStorage.getItem('inspectionRecords') || 'null') || [...MockData.inspectionRecords];
+            records.unshift(recordData);
+            localStorage.setItem('inspectionRecords', JSON.stringify(records));
+
+            localStorage.setItem('lastPatrolResult', JSON.stringify(recordData));
+            localStorage.removeItem('currentOnsitePatrol');
+            window.location.href = 'patrol-success.html';
+        }
+
+        function goBack() {
+            window.location.href = 'onsite-patrol.html';
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.8); color: #fff; padding: 12px 24px;
+                border-radius: 8px; font-size: 14px; z-index: 10000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        init();
+    </script>
+</body>
+</html>

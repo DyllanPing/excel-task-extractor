@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.CbssOrderInfoMapper">
+    <select id = "getUserMobileList" resultType="com.unicom.video_server.dto.CbssUserMobileDTO">
+        SELECT user_id_cbss as user_id, mobile_number from cbss_service_info
+        WHERE modify_tag != 2
+        AND (user_id_cbss = #{userId} or mobile_number = #{mobileNumber})
+        GROUP BY user_id_cbss, mobile_number
+    </select>
+
+</mapper>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 - 用户列表</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/pc.css">
+    <style>
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .toolbar .search-box { display: flex; align-items: center; gap: 8px; }
+        .toolbar input { padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; width: 240px; }
+        .toolbar select { padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
+
+        .modal-body .form-row { margin-bottom: 14px; }
+        .modal-body .form-row label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; }
+        .modal-body .form-row label .required { color: #ff4d4f; }
+        .modal-body .form-row input,
+        .modal-body .form-row select { width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
+        .modal-body .form-row-inline { display: flex; gap: 12px; }
+        .modal-body .form-row-inline .form-row { flex: 1; }
+        .modal { width: 520px; }
+    </style>
+</head>
+<body>
+    <div class="pc-container">
+        <aside class="pc-sidebar">
+            <div class="logo">📺 AI商企视界</div>
+            <nav class="nav">
+                <div class="nav-item" onclick="navigate('index.html')">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">首页</span>
+                </div>
+                <div class="nav-item" onclick="navigate('inspection-config.html')">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">点检配置</span>
+                </div>
+                <div class="nav-item active" onclick="navigate('roles.html')">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-text">用户列表</span>
+                </div>
+                <div class="nav-item" onclick="navigate('store-management.html')">
+                    <span class="nav-icon">🏪</span>
+                    <span class="nav-text">门店管理</span>
+                </div>
+            </nav>
+            <div class="user-bar">
+                <div class="user-avatar" id="userAvatar">张</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">张三</div>
+                    <div class="user-role" id="userRole">管理员</div>
+                </div>
+            </div>
+        </aside>
+        <main class="pc-main">
+            <header class="pc-header">
+                <div class="breadcrumb">
+                    <span class="current">用户列表</span>
+                </div>
+                <div class="header-actions">
+                    <span style="color:#999; font-size:14px;">2026-07-10</span>
+                </div>
+            </header>
+            <div class="pc-content">
+                <div class="page-title">用户列表</div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="toolbar" style="width:100%;">
+                            <div class="search-box">
+                                <input type="text" id="searchKeyword" placeholder="搜索姓名/手机号" oninput="renderUsers()">
+                                <select id="filterRole" onchange="renderUsers()">
+                                    <option value="">全部角色</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="openUserModal()">+ 新建用户</button>
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding:0;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>用户ID</th>
+                                    <th>用户名</th>
+                                    <th>姓名</th>
+                                    <th>角色</th>
+                                    <th>手机号</th>
+                                    <th>绑定门店</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 用户弹窗 -->
+    <div class="modal-overlay" id="userModal" onclick="closeModal(event, 'userModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title" id="userModalTitle">新建用户</span>
+                <span class="modal-close" onclick="closeModal(null, 'userModal')">×</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editUserId">
+                <div class="form-row-inline">
+                    <div class="form-row">
+                        <label>用户名 <span class="required">*</span></label>
+                        <input type="text" id="userUsername" placeholder="登录用户名" maxlength="20">
+                    </div>
+                    <div class="form-row">
+                        <label>姓名 <span class="required">*</span></label>
+                        <input type="text" id="userNameInput" placeholder="请输入姓名" maxlength="20">
+                    </div>
+                </div>
+                <div class="form-row" id="passwordRow">
+                    <label>密码 <span class="required">*</span></label>
+                    <input type="text" id="userPassword" placeholder="登录密码" maxlength="20">
+                </div>
+                <div class="form-row-inline">
+                    <div class="form-row">
+                        <label>手机号 <span class="required">*</span></label>
+                        <input type="text" id="userPhone" placeholder="请输入手机号" maxlength="11">
+                    </div>
+                    <div class="form-row">
+                        <label>所属角色 <span class="required">*</span></label>
+                        <select id="userRoleSelect" onchange="toggleStoreSelect()">
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" id="storeRow" style="display:none;">
+                    <label>绑定门店 <span class="required">*</span></label>
+                    <div id="userStoreSelect" style="max-height:200px;overflow-y:auto;border:1px solid #e8e8e8;border-radius:4px;padding:8px;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal(null, 'userModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveUser()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 门店迁移弹窗 -->
+    <div class="modal-overlay" id="migrateModal" onclick="closeModal(event, 'migrateModal')">
+        <div class="modal" style="width:480px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title">门店绑定</span>
+                <span class="modal-close" onclick="closeModal(null, 'migrateModal')">×</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="migrateUserId">
+                <div class="form-row">
+                    <label>当前用户</label>
+                    <div id="migrateUserName" style="font-weight:500;padding:8px 0;"></div>
+                </div>
+                <div class="form-row">
+                    <label>绑定门店 <span class="required">*</span></label>
+                    <div id="migrateStoreList" style="max-height:240px;overflow-y:auto;border:1px solid #e8e8e8;border-radius:4px;padding:8px;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal(null, 'migrateModal')">取消</button>
+                <button class="btn btn-primary" onclick="migrateStore()">确认保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script>
+        let users = [];
+        let roles = [];
+        let stores = [];
+
+        function navigate(page) {
+            window.location.href = page;
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'rgba(255,77,79,0.9)' : type === 'success' ? 'rgba(82,196,26,0.9)' : 'rgba(0,0,0,0.8)';
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: ${bgColor};
+                color: #fff;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 14px;
+                z-index: 10000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function closeModal(e, modalId) {
+            if (e && e.target !== e.currentTarget && !e.target.classList.contains('modal-close') && e.target.tagName !== 'BUTTON') return;
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function loadData() {
+            // 清理旧版本缓存（角色名称已更新）
+            const cacheVersion = 'v3_roles_store';
+            if (localStorage.getItem('pc_cache_version') !== cacheVersion) {
+                localStorage.removeItem('pc_users');
+                localStorage.removeItem('pc_roles');
+                localStorage.removeItem('pc_stores');
+                localStorage.setItem('pc_cache_version', cacheVersion);
+            }
+
+            const storedUsers = localStorage.getItem('pc_users');
+            const storedRoles = localStorage.getItem('pc_roles');
+            const storedStores = localStorage.getItem('pc_stores');
+
+            // 加载门店数据
+            if (storedStores) {
+                stores = JSON.parse(storedStores);
+            } else {
+                // 如果没有门店数据，创建一些模拟数据
+                stores = [
+                    { id: 's1', name: '北京朝阳店' },
+                    { id: 's2', name: '北京海淀店' },
+                    { id: 's3', name: '上海浦东店' },
+                    { id: 's4', name: '上海徐汇店' }
+                ];
+                localStorage.setItem('pc_stores', JSON.stringify(stores));
+            }
+
+            if (storedRoles) {
+                roles = JSON.parse(storedRoles);
+            } else {
+                roles = JSON.parse(JSON.stringify(MockData.roles));
+                saveRoles();
+            }
+            if (storedUsers) {
+                users = JSON.parse(storedUsers);
+            } else {
+                users = JSON.parse(JSON.stringify(MockData.users));
+                users = users.map(u => ({
+                    id: u.id,
+                    username: u.username || u.id,
+                    name: u.name,
+                    password: u.password || '123456',
+                    role: u.role,
+                    roleName: u.roleName,
+                    phone: u.phone,
+                    storeIds: u.storeIds || (u.storeId ? [u.storeId] : []),
+                    storeId: u.storeId || null
+                }));
+                saveUsers();
+            }
+        }
+
+        function saveUsers() {
+            localStorage.setItem('pc_users', JSON.stringify(users));
+        }
+
+        function saveRoles() {
+            localStorage.setItem('pc_roles', JSON.stringify(roles));
+        }
+
+        function renderRoleFilter() {
+            const select = document.getElementById('filterRole');
+            // 筛选只显示巡检员和现场员工（巡店管理员和管理员不在用户列表中管理）
+            const filterRoles = roles.filter(r => r.id === 'inspector' || r.id === 'store_manager');
+            select.innerHTML = '<option value="">全部角色</option>' +
+                filterRoles.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+        }
+
+        function renderUsers() {
+            const keyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
+            const roleFilter = document.getElementById('filterRole').value;
+            const tbody = document.getElementById('userTableBody');
+
+            let filtered = users.filter(u => {
+                // 只显示巡检员和现场员工（巡店管理员和管理员不在列表中）
+                if (u.role !== 'inspector' && u.role !== 'store_manager') return false;
+                if (roleFilter && u.role !== roleFilter) return false;
+                if (keyword) {
+                    const haystack = (u.name + ' ' + (u.username || '') + ' ' + u.phone).toLowerCase();
+                    if (!haystack.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;padding:40px;">暂无用户</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(u => {
+                const role = roles.find(r => r.id === u.role);
+                const roleName = role ? role.name : (u.roleName || '');
+                const roleTagCls = u.role === 'admin' ? 'tag-danger' : u.role === 'store_admin' ? 'tag-warning' : u.role === 'inspector' ? 'tag-primary' : 'tag-info';
+
+                // 获取门店名称（仅现场员工显示，支持多门店）
+                let storeName = '-';
+                if (u.role === 'store_manager') {
+                    const storeIds = u.storeIds || (u.storeId ? [u.storeId] : []);
+                    if (storeIds.length > 0) {
+                        const names = storeIds.map(sid => stores.find(s => s.id === sid)?.name).filter(Boolean);
+                        storeName = names.length > 0 ? names.join('、') : '-';
+                    }
+                }
+
+                // 操作按钮
+                let actionBtns = `
+                    <button class="btn btn-default btn-sm" onclick="editUser('${u.id}')">编辑</button>
+                    <button class="btn btn-default btn-sm" onclick="resetPwd('${u.id}')">重置密码</button>
+                `;
+
+                // 现场员工增加关联门店按钮
+                if (u.role === 'store_manager') {
+                    actionBtns = `
+                        <button class="btn btn-default btn-sm" onclick="editUser('${u.id}')">编辑</button>
+                        <button class="btn btn-default btn-sm" onclick="openMigrateModal('${u.id}')">关联门店</button>
+                        <button class="btn btn-default btn-sm" onclick="resetPwd('${u.id}')">重置密码</button>
+                    `;
+                }
+
+                actionBtns += `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">删除</button>`;
+
+                return `
+                    <tr>
+                        <td>${u.id}</td>
+                        <td>${u.username || '-'}</td>
+                        <td>${u.name}</td>
+                        <td><span class="tag ${roleTagCls}">${roleName}</span></td>
+                        <td>${u.phone}</td>
+                        <td>${storeName}</td>
+                        <td>${actionBtns}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderRoleSelect(selectedRole) {
+            const select = document.getElementById('userRoleSelect');
+            // 新建/编辑用户时只能选择巡检员或现场员工
+            const assignableRoles = roles.filter(r => r.id === 'inspector' || r.id === 'store_manager');
+            select.innerHTML = assignableRoles.map(r =>
+                `<option value="${r.id}" ${r.id === selectedRole ? 'selected' : ''}>${r.name}</option>`
+            ).join('');
+        }
+
+        function renderStoreSelect(selectedStoreIds) {
+            const container = document.getElementById('userStoreSelect');
+            const selectedIds = selectedStoreIds || [];
+            container.innerHTML = stores.map(s => {
+                const checked = selectedIds.includes(s.id) ? 'checked' : '';
+                return `
+                    <div style="padding:6px 0;display:flex;align-items:center;">
+                        <input type="checkbox" id="newStore_${s.id}" value="${s.id}" ${checked} style="margin-right:8px;">
+                        <label for="newStore_${s.id}" style="cursor:pointer;">${s.name}</label>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleStoreSelect() {
+            const roleSelect = document.getElementById('userRoleSelect');
+            const storeRow = document.getElementById('storeRow');
+            const selectedRole = roleSelect.value;
+
+            // 仅当角色为"现场员工"(store_manager)时显示门店选择
+            if (selectedRole === 'store_manager') {
+                storeRow.style.display = 'block';
+                renderStoreSelect();
+            } else {
+                storeRow.style.display = 'none';
+            }
+        }
+
+        function openUserModal() {
+            document.getElementById('userModalTitle').textContent = '新建用户';
+            document.getElementById('editUserId').value = '';
+            document.getElementById('userUsername').value = '';
+            document.getElementById('userUsername').disabled = false;
+            document.getElementById('userNameInput').value = '';
+            document.getElementById('userPhone').value = '';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('passwordRow').style.display = 'block';
+            document.getElementById('userPassword').placeholder = '登录密码（默认123456）';
+            document.getElementById('userPassword').required = true;
+            renderRoleSelect(roles.find(r => r.id === 'inspector')?.id || '');
+            document.getElementById('storeRow').style.display = 'none';
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function editUser(userId) {
+            const u = users.find(x => x.id === userId);
+            if (!u) return;
+            document.getElementById('userModalTitle').textContent = '编辑用户';
+            document.getElementById('editUserId').value = userId;
+            document.getElementById('userUsername').value = u.username || '';
+            document.getElementById('userUsername').disabled = true;
+            document.getElementById('userNameInput').value = u.name;
+            document.getElementById('userPhone').value = u.phone;
+            document.getElementById('userPassword').value = '';
+            document.getElementById('passwordRow').style.display = 'none';
+            renderRoleSelect(u.role);
+
+            // 根据角色显示/隐藏门店选择
+            if (u.role === 'store_manager') {
+                document.getElementById('storeRow').style.display = 'block';
+                const storeIds = u.storeIds || (u.storeId ? [u.storeId] : []);
+                renderStoreSelect(storeIds);
+            } else {
+                document.getElementById('storeRow').style.display = 'none';
+            }
+
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function saveUser() {
+            const id = document.getElementById('editUserId').value;
+            const username = document.getElementById('userUsername').value.trim();
+            const name = document.getElementById('userNameInput').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            const password = document.getElementById('userPassword').value.trim();
+            const role = document.getElementById('userRoleSelect').value;
+            
+            // 获取选中的门店ID列表
+            const storeCheckboxes = document.querySelectorAll('#userStoreSelect input[type="checkbox"]:checked');
+            const storeIds = Array.from(storeCheckboxes).map(cb => cb.value);
+
+            if (!username) {
+                showToast('请输入用户名', 'error');
+                return;
+            }
+            if (!name) {
+                showToast('请输入姓名', 'error');
+                return;
+            }
+            if (!phone) {
+                showToast('请输入手机号', 'error');
+                return;
+            }
+            if (!id && !password) {
+                showToast('请输入密码', 'error');
+                return;
+            }
+
+            // 如果角色是现场员工，则门店为必填
+            if (role === 'store_manager' && storeIds.length === 0) {
+                showToast('请至少选择一个门店', 'error');
+                return;
+            }
+
+            const roleObj = roles.find(r => r.id === role);
+            const roleName = roleObj ? roleObj.name : '';
+
+            if (id) {
+                const u = users.find(x => x.id === id);
+                if (u) {
+                    u.name = name;
+                    u.phone = phone;
+                    u.role = role;
+                    u.roleName = roleName;
+                    // 仅现场员工保存门店信息
+                    if (role === 'store_manager') {
+                        u.storeIds = storeIds;
+                        u.storeId = storeIds[0]; // 兼容字段
+                    } else {
+                        u.storeIds = [];
+                        u.storeId = null;
+                    }
+                }
+                showToast('用户已更新', 'success');
+            } else {
+                const exists = users.find(x => x.username === username);
+                if (exists) {
+                    showToast('用户名已存在', 'error');
+                    return;
+                }
+                const newId = 'u' + Date.now();
+                users.push({
+                    id: newId,
+                    username: username,
+                    name: name,
+                    password: password,
+                    role: role,
+                    roleName: roleName,
+                    phone: phone,
+                    storeIds: role === 'store_manager' ? storeIds : [],
+                    storeId: role === 'store_manager' ? storeIds[0] : null
+                });
+                showToast('用户创建成功', 'success');
+            }
+            saveUsers();
+            renderUsers();
+            closeModal(null, 'userModal');
+        }
+
+        function deleteUser(userId) {
+            const u = users.find(x => x.id === userId);
+            if (u && u.id === MockData.currentUser.id) {
+                showToast('不能删除当前登录用户', 'error');
+                return;
+            }
+            if (!confirm(`确定删除"${u?.name || ''}"吗？`)) return;
+            users = users.filter(x => x.id !== userId);
+            saveUsers();
+            renderUsers();
+            showToast('用户已删除', 'success');
+        }
+
+        function resetPwd(userId) {
+            if (!confirm('确定将该用户密码重置为 123456 吗？')) return;
+            const u = users.find(x => x.id === userId);
+            if (u) {
+                u.password = '123456';
+                saveUsers();
+                showToast('密码已重置为 123456', 'success');
+            }
+        }
+
+        function openMigrateModal(userId) {
+            const u = users.find(x => x.id === userId);
+            if (!u) return;
+
+            document.getElementById('migrateUserId').value = userId;
+            document.getElementById('migrateUserName').textContent = `${u.name}（${u.username}）`;
+
+            // 渲染门店多选列表
+            const storeList = document.getElementById('migrateStoreList');
+            const currentStoreIds = u.storeIds || (u.storeId ? [u.storeId] : []);
+            
+            storeList.innerHTML = stores.map(s => {
+                const checked = currentStoreIds.includes(s.id) ? 'checked' : '';
+                return `
+                    <div style="padding:6px 0;display:flex;align-items:center;">
+                        <input type="checkbox" id="store_${s.id}" value="${s.id}" ${checked} onchange="onStoreChange('${userId}', '${s.id}', this.checked)" style="margin-right:8px;">
+                        <label for="store_${s.id}" style="cursor:pointer;">${s.name}</label>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('migrateModal').classList.add('active');
+        }
+
+        // 门店勾选变化时的校验（取消勾选时检查是否有未完成工单）
+        function onStoreChange(userId, storeId, checked) {
+            if (!checked) {
+                // 取消勾选时，检查该员工在该门店是否有未完成工单
+                const workOrders = JSON.parse(localStorage.getItem('pc_workorders') || '[]');
+                const unfinshedOrders = workOrders.filter(o => 
+                    o.storeId === storeId && 
+                    o.assigneeId === userId && 
+                    ['assigned', 'processing', 'pending_accept'].includes(o.status)
+                );
+                
+                if (unfinshedOrders.length > 0) {
+                    showToast(`该门店有${unfinshedOrders.length}个未完成工单，无法取消绑定`, 'error');
+                    // 恢复勾选状态
+                    setTimeout(() => {
+                        document.getElementById(`store_${storeId}`).checked = true;
+                    }, 100);
+                }
+            }
+        }
+
+        function migrateStore() {
+            const userId = document.getElementById('migrateUserId').value;
+            const checkboxes = document.querySelectorAll('#migrateStoreList input[type="checkbox"]:checked');
+            
+            const selectedStoreIds = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (selectedStoreIds.length === 0) {
+                showToast('请至少选择一个门店', 'error');
+                return;
+            }
+
+            const u = users.find(x => x.id === userId);
+            if (u) {
+                // 兼容旧数据结构
+                u.storeIds = selectedStoreIds;
+                u.storeId = selectedStoreIds[0]; // 兼容字段
+                saveUsers();
+                renderUsers();
+                closeModal(null, 'migrateModal');
+                showToast('门店绑定成功', 'success');
+            }
+        }
+
+        function init() {
+            const user = MockData.users.find(u => u.role === 'store_admin') || MockData.currentUser;
+            MockData.currentUser = user;
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = user.roleName;
+            document.getElementById('userAvatar').textContent = user.name.charAt(0);
+
+            loadData();
+            renderRoleFilter();
+            renderUsers();
+        }
+
+        init();
+    </script>
+</body>
+</html>

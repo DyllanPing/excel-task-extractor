@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>区域对比 - AI商企视界</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/pc.css?v=20261119g">
+</head>
+<body data-top="patrol" data-side="areacmp">
+<div class="app">
+    <div id="appTopbar"></div>
+    <div class="body">
+        <div id="appSidebar"></div>
+        <div class="main">
+            <div class="content">
+                <div class="page active">
+                    <div class="page-head">
+                        <h2>区域对比报表</h2>
+                        <span class="page-sub" id="areaSub"></span>
+                    </div>
+
+                    <div class="filter-plate">
+                        <div class="form-row">
+                            <div class="form-item">
+                                <div class="sel-wrap store-pill" data-sel>
+                                    <div class="sel-ctrl"><span class="pill-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="sel-val">望京SOHO旗舰店</span><span class="chev">▼</span></div>
+                                    <div class="sel-menu">
+                                        <div class="sel-opt on" data-store="wangjing">望京SOHO旗舰店</div>
+                                        <div class="sel-opt" data-store="guomao">国贸店</div>
+                                        <div class="sel-opt" data-store="zhongguancun">中关村店</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-item">
+                                <span class="label">日期:</span>
+                                <input class="ipt date-inp" type="date" id="areaDate" value="2026-10-19" min="2025-01-01" max="2026-12-31">
+                            </div>
+                            <div class="form-item">
+                                <span class="label">区域范围:</span>
+                                <div class="segment" id="areaScope">
+                                    <span class="seg on" data-scope="all">全部区域</span>
+                                    <span class="seg" data-scope="main">入口 + 主展区</span>
+                                    <span class="seg" data-scope="cash">收银 + 休息区</span>
+                                </div>
+                            </div>
+                            <div class="form-item">
+                                <button class="btn ghost" id="areaReset">重 置</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="areaBody"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="../js/site.js"></script>
+<script src="../js/ui.js?v=20261119"></script>
+<script src="../js/analysis-dict.js?v=20261120a"></script>
+<script src="../js/data-source.js"></script>
+<script src="../js/report-data.js?v=20261120a"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/shell.js?v=20261119h"></script>
+<script>
+(function () {
+    "use strict";
+    var RD = window.ReportData, U = RD.U;
+    var state = { store:"wangjing", date:RD.DEFAULT_DATE };
+    function $(id){ return document.getElementById(id); }
+
+    function render() {
+        $("areaSub").textContent = U.storeName(state.store) + " · 功能规划中";
+        var day = RD.getDay(state.store, state.date);
+        /* 早/晚高峰按营业时段实测取峰值：上午 09:00–13:00、晚间 16:00–21:00 */
+        function peakIn(a, b) {
+            var bi = a;
+            for (var h = a; h <= b; h++) { if (day.inflowHours[h] > day.inflowHours[bi]) bi = h; }
+            return bi;
+        }
+        var amPk = peakIn(0, 3), pmPk = peakIn(7, 12);
+
+        var html =
+            '<div class="box"><div class="box-title">区域客流对比<span class="title-note">功能规划中 · 区域级数据需多路摄像头支持</span></div>' +
+            '<div class="future-grid">' +
+                '<div class="future-card"><span class="tag-badge">依赖设备</span><ul>' +
+                    '<li>主展区 CAM-03：区域内客流统计</li>' +
+                    '<li>试用区 CAM-04：区域内客流统计</li>' +
+                    '<li>收银区 CAM-02：排队超时分析</li>' +
+                    '<li>休息区 CAM-05：区域内客流统计</li>' +
+                '</ul></div>' +
+                '<div class="future-card"><span class="tag-badge">依赖算法</span><ul>' +
+                    '<li>区域客流分块统计（未开放）</li>' +
+                    '<li>多摄像机数据汇总（未开放）</li>' +
+                    '<li>排队超时统计（未开放）</li>' +
+                '</ul></div>' +
+            '</div>' +
+            '<p class="future-note">当前已支持入口摄像机的客流统计（进店 / 出店 / 高峰），区域级别数据需要店内每一路摄像头都接入系统并配置区域划分。重点区域防护功能已开放，完整区域对比将在后续版本提供。</p>' +
+            '<div class="concl"><span class="tag orange">功能规划中</span>当前版本 <b>已支持入口摄像机的客流统计</b>，区域级客流数据需升级接入。如需区域对比功能，需要给每一路摄像机完成接入与区域划分配置。</div>' +
+            '</div>' +
+
+            '<div class="box"><div class="box-title">当前已支持的同类能力<span class="title-note">时段对比 · 基于已有的入口客流数据</span></div>' +
+            '<p class="sec-lead">虽然区域对比暂未开放，但入口摄像机的 <b>分时客流统计</b>已可用，可以做 <b>时段级别的客流分析</b>。</p>' +
+            '<div class="stat-cards">' +
+                '<div class="stat-card"><span class="sc-ic blue">' + RD.ICONS.people + '</span><div><div class="sc-k">上午高峰</div><div class="sc-v">' + RD.HOURS[amPk] + '<span>起</span></div><div class="sc-d">' + day.inflowHours[amPk] + ' 人</div></div></div>' +
+                '<div class="stat-card"><span class="sc-ic teal">' + RD.ICONS.clock18 + '</span><div><div class="sc-k">晚间高峰</div><div class="sc-v">' + RD.HOURS[pmPk] + '<span>起</span></div><div class="sc-d">' + day.inflowHours[pmPk] + ' 人</div></div></div>' +
+                '<div class="stat-card"><span class="sc-ic orange">' + RD.ICONS.trend18 + '</span><div><div class="sc-k">高峰小时</div><div class="sc-v">' + RD.HOURS[day.peakIdx] + '<span>起</span></div><div class="sc-d">' + day.peakVal + ' 人</div></div></div>' +
+            '</div>' +
+            '</div>';
+
+        $("areaBody").innerHTML = html;
+    }
+
+    var wrap = document.querySelector("[data-sel]");
+    wrap.querySelector(".sel-ctrl").addEventListener("click", function (e) {
+        e.stopPropagation(); wrap.classList.toggle("open");
+    });
+    wrap.querySelectorAll(".sel-opt").forEach(function (op) {
+        op.addEventListener("click", function (e) {
+            e.stopPropagation();
+            state.store = op.getAttribute("data-store");
+            wrap.classList.remove("open");
+            render();
+        });
+    });
+    document.addEventListener("click", function () { wrap.classList.remove("open"); });
+    $("areaDate").addEventListener("change", function () {
+        if (this.value) { state.date = this.value; render(); }
+    });
+    document.querySelectorAll("#areaScope .seg").forEach(function (s) {
+        s.addEventListener("click", function () {
+            document.querySelectorAll("#areaScope .seg").forEach(function (x) { x.classList.remove("on"); });
+            s.classList.add("on");
+            render();
+        });
+    });
+    $("areaReset").addEventListener("click", function () {
+        state.store = "wangjing"; state.date = RD.DEFAULT_DATE;
+        $("areaDate").value = state.date;
+        wrap.querySelector(".sel-val").textContent = U.storeName(state.store);
+        wrap.querySelectorAll(".sel-opt").forEach(function (o) {
+            o.classList.toggle("on", o.getAttribute("data-store") === state.store);
+        });
+        document.querySelectorAll("#areaScope .seg").forEach(function (x, i) {
+            x.classList.toggle("on", i === 0);
+        });
+        render();
+    });
+
+    render();
+})();
+</script>
+</body>
+</html>
+

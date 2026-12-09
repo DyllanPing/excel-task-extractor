@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 工单详情</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        .status-badge-big { text-align: center; padding: 16px; background: #fff; margin-bottom: 12px; }
+        .status-badge-big .status-tag { display: inline-block; padding: 6px 20px; border-radius: 16px; font-size: 16px; font-weight: 600; }
+        .photo-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; }
+        .photo-scroll img { width: 100px; height: 75px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+        .bottom-actions { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; padding: 12px 16px; background: #fff; border-top: 1px solid #f0f0f0; z-index: 100; display: flex; gap: 12px; }
+        .bottom-actions button { flex: 1; height: 44px; border-radius: 22px; font-size: 15px; border: none; }
+        .bottom-actions-placeholder { height: 68px; }
+        .sheet-assign-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
+        .sheet-assign-item:last-child { border-bottom: none; }
+        .sheet-assign-item .avatar { width: 36px; height: 36px; background: #ff6b35; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 14px; }
+        .role-bar { background: #fff; padding: 10px 16px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; gap: 8px; }
+        .role-bar .role-label { font-size: 13px; color: #999; white-space: nowrap; }
+        .role-bar .role-tag { padding: 4px 12px; border-radius: 14px; font-size: 12px; border: 1px solid #e8e8e8; background: #fff; color: #666; cursor: pointer; transition: all 0.2s; }
+        .role-bar .role-tag.active { background: #fff5f0; color: #ff6b35; border-color: #ff6b35; font-weight: 600; }
+        .role-hint { background: #e6f7ff; padding: 8px 16px; font-size: 12px; color: #1890ff; display: none; }
+        .role-hint.active { display: block; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="app-header">
+            <div class="back-btn" onclick="history.back()">&#8592;</div>
+            <div class="header-title">工单详情</div>
+            <div class="header-right"></div>
+        </header>
+
+        <div class="role-bar">
+            <span class="role-label">当前角色：</span>
+            <span class="role-tag" data-role="inspector" onclick="switchRole(this)">巡检员</span>
+            <span class="role-tag" data-role="store_manager" onclick="switchRole(this)">现场员工</span>
+            <span class="role-tag" data-role="store_admin" onclick="switchRole(this)">巡店管理员</span>
+            <span class="role-tag" data-role="admin" onclick="switchRole(this)">管理员</span>
+        </div>
+        <div class="role-hint" id="roleHint"></div>
+
+        <div class="status-badge-big" id="statusBadge"></div>
+
+        <div class="order-detail-app" id="detailContainer"></div>
+
+        <div class="bottom-actions-placeholder" id="bottomPlaceholder"></div>
+        <div class="bottom-actions hidden" id="bottomActions"></div>
+
+        <!-- 指派责任人底部弹窗 -->
+        <div class="bottom-sheet-overlay" id="assignSheet">
+            <div class="bottom-sheet">
+                <div class="sheet-header">
+                    <div class="sheet-title">指派责任人</div>
+                    <div class="sheet-close" onclick="closeAssignSheet()">&#10005;</div>
+                </div>
+                <div class="sheet-body" id="assignList"></div>
+            </div>
+        </div>
+
+        <!-- 提交整改弹窗 -->
+        <div class="modal-overlay" id="processModal">
+            <div class="modal" style="width: 90%; max-width: 400px;">
+                <div class="modal-header">
+                    <div class="modal-title">提交整改</div>
+                    <div class="modal-close" onclick="closeProcessModal()">&#10005;</div>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">处理说明</label>
+                        <textarea class="form-textarea" id="processDesc" placeholder="请填写处理说明"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">整改后照片</label>
+                        <div class="img-upload-area" onclick="showToast('演示：上传照片')">
+                            <div class="upload-icon">&#128248;</div>
+                            <div class="upload-text">点击上传照片</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="justify-content: space-between;">
+                    <button class="btn btn-default" onclick="closeProcessModal()">取消</button>
+                    <button class="btn btn-primary" onclick="submitProcess()">提交</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 验收弹窗 -->
+        <div class="modal-overlay" id="acceptModal">
+            <div class="modal" style="width: 90%; max-width: 400px;">
+                <div class="modal-header">
+                    <div class="modal-title">工单验收</div>
+                    <div class="modal-close" onclick="closeAcceptModal()">&#10005;</div>
+                </div>
+                <div class="modal-body">
+                    <div class="accept-form">
+                        <div class="compare-photos" id="comparePhotos"></div>
+                        <div class="form-group">
+                            <label class="form-label">验收说明</label>
+                            <textarea class="form-textarea" id="acceptDesc" placeholder="请填写验收说明"></textarea>
+                        </div>
+                        <div class="action-btns">
+                            <button class="btn btn-success" onclick="submitAccept(true)">验收通过</button>
+                            <button class="btn btn-danger" onclick="submitAccept(false)">退回重改</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script>
+        const params = new URLSearchParams(location.search);
+        const orderId = params.get('id');
+        let currentRole = localStorage.getItem('demo_role') || 'inspector';
+        let currentUserObj = null; // 当前用户对象
+        let orders = JSON.parse(localStorage.getItem('demo_orders')) || JSON.parse(JSON.stringify(MockData.workOrders));
+        let order = orders.find(o => o.id === orderId);
+
+        if (!order) {
+            order = orders.find(o => o.id === 'DEMO001') || orders[0];
+        }
+
+        const statusMap = {
+            created: { name: '待指派', color: '#ff9800', bg: '#fff7e6' },
+            assigned: { name: '待处理', color: '#2196f3', bg: '#e6f7ff' },
+            processing: { name: '处理中', color: '#9c27b0', bg: '#f3e5f5' },
+            pending_accept: { name: '待验收', color: '#ff5722', bg: '#fbe9e7' },
+            closed: { name: '已关闭', color: '#4caf50', bg: '#e8f5e9' },
+            rejected: { name: '已退回', color: '#f44336', bg: '#ffebee' }
+        };
+
+        function saveOrders() {
+            localStorage.setItem('demo_orders', JSON.stringify(orders));
+        }
+
+        function switchRole(el) {
+            document.querySelectorAll('.role-bar .role-tag').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            currentRole = el.dataset.role;
+            localStorage.setItem('demo_role', currentRole);
+            // 同步更新currentUserObj为当前角色的用户
+            currentUserObj = MockData.users.find(u => u.role === currentRole) || null;
+            updateRoleUI();
+            renderBottomActions();
+        }
+
+        function updateRoleUI() {
+            const hint = document.getElementById('roleHint');
+            const map = {
+                inspector: '当前角色：巡检员 | 可操作：验收工单',
+                store_manager: '当前角色：现场员工 | 可操作：开始处理、提交整改',
+                store_admin: '当前角色：巡店管理员 | 可操作：指派责任人',
+                admin: '当前角色：管理员 | 可操作：指派责任人'
+            };
+            hint.textContent = map[currentRole] || '';
+            hint.classList.add('active');
+        }
+
+        function initRole() {
+            document.querySelectorAll('.role-bar .role-tag').forEach(t => {
+                if (t.dataset.role === currentRole) t.classList.add('active');
+            });
+            // 初始化时获取当前角色的用户对象
+            currentUserObj = MockData.users.find(u => u.role === currentRole) || null;
+            updateRoleUI();
+        }
+
+        function renderStatusBadge() {
+            const st = statusMap[order.status];
+            document.getElementById('statusBadge').innerHTML = '<span class="status-tag" style="color:'+st.color+';background:'+st.bg+';">'+st.name+'</span>';
+        }
+
+        function renderDetail() {
+            const severityMap = { '轻微': 'tag-info', '一般': 'tag-warning', '严重': 'tag-danger' };
+            const sevClass = severityMap[order.severity] || 'tag-default';
+
+            let html = '<div class="detail-section">' +
+                '<div class="section-title">基本信息</div>' +
+                '<div class="detail-row"><span class="label">工单编号</span><span class="value">' + order.id + '</span></div>' +
+                '<div class="detail-row"><span class="label">门店</span><span class="value">' + order.storeName + '</span></div>' +
+                '<div class="detail-row"><span class="label">问题分类</span><span class="value">' + order.category + '</span></div>' +
+                '<div class="detail-row"><span class="label">严重程度</span><span class="value"><span class="tag ' + sevClass + '">' + order.severity + '</span></span></div>' +
+                '<div class="detail-row"><span class="label">创建人</span><span class="value">' + order.creatorName + '</span></div>' +
+                '<div class="detail-row"><span class="label">创建时间</span><span class="value">' + order.createTime + '</span></div>' +
+                '<div class="detail-row"><span class="label">责任人</span><span class="value">' + (order.assigneeName || '未指派') + '</span></div>' +
+                '<div class="detail-row"><span class="label">处理时限</span><span class="value">' + order.deadline + '小时</span></div>' +
+            '</div>' +
+            '<div class="detail-section">' +
+                '<div class="section-title">问题信息</div>' +
+                '<div style="font-size:14px;color:#333;margin-bottom:10px;">' + order.description + '</div>' +
+                '<div class="photo-scroll">' +
+                    (order.photos.length ? order.photos.map(p => '<img src="' + p + '" alt="">').join('') : '<span style="font-size:12px;color:#999;">无照片</span>') +
+                '</div>' +
+            '</div>';
+
+            if (order.processResult) {
+                html += '<div class="detail-section">' +
+                    '<div class="section-title">处理信息</div>' +
+                    '<div class="detail-row"><span class="label">处理人</span><span class="value">' + order.assigneeName + '</span></div>' +
+                    '<div class="detail-row"><span class="label">完成时间</span><span class="value">' + order.processResult.completeTime + '</span></div>' +
+                    '<div style="font-size:14px;color:#333;margin-bottom:10px;">' + order.processResult.description + '</div>' +
+                    '<div class="photo-scroll">' +
+                        (order.processResult.afterPhotos.length ? order.processResult.afterPhotos.map(p => '<img src="' + p + '" alt="">').join('') : '<span style="font-size:12px;color:#999;">无整改照片</span>') +
+                    '</div>' +
+                '</div>';
+            }
+
+            html += '<div class="detail-section">' +
+                '<div class="section-title">操作日志</div>' +
+                '<div class="timeline-app">' +
+                    order.processLog.map((log, idx) => '<div class="timeline-item-app ' + (idx === 0 ? 'active' : '') + '">' +
+                        '<div class="time">' + log.time + '</div>' +
+                        '<div class="action">' + log.action + '</div>' +
+                        '<div class="operator">' + log.operator + (log.remark ? '：' + log.remark : '') + '</div>' +
+                    '</div>').join('') +
+                '</div>' +
+            '</div>';
+
+            document.getElementById('detailContainer').innerHTML = html;
+        }
+
+        function renderBottomActions() {
+            const container = document.getElementById('bottomActions');
+            const placeholder = document.getElementById('bottomPlaceholder');
+            let html = '';
+
+            // 根据当前角色 + 工单归属 + 工单状态，三重判断显示什么按钮
+            if (currentRole === 'admin') {
+                // 管理员：可操作所有待指派的工单
+                if (order.status === 'created') {
+                    html = '<button class="btn-primary" style="background:linear-gradient(90deg,#ff6b35,#ff8c5a);color:#fff;" onclick="openAssignSheet()">指派责任人</button>';
+                }
+            } else if (currentRole === 'store_manager') {
+                // 店长：只能操作指派给自己的工单
+                if (order.assigneeId !== 'u002') {
+                    html = ''; // 无权操作
+                } else if (order.status === 'assigned') {
+                    html = '<button class="btn-primary" style="background:linear-gradient(90deg,#ff6b35,#ff8c5a);color:#fff;" onclick="startProcess()">开始处理</button>';
+                } else if (order.status === 'processing') {
+                    html = '<button class="btn-primary" style="background:linear-gradient(90deg,#ff6b35,#ff8c5a);color:#fff;" onclick="openProcessModal()">提交整改</button>';
+                } else if (order.status === 'rejected') {
+                    html = '<button class="btn-primary" style="background:linear-gradient(90deg,#ff6b35,#ff8c5a);color:#fff;" onclick="reProcess()">重新处理</button>';
+                }
+            } else if (currentRole === 'inspector') {
+                // 巡检员：可以操作自己创建的工单（验收、指派）
+                const isCreator = order.creatorId === 'u001';
+                if (order.status === 'pending_accept') {
+                    html = '<button class="btn-success" style="background:#52c41a;color:#fff;" onclick="openAcceptModal()">验收通过 / 退回</button>';
+                } else if (isCreator && order.status === 'created') {
+                    html = '<button class="btn-primary" style="background:linear-gradient(90deg,#ff6b35,#ff8c5a);color:#fff;" onclick="openAssignSheet()">指派责任人</button>';
+                }
+            } else if (currentRole === 'store_admin') {
+                // 巡店管理员：拥有全部权限（指派+处理+验收）
+                if (order.status === 'created') {
+                    html = '<button class="btn-primary" style="background:linear-gradient(90deg,#ff6b35,#ff8c5a);color:#fff;" onclick="openAssignSheet()">指派责任人</button>';
+                } else if (order.status === 'assigned') {
+                    html = '<button class="btn-primary" style="background:linear-gradient(90deg,#ff6b35,#ff8c5a);color:#fff;" onclick="startProcess()">开始处理</button>';
+                } else if (order.status === 'processing') {
+                    html = '<button class="btn-primary" style="background:linear-gradient(90deg,#ff6b35,#ff8c5a);color:#fff;" onclick="openProcessModal()">提交整改</button>';
+                } else if (order.status === 'pending_accept') {
+                    html = '<button class="btn-success" style="background:#52c41a;color:#fff;" onclick="openAcceptModal()">验收通过 / 退回</button>';
+                } else if (order.status === 'rejected') {
+                    html = '<button class="btn-primary" style="background:linear-gradient(90deg,#ff6b35,#ff8c5a);color:#fff;" onclick="reProcess()">重新处理</button>';
+                }
+            }
+
+            if (html) {
+                container.innerHTML = html;
+                container.classList.remove('hidden');
+                placeholder.style.display = 'block';
+            } else {
+                container.classList.add('hidden');
+                placeholder.style.display = 'none';
+            }
+        }
+
+        function openAssignSheet() {
+            const list = document.getElementById('assignList');
+            // 获取工单所属门店ID
+            const orderStoreId = order.storeId;
+            // 筛选该门店绑定的现场员工
+            const storeEmployees = MockData.users.filter(u =>
+                u.role === 'store_manager' && u.storeId === orderStoreId
+            );
+
+            if (storeEmployees.length === 0) {
+                // 该门店没有绑定的现场员工，提示用户
+                list.innerHTML = '<div style="padding: 30px 20px; text-align: center; color: #999; font-size: 14px;">' +
+                    '<div style="font-size: 48px; margin-bottom: 10px;">⚠</div>' +
+                    '<div>该门店暂无绑定的现场员工</div>' +
+                    '<div style="font-size: 12px; color: #aaa; margin-top: 8px;">请联系管理员添加现场员工并绑定门店</div>' +
+                '</div>';
+            } else {
+                // 显示该门店绑定的现场员工列表
+                list.innerHTML = storeEmployees.map(u =>
+                    '<div class="sheet-assign-item" onclick="doAssign(\'' + u.id + '\', \'' + u.name + '\')">' +
+                        '<div class="avatar">' + u.name.charAt(0) + '</div>' +
+                        '<div style="flex:1;">' +
+                            '<div style="font-size:15px;">' + u.name + '</div>' +
+                            '<div style="font-size:12px;color:#999;">' + u.roleName + '</div>' +
+                        '</div>' +
+                    '</div>'
+                ).join('');
+            }
+            document.getElementById('assignSheet').classList.add('active');
+        }
+
+        function closeAssignSheet() {
+            document.getElementById('assignSheet').classList.remove('active');
+        }
+
+        function doAssign(userId, userName) {
+            const now = new Date().toLocaleString('zh-CN', { hour12: false });
+            order.status = 'assigned';
+            order.statusName = '待处理';
+            order.assigneeId = userId;
+            order.assigneeName = userName;
+            order.processLog.unshift({ time: now, action: '指派责任人', operator: '王巡店', remark: '指派给' + userName });
+            saveOrders();
+            showToast('已指派给 ' + userName);
+            closeAssignSheet();
+            refreshPage();
+        }
+
+        function startProcess() {
+            const now = new Date().toLocaleString('zh-CN', { hour12: false });
+            order.status = 'processing';
+            order.statusName = '处理中';
+            order.processLog.unshift({ time: now, action: '开始处理', operator: '李员工', remark: '' });
+            saveOrders();
+            showToast('已开始处理');
+            refreshPage();
+        }
+
+        function openProcessModal() {
+            document.getElementById('processModal').classList.add('active');
+        }
+
+        function closeProcessModal() {
+            document.getElementById('processModal').classList.remove('active');
+        }
+
+        function submitProcess() {
+            const desc = document.getElementById('processDesc').value;
+            if (!desc) { showToast('请填写处理说明'); return; }
+            const now = new Date().toLocaleString('zh-CN', { hour12: false });
+            order.status = 'pending_accept';
+            order.statusName = '待验收';
+            order.processResult = {
+                startTime: now,
+                completeTime: now,
+                description: desc,
+                afterPhotos: ['data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2U4ZjVlOSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM0Y2FmNTAiPuWHpueJh+mihOiniOWHuuWumuS5ieWkjeWKoDwvdGV4dD48L3N2Zz4=']
+            };
+            order.processLog.unshift({ time: now, action: '提交整改', operator: '李员工', remark: desc });
+            saveOrders();
+            showToast('整改已提交');
+            closeProcessModal();
+            refreshPage();
+        }
+
+        function openAcceptModal() {
+            const compare = document.getElementById('comparePhotos');
+            const beforePhoto = order.photos[0] || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiPueUqOaIt+WkjeWKoOiHquWumuS5ie+8jOS9nOWbvjwvdGV4dD48L3N2Zz4=';
+            const afterPhoto = order.processResult && order.processResult.afterPhotos[0] ? order.processResult.afterPhotos[0] : '';
+            compare.innerHTML = '<div class="compare-side"><div class="side-label">整改前</div><img src="' + beforePhoto + '" alt="整改前"></div>' +
+                '<div class="compare-side"><div class="side-label">整改后</div><img src="' + afterPhoto + '" alt="整改后"></div>';
+            document.getElementById('acceptModal').classList.add('active');
+        }
+
+        function closeAcceptModal() {
+            document.getElementById('acceptModal').classList.remove('active');
+        }
+
+        function submitAccept(pass) {
+            const now = new Date().toLocaleString('zh-CN', { hour12: false });
+            if (pass) {
+                order.status = 'closed';
+                order.statusName = '已关闭';
+                order.processLog.unshift({ time: now, action: '验收通过', operator: '孙长慧', remark: document.getElementById('acceptDesc').value || '整改合格' });
+                showToast('验收通过，工单已关闭');
+            } else {
+                order.status = 'rejected';
+                order.statusName = '已退回';
+                order.processLog.unshift({ time: now, action: '验收退回', operator: '孙长慧', remark: document.getElementById('acceptDesc').value || '整改不合格，请重新处理' });
+                showToast('已退回，请重新处理');
+            }
+            saveOrders();
+            closeAcceptModal();
+            refreshPage();
+        }
+
+        function reProcess() {
+            const now = new Date().toLocaleString('zh-CN', { hour12: false });
+            order.status = 'processing';
+            order.statusName = '处理中';
+            order.processLog.unshift({ time: now, action: '重新处理', operator: '李员工', remark: '' });
+            saveOrders();
+            showToast('重新处理');
+            refreshPage();
+        }
+
+        function refreshPage() {
+            renderStatusBadge();
+            renderDetail();
+            renderBottomActions();
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:10000;';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        initRole();
+        renderStatusBadge();
+        renderDetail();
+        renderBottomActions();
+    </script>
+</body>
+</html>

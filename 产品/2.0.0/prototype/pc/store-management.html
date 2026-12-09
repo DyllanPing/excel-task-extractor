@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 - 门店管理</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/pc.css">
+    <style>
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .toolbar .search-box { display: flex; align-items: center; gap: 8px; }
+        .toolbar input { padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; width: 240px; }
+
+        .store-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; transition: all 0.2s; }
+        .store-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-color: #e0e0e0; }
+        .store-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .store-card-title { font-size: 16px; font-weight: 600; color: #333; }
+        .store-card-meta { font-size: 13px; color: #999; margin-top: 4px; }
+        .store-card-actions { display: flex; gap: 8px; }
+        .store-card-cameras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f5f5f5; }
+        .camera-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #f6f8fa; border-radius: 4px; font-size: 13px; color: #666; }
+        .camera-tag .remove { color: #999; cursor: pointer; margin-left: 4px; }
+        .camera-tag .remove:hover { color: #ff4d4f; }
+        .camera-tag.empty { color: #999; font-style: italic; background: transparent; padding: 4px 0; }
+        .camera-tag .link { color: #ff6b35; cursor: pointer; font-size: 12px; }
+
+        .modal-body .form-row { margin-bottom: 14px; }
+        .modal-body .form-row label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; }
+        .modal-body .form-row label .required { color: #ff4d4f; }
+        .modal-body .form-row input,
+        .modal-body .form-row select { width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
+        .modal-body .form-row-inline { display: flex; gap: 12px; }
+        .modal-body .form-row-inline .form-row { flex: 1; }
+        .modal { width: 560px; }
+        /* 省市区联动选择器样式：复用 form-row 样式，保证 select 宽度100%、间距一致 */
+        .modal-body .form-row-inline .form-row select#storeProvince,
+        .modal-body .form-row-inline .form-row select#storeCity,
+        .modal-body .form-row-inline .form-row select#storeDistrict { width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+
+        .camera-select-list { max-height: 280px; overflow-y: auto; border: 1px solid #f0f0f0; border-radius: 4px; padding: 8px; }
+        .camera-select-item { display: flex; align-items: center; padding: 8px; border-radius: 4px; cursor: pointer; }
+        .camera-select-item:hover { background: #f6f8fa; }
+        .camera-select-item.disabled { opacity: 0.5; cursor: not-allowed; }
+        .camera-select-item input[type="checkbox"] { margin-right: 10px; }
+        .camera-select-item .cam-name { flex: 1; font-size: 14px; }
+        .camera-select-item .cam-status { font-size: 12px; padding: 2px 6px; border-radius: 4px; }
+        .camera-select-item .cam-status.online { background: #f6ffed; color: #52c41a; }
+        .camera-select-item .cam-status.offline { background: #fff1f0; color: #ff4d4f; }
+        .camera-select-item .used-by { font-size: 12px; color: #999; margin-left: 8px; }
+        .camera-select-item.disabled .used-by { color: #ff4d4f; }
+    </style>
+</head>
+<body>
+    <div class="pc-container">
+        <aside class="pc-sidebar">
+            <div class="logo">📺 AI商企视界</div>
+            <nav class="nav">
+                <div class="nav-item" onclick="navigate('index.html')">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">首页</span>
+                </div>
+                <div class="nav-item" onclick="navigate('inspection-config.html')">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">点检配置</span>
+                </div>
+                <div class="nav-item" onclick="navigate('roles.html')">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-text">用户列表</span>
+                </div>
+                <div class="nav-item active" onclick="navigate('store-management.html')">
+                    <span class="nav-icon">🏪</span>
+                    <span class="nav-text">门店管理</span>
+                </div>
+            </nav>
+            <div class="user-bar">
+                <div class="user-avatar" id="userAvatar">张</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">张三</div>
+                    <div class="user-role" id="userRole">管理员</div>
+                </div>
+            </div>
+        </aside>
+        <main class="pc-main">
+            <header class="pc-header">
+                <div class="breadcrumb">
+                    <span class="current">门店管理</span>
+                </div>
+                <div class="header-actions">
+                    <span style="color:#999; font-size:14px;">2026-07-10</span>
+                </div>
+            </header>
+            <div class="pc-content">
+                <div class="page-title">门店管理</div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="toolbar" style="width:100%;">
+                            <div class="search-box">
+                                <input type="text" id="searchKeyword" placeholder="搜索门店名称" oninput="renderStores()">
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="openStoreModal()">+ 新建门店</button>
+                        </div>
+                    </div>
+                    <div class="card-body" id="storeListContainer" style="padding:16px;">
+                        <!-- 动态渲染 -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 门店弹窗 -->
+    <div class="modal-overlay" id="storeModal" onclick="closeModal(event, 'storeModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title" id="storeModalTitle">新建门店</span>
+                <span class="modal-close" onclick="closeModal(null, 'storeModal')">×</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editStoreId">
+                <div class="form-row">
+                    <label>门店名称 <span class="required">*</span></label>
+                    <input type="text" id="storeName" placeholder="请输入门店名称" maxlength="50">
+                </div>
+                <div class="form-row-inline">
+                    <div class="form-row">
+                        <label>省份 <span class="required">*</span></label>
+                        <select id="storeProvince" onchange="updateCities()">
+                            <option value="">请选择省份</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label>城市 <span class="required">*</span></label>
+                        <select id="storeCity" onchange="updateDistricts()">
+                            <option value="">请选择城市</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label>区/县 <span class="required">*</span></label>
+                        <select id="storeDistrict">
+                            <option value="">请选择区/县</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>详细地址 <span class="required">*</span></label>
+                    <input type="text" id="storeAddress" placeholder="街道、门牌号等详细地址" maxlength="100">
+                </div>
+                <div class="form-row">
+                    <label>所属区域</label>
+                    <select id="storeRegion">
+                        <option value="华东区">华东区</option>
+                        <option value="华南区">华南区</option>
+                        <option value="华中区">华中区</option>
+                        <option value="华北区">华北区</option>
+                        <option value="西南区">西南区</option>
+                        <option value="东北区">东北区</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>关联摄像头</label>
+                    <div class="camera-select-list" id="cameraSelectList">
+                        <!-- 动态渲染 -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal(null, 'storeModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveStore()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script>
+        let stores = [];
+        let cameras = [];
+        let currentUser = null;
+
+        function navigate(page) {
+            window.location.href = page;
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'rgba(255,77,79,0.9)' : type === 'success' ? 'rgba(82,196,26,0.9)' : 'rgba(0,0,0,0.8)';
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: ${bgColor};
+                color: #fff;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 14px;
+                z-index: 10000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function closeModal(e, modalId) {
+            if (e && e.target !== e.currentTarget && !e.target.classList.contains('modal-close') && e.target.tagName !== 'BUTTON') return;
+            document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'storeModal') {
+                resetModalFields();
+            }
+        }
+
+        // 省市区三级联动数据
+        const provinceCityDistrict = {
+            '湖南省': { '长沙市': ['天心区', '芙蓉区', '岳麓区', '开福区', '雨花区', '望城区', '长沙县', '浏阳市', '宁乡市'] },
+            '四川省': { '成都市': ['锦江区', '青羊区', '金牛区', '武侯区', '成华区', '龙泉驿区', '新都区', '温江区', '双流区', '郫都区'] },
+            '江苏省': { '苏州市': ['吴中区', '姑苏区', '吴江区', '相城区', '工业园区', '高新区', '太仓市', '昆山市', '常熟市', '张家港市'], '南京市': ['鼓楼区', '玄武区', '秦淮区', '建邺区', '栖霞区', '雨花台区', '江宁区', '浦口区', '六合区', '溧水区', '高淳区'] },
+            '浙江省': { '杭州市': ['西湖区', '上城区', '下城区', '拱墅区', '滨江区', '余杭区', '萧山区', '富阳区', '临安区'] },
+            '安徽省': { '合肥市': ['蜀山区', '庐阳区', '瑶海区', '包河区', '长丰县', '肥东县', '肥西县', '庐江县'] }
+        };
+
+        // 初始化省份下拉选项
+        function initAddressSelects() {
+            const provinceSelect = document.getElementById('storeProvince');
+            provinceSelect.innerHTML = '<option value="">请选择省份</option>';
+            Object.keys(provinceCityDistrict).forEach(province => {
+                const option = document.createElement('option');
+                option.value = province;
+                option.textContent = province;
+                provinceSelect.appendChild(option);
+            });
+            // 重置城市和区县
+            document.getElementById('storeCity').innerHTML = '<option value="">请选择城市</option>';
+            document.getElementById('storeDistrict').innerHTML = '<option value="">请选择区/县</option>';
+        }
+
+        // 根据选中省份更新城市下拉
+        function updateCities() {
+            const province = document.getElementById('storeProvince').value;
+            const citySelect = document.getElementById('storeCity');
+            citySelect.innerHTML = '<option value="">请选择城市</option>';
+            document.getElementById('storeDistrict').innerHTML = '<option value="">请选择区/县</option>';
+            if (province && provinceCityDistrict[province]) {
+                Object.keys(provinceCityDistrict[province]).forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        }
+
+        // 根据选中城市更新区县下拉
+        function updateDistricts() {
+            const province = document.getElementById('storeProvince').value;
+            const city = document.getElementById('storeCity').value;
+            const districtSelect = document.getElementById('storeDistrict');
+            districtSelect.innerHTML = '<option value="">请选择区/县</option>';
+            if (province && city && provinceCityDistrict[province] && provinceCityDistrict[province][city]) {
+                provinceCityDistrict[province][city].forEach(district => {
+                    const option = document.createElement('option');
+                    option.value = district;
+                    option.textContent = district;
+                    districtSelect.appendChild(option);
+                });
+            }
+        }
+
+        // 根据 province/city/district 设置选中值（用于编辑或关联摄像头场景）
+        function setAddressSelects(province, city, district) {
+            initAddressSelects();
+            if (province) {
+                document.getElementById('storeProvince').value = province;
+                updateCities();
+                if (city) {
+                    document.getElementById('storeCity').value = city;
+                    updateDistricts();
+                    if (district) {
+                        document.getElementById('storeDistrict').value = district;
+                    }
+                }
+            }
+        }
+
+        function loadData() {
+            // 清理旧版本缓存
+            if (localStorage.getItem('pc_store_cache_version') !== 'v2') {
+                localStorage.removeItem('pc_stores');
+                localStorage.removeItem('pc_cameras');
+                localStorage.setItem('pc_store_cache_version', 'v2');
+            }
+
+            const storedStores = localStorage.getItem('pc_stores');
+            const storedCameras = localStorage.getItem('pc_cameras');
+
+            if (storedStores) {
+                stores = JSON.parse(storedStores);
+            } else {
+                stores = JSON.parse(JSON.stringify(MockData.stores));
+                saveStores();
+            }
+
+            if (storedCameras) {
+                cameras = JSON.parse(storedCameras);
+            } else {
+                cameras = JSON.parse(JSON.stringify(MockData.cameras));
+                saveCameras();
+            }
+
+            currentUser = MockData.currentUser;
+        }
+
+        function saveStores() {
+            localStorage.setItem('pc_stores', JSON.stringify(stores));
+        }
+
+        function saveCameras() {
+            localStorage.setItem('pc_cameras', JSON.stringify(cameras));
+        }
+
+        // 获取当前用户可见的门店
+        function getVisibleStores() {
+            if (!currentUser) return [];
+            if (currentUser.role === 'admin') return stores;
+            return stores.filter(s => s.ownerAdminId === currentUser.id);
+        }
+
+        // 获取当前用户可见的摄像头（按巡店管理员账号隔离）
+        function getVisibleCameras() {
+            if (!currentUser) return [];
+            if (currentUser.role === 'admin') return cameras;
+            return cameras.filter(c => c.ownerAdminId === currentUser.id);
+        }
+
+        // 获取已被门店关联的摄像头ID集合
+        function getUsedCameraIds(excludeStoreId) {
+            const used = new Set();
+            stores.forEach(s => {
+                if (excludeStoreId && s.id === excludeStoreId) return;
+                (s.deviceIds || []).forEach(did => used.add(did));
+            });
+            return used;
+        }
+
+        function renderStores() {
+            const container = document.getElementById('storeListContainer');
+            const keyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
+            let list = getVisibleStores();
+
+            if (keyword) {
+                list = list.filter(s => s.name.toLowerCase().includes(keyword));
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = '<div style="text-align:center;color:#999;padding:40px;">暂无门店数据</div>';
+                return;
+            }
+
+            container.innerHTML = list.map(store => {
+                const storeCameras = (store.deviceIds || []).map(did => cameras.find(c => c.id === did)).filter(Boolean);
+                const cameraTags = storeCameras.length > 0
+                    ? storeCameras.map(c => `
+                        <span class="camera-tag">
+                            ${c.name}
+                            <span class="remove" onclick="event.stopPropagation();unlinkCamera('${store.id}', '${c.id}')">×</span>
+                        </span>
+                    `).join('')
+                    : '<span class="camera-tag empty">未关联摄像头</span>';
+
+                return `
+                    <div class="store-card">
+                        <div class="store-card-header">
+                            <div>
+                                <div class="store-card-title">${store.name}</div>
+                                <div class="store-card-meta">${store.region || ''} · ${store.fullAddress || store.address || ''}</div>
+                            </div>
+                            <div class="store-card-actions">
+                                <button class="btn btn-default btn-sm" onclick="editStore('${store.id}')">编辑</button>
+                                <button class="btn btn-default btn-sm" onclick="linkCamera('${store.id}')">+关联摄像头</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteStore('${store.id}')">删除</button>
+                            </div>
+                        </div>
+                        <div class="store-card-cameras">
+                            ${cameraTags}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 渲染摄像头选择列表（用于新建/编辑门店）
+        function renderCameraSelectList(selectedIds, editingStoreId) {
+            const container = document.getElementById('cameraSelectList');
+            const visibleCameras = getVisibleCameras();
+            const usedIds = getUsedCameraIds(editingStoreId);
+
+            if (visibleCameras.length === 0) {
+                container.innerHTML = '<div style="text-align:center;color:#999;padding:20px;">暂无可用的摄像头</div>';
+                return;
+            }
+
+            container.innerHTML = visibleCameras.map(cam => {
+                const isUsed = usedIds.has(cam.id);
+                const isSelected = selectedIds.includes(cam.id);
+                const usedBy = isUsed ? getStoreByCameraId(cam.id) : null;
+
+                return `
+                    <div class="camera-select-item ${isUsed ? 'disabled' : ''}" onclick="${isUsed ? '' : `toggleCameraSelect('${cam.id}')`}">
+                        <input type="checkbox" id="cam_${cam.id}" value="${cam.id}"
+                            ${isSelected ? 'checked' : ''}
+                            ${isUsed ? 'disabled' : ''}
+                            onclick="event.stopPropagation()">
+                        <span class="cam-name">${cam.name}</span>
+                        <span class="cam-status ${cam.status}">${cam.status === 'online' ? '在线' : '离线'}</span>
+                        ${isUsed ? `<span class="used-by">已被"${usedBy}"关联</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleCameraSelect(camId) {
+            const checkbox = document.getElementById('cam_' + camId);
+            if (checkbox && !checkbox.disabled) {
+                checkbox.checked = !checkbox.checked;
+            }
+        }
+
+        function getStoreByCameraId(cameraId) {
+            const store = stores.find(s => (s.deviceIds || []).includes(cameraId));
+            return store ? store.name : null;
+        }
+
+        function resetModalFields() {
+            document.getElementById('storeName').disabled = false;
+            document.getElementById('storeAddress').disabled = false;
+            document.getElementById('storeRegion').disabled = false;
+            // 重置省市区选择器的禁用状态
+            document.getElementById('storeProvince').disabled = false;
+            document.getElementById('storeCity').disabled = false;
+            document.getElementById('storeDistrict').disabled = false;
+        }
+
+        function openStoreModal() {
+            resetModalFields();
+            document.getElementById('storeModalTitle').textContent = '新建门店';
+            document.getElementById('editStoreId').value = '';
+            document.getElementById('storeName').value = '';
+            document.getElementById('storeAddress').value = '';
+            document.getElementById('storeRegion').value = '华东区';
+            // 初始化省市区联动选择器（清空并填充省份列表）
+            initAddressSelects();
+            renderCameraSelectList([], null);
+            document.getElementById('storeModal').classList.add('active');
+        }
+
+        function editStore(storeId) {
+            resetModalFields();
+            const store = stores.find(s => s.id === storeId);
+            if (!store) return;
+            document.getElementById('storeModalTitle').textContent = '编辑门店';
+            document.getElementById('editStoreId').value = storeId;
+            document.getElementById('storeName').value = store.name;
+            document.getElementById('storeAddress').value = store.address || '';
+            document.getElementById('storeRegion').value = store.region || '华东区';
+            // 编辑时根据已有数据回填省市区
+            setAddressSelects(store.province, store.city, store.district);
+            renderCameraSelectList(store.deviceIds || [], storeId);
+            document.getElementById('storeModal').classList.add('active');
+        }
+
+        // 单独关联摄像头（不打开编辑弹窗）
+        function linkCamera(storeId) {
+            resetModalFields();
+            const store = stores.find(s => s.id === storeId);
+            if (!store) return;
+            document.getElementById('storeModalTitle').textContent = '关联摄像头 - ' + store.name;
+            document.getElementById('editStoreId').value = storeId;
+            document.getElementById('storeName').value = store.name;
+            document.getElementById('storeName').disabled = true;
+            document.getElementById('storeAddress').value = store.address || '';
+            document.getElementById('storeAddress').disabled = true;
+            document.getElementById('storeRegion').value = store.region || '华东区';
+            document.getElementById('storeRegion').disabled = true;
+            // 关联摄像头场景：回填省市区并禁用
+            setAddressSelects(store.province, store.city, store.district);
+            document.getElementById('storeProvince').disabled = true;
+            document.getElementById('storeCity').disabled = true;
+            document.getElementById('storeDistrict').disabled = true;
+            renderCameraSelectList(store.deviceIds || [], storeId);
+            document.getElementById('storeModal').classList.add('active');
+        }
+
+        function saveStore() {
+            const id = document.getElementById('editStoreId').value;
+            const name = document.getElementById('storeName').value.trim();
+            // 读取省市区和详细地址
+            const province = document.getElementById('storeProvince').value;
+            const city = document.getElementById('storeCity').value;
+            const district = document.getElementById('storeDistrict').value;
+            const address = document.getElementById('storeAddress').value.trim();
+            const region = document.getElementById('storeRegion').value;
+
+            // 获取选中的摄像头
+            const selectedCameras = [];
+            document.querySelectorAll('#cameraSelectList input[type="checkbox"]:checked:not(:disabled)').forEach(cb => {
+                selectedCameras.push(cb.value);
+            });
+
+            if (!name) {
+                showToast('请输入门店名称', 'error');
+                return;
+            }
+
+            // 仅在省市区选择器未禁用时校验（关联摄像头场景下跳过校验）
+            const addressEditable = !document.getElementById('storeProvince').disabled;
+            if (addressEditable) {
+                if (!province) {
+                    showToast('请选择省份', 'error');
+                    return;
+                }
+                if (!city) {
+                    showToast('请选择城市', 'error');
+                    return;
+                }
+                if (!district) {
+                    showToast('请选择区/县', 'error');
+                    return;
+                }
+                if (!address) {
+                    showToast('请输入详细地址', 'error');
+                    return;
+                }
+            }
+
+            // 构建完整地址（省 + 市 + 区 + 详细地址）
+            const fullAddress = (province && city && district)
+                ? `${province}${city}${district}${address}`
+                : address;
+
+            if (id) {
+                // 编辑
+                const store = stores.find(s => s.id === id);
+                if (store) {
+                    // 只有非禁用字段才更新
+                    if (!document.getElementById('storeName').disabled) {
+                        store.name = name;
+                    }
+                    if (!document.getElementById('storeProvince').disabled) {
+                        store.province = province;
+                        store.city = city;
+                        store.district = district;
+                        store.address = address;
+                        store.fullAddress = fullAddress;
+                    }
+                    if (!document.getElementById('storeRegion').disabled) {
+                        store.region = region;
+                    }
+                    store.deviceIds = selectedCameras;
+                }
+                showToast('门店已更新', 'success');
+            } else {
+                // 新建
+                const newId = 's' + Date.now();
+                stores.push({
+                    id: newId,
+                    name: name,
+                    province: province,
+                    city: city,
+                    district: district,
+                    address: address,
+                    fullAddress: fullAddress,
+                    region: region,
+                    industry: '零食行业',
+                    ownerAdminId: currentUser && currentUser.role !== 'admin' ? currentUser.id : currentUser.id,
+                    deviceIds: selectedCameras
+                });
+                showToast('门店创建成功', 'success');
+            }
+            saveStores();
+            renderStores();
+            closeModal(null, 'storeModal');
+            // 重置禁用状态
+            document.getElementById('storeName').disabled = false;
+            document.getElementById('storeAddress').disabled = false;
+            document.getElementById('storeRegion').disabled = false;
+            document.getElementById('storeProvince').disabled = false;
+            document.getElementById('storeCity').disabled = false;
+            document.getElementById('storeDistrict').disabled = false;
+        }
+
+        function deleteStore(storeId) {
+            const store = stores.find(s => s.id === storeId);
+            if (!store) return;
+            if (!confirm(`确定删除门店"${store.name}"吗？\n删除后该门店关联的摄像头将恢复为未占用状态。`)) return;
+
+            stores = stores.filter(s => s.id !== storeId);
+            saveStores();
+            renderStores();
+            showToast('门店已删除', 'success');
+        }
+
+        function unlinkCamera(storeId, cameraId) {
+            const store = stores.find(s => s.id === storeId);
+            if (!store) return;
+            if (!confirm('确定解除该摄像头的关联吗？')) return;
+
+            store.deviceIds = (store.deviceIds || []).filter(id => id !== cameraId);
+            saveStores();
+            renderStores();
+            showToast('摄像头已解除关联', 'success');
+        }
+
+        function init() {
+            const user = MockData.users.find(u => u.role === 'store_admin') || MockData.currentUser;
+            MockData.currentUser = user;
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = user.roleName;
+            document.getElementById('userAvatar').textContent = user.name.charAt(0);
+
+            loadData();
+            renderStores();
+        }
+
+        init();
+    </script>
+</body>
+</html>

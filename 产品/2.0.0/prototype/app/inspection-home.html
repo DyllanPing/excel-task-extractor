@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 巡店管理</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        .inspection-banner { background: linear-gradient(135deg, #ff6b35 0%, #ff8c5a 100%); padding: 24px 16px; color: #fff; }
+        .inspection-banner .banner-title { font-size: 20px; font-weight: 600; }
+        .inspection-banner .banner-subtitle { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+        .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;  }
+        .action-item { background: #fff; padding: 18px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+        .action-item .action-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .action-item .action-icon.red { background: #fff2f0; }
+        .action-item .action-icon.orange { background: #fff5f0; }
+        .action-item .action-icon.green { background: #f6ffed; }
+        .action-item .action-icon.blue { background: #e6f7ff; }
+        .action-item .action-icon.purple { background: #f9f0ff; }
+        .action-item .action-icon.yellow { background: #fffbe6; }
+        .action-item .action-icon.cyan { background: #e6fffb; }
+        .action-item .action-icon.pink { background: #fff0f6; }
+        .action-item .action-label { font-size: 13px; color: #333; }
+
+        .role-selector {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .role-picker-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            align-items: flex-end;
+        }
+        .role-picker-overlay.active { display: flex; }
+        .role-picker-sheet {
+            background: #fff;
+            width: 100%;
+            border-radius: 16px 16px 0 0;
+            padding: 16px;
+            animation: slideUp 0.2s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .role-picker-title { font-size: 16px; font-weight: 600; text-align: center; margin-bottom: 16px; color: #333; }
+        .role-option {
+            display: flex;
+            align-items: center;
+            padding: 14px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .role-option:hover { background: #f5f5f5; }
+        .role-option.selected { border-color: #ff6b35; background: #fff5f0; }
+        .role-option .role-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-right: 12px; background: #f5f5f5; }
+        .role-option.selected .role-icon { background: #ff6b35; color: #fff; }
+        .role-option .role-name { font-size: 15px; font-weight: 500; color: #333; }
+        .role-option .role-desc { font-size: 12px; color: #999; margin-top: 2px; }
+        .role-picker-cancel {
+            text-align: center;
+            padding: 14px;
+            font-size: 15px;
+            color: #666;
+            margin-top: 8px;
+            cursor: pointer;
+            border-top: 1px solid #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="inspection-banner">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div class="banner-title">计划巡店</div>
+                <div class="role-selector" onclick="showRolePicker()">
+                    <span id="currentRoleName">线上巡检员</span>
+                    <span style="font-size:12px;margin-left:4px;">▼</span>
+                </div>
+            </div>
+            <div class="banner-subtitle">标准化巡检，提升门店运营质量</div>
+        </div>
+        <main class="app-content">
+            <div class="action-grid" id="actionGrid">
+                <div class="action-item" onclick="goTo('remote-store-select.html')">
+                    <div class="action-icon purple">📡</div>
+                    <div class="action-label">远程巡店</div>
+                </div>
+                <div class="action-item" onclick="goTo('onsite-location.html')">
+                    <div class="action-icon blue">📍</div>
+                    <div class="action-label">现场巡店</div>
+                </div>
+                <div class="action-item" onclick="goTo('order-list.html')">
+                    <div class="action-icon orange">📋</div>
+                    <div class="action-label">待办单</div>
+                </div>
+                <div class="action-item" onclick="goTo('history-list.html')">
+                    <div class="action-icon green">📝</div>
+                    <div class="action-label">巡店记录</div>
+                </div>
+                <div class="action-item" onclick="goTo('image-center.html')">
+                    <div class="action-icon pink">🖼️</div>
+                    <div class="action-label">图片中心</div>
+                </div>
+            </div>
+        </main>
+        <nav class="app-bottom-tab">
+            <div class="tab-item" onclick="goTo('#')">
+                <div class="tab-icon">📹</div>
+                <div class="tab-label">监控</div>
+            </div>
+            <div class="tab-item" onclick="goTo('#')">
+                <div class="tab-icon">🤖</div>
+                <div class="tab-label">AI预警</div>
+            </div>
+            <div class="tab-item active" onclick="goTo('inspection-home.html')">
+                <div class="tab-icon">🔍</div>
+                <div class="tab-label">巡店</div>
+            </div>
+            <div class="tab-item" onclick="goTo('#')">
+                <div class="tab-icon">🛎️</div>
+                <div class="tab-label">服务</div>
+            </div>
+            <div class="tab-item" onclick="goTo('#')">
+                <div class="tab-icon">👤</div>
+                <div class="tab-label">我的</div>
+            </div>
+        </nav>
+        <div class="app-bottom-tab-placeholder"></div>
+    </div>
+    <!-- 角色选择弹窗 -->
+    <div class="role-picker-overlay" id="rolePickerOverlay" onclick="closeRolePicker(event)">
+        <div class="role-picker-sheet" onclick="event.stopPropagation()">
+            <div class="role-picker-title">切换角色</div>
+            <div id="roleOptions">
+                <!-- 动态渲染 -->
+            </div>
+            <div class="role-picker-cancel" onclick="closeRolePicker()">取消</div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script>
+        // 可切换的角色列表
+        const roleOptions = [
+            { id: 'inspector', name: '巡检员', desc: '远程巡店、现场巡店、创建工单、验收工单、指派工单', icon: '👁️', parentAdminId: 'u003' },
+            { id: 'store_manager', name: '现场员工', desc: '处理工单、提交整改', icon: '🏪', parentAdminId: 'u003' },
+            { id: 'store_admin', name: '巡店管理员', desc: '全部巡店权限 + 配置管理', icon: '⚙️' },
+            { id: 'admin', name: '管理员', desc: '系统超级管理员，拥有所有权限', icon: '👑' }
+        ];
+
+        let currentUser = MockData.currentUser;
+
+        function init() {
+            // 如果有localStorage保存的角色，恢复它
+            const savedRole = localStorage.getItem('app_current_role');
+            if (savedRole) {
+                const roleData = JSON.parse(savedRole);
+                currentUser = { ...currentUser, ...roleData };
+                MockData.currentUser = currentUser;
+            }
+            updateRoleDisplay();
+            renderActionGrid();
+        }
+
+        function updateRoleDisplay() {
+            document.getElementById('currentRoleName').textContent = currentUser.roleName || '巡检员';
+        }
+
+        function renderActionGrid() {
+            const grid = document.getElementById('actionGrid');
+            const role = currentUser.role;
+
+            // 基础功能：巡店记录、图片中心、待办单所有角色都有
+            let items = [
+                { icon: '📋', label: '待办单', color: 'orange', page: 'order-list.html', show: true },
+                { icon: '📝', label: '巡店记录', color: 'green', page: 'history-list.html', show: true },
+                { icon: '🖼️', label: '图片中心', color: 'pink', page: 'image-center.html', show: true }
+            ];
+
+            // 远程巡店 + 现场巡店：巡检员、巡店管理员、管理员
+            if (role === 'inspector' || role === 'store_admin' || role === 'admin') {
+                items.unshift({ icon: '📍', label: '现场巡店', color: 'blue', page: 'onsite-location.html', show: true });
+                items.unshift({ icon: '📡', label: '远程巡店', color: 'purple', page: 'remote-store-select.html', show: true });
+            }
+
+            grid.innerHTML = items.map(item => `
+                <div class="action-item" onclick="goTo('${item.page}')">
+                    <div class="action-icon ${item.color}">${item.icon}</div>
+                    <div class="action-label">${item.label}</div>
+                </div>
+            `).join('');
+        }
+
+        function showRolePicker() {
+            const container = document.getElementById('roleOptions');
+            container.innerHTML = roleOptions.map(opt => {
+                const isSelected = currentUser.role === opt.id;
+                let actualParentId = opt.parentAdminId;
+                // 如果是巡店管理员，使用mock数据中的巡店管理员ID
+                if (opt.id === 'store_admin') {
+                    const admin = MockData.users.find(u => u.role === 'store_admin');
+                    actualParentId = admin ? admin.id : 'u003';
+                }
+                return `
+                    <div class="role-option ${isSelected ? 'selected' : ''}" onclick="switchRole('${opt.id}', '${opt.name}', '${actualParentId || ''}')">
+                        <div class="role-icon">${opt.icon}</div>
+                        <div>
+                            <div class="role-name">${opt.name}</div>
+                            <div class="role-desc">${opt.desc}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('rolePickerOverlay').classList.add('active');
+        }
+
+        function closeRolePicker(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('rolePickerOverlay').classList.remove('active');
+        }
+
+        function switchRole(roleId, roleName, parentAdminId) {
+            currentUser.role = roleId;
+            currentUser.roleName = roleName;
+            if (parentAdminId) {
+                currentUser.parentAdminId = parentAdminId;
+            } else {
+                delete currentUser.parentAdminId;
+            }
+            // 更新MockData中的当前用户
+            MockData.currentUser = currentUser;
+            // 保存到localStorage
+            localStorage.setItem('app_current_role', JSON.stringify({
+                role: roleId,
+                roleName: roleName,
+                parentAdminId: parentAdminId || undefined
+            }));
+            updateRoleDisplay();
+            renderActionGrid();
+            closeRolePicker();
+            showToast(`已切换为：${roleName}`);
+        }
+
+        function goTo(page) {
+            if (page === '#') {
+                showToast('功能开发中');
+                return;
+            }
+            window.location.href = page;
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.8); color: #fff; padding: 12px 24px;
+                border-radius: 8px; font-size: 14px; z-index: 10000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        init();
+    </script>
+</body>
+</html>

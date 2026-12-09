@@ -1,0 +1,359 @@
+/**
+ * element-ui全局样式修改文件
+ */
+// 全局设置表格单元格内容为空时展示样式
+.el-table {
+  td .cell:empty::before {
+    content: "—";
+  }
+}
+/*
+ *  输入框相关样式
+ */
+.el-input {
+  width: 348px;
+  .el-input__inner {
+    width: 348px;
+    height: 32px;
+    line-height: 32px;
+    font-weight: 400;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.85);
+    border: 1px solid #dcdcdc;
+    &::placeholder {
+      color: rgba(0, 0, 0, 0.45);
+    }
+    &:focus {
+      border-color: #2d68f6;
+    }
+  }
+  // 图标
+  .el-input__icon {
+    line-height: 32px;
+  }
+  // 禁用状态的样式，编辑框中使用
+  &.is-disabled .el-input__inner {
+    background-color: #f0f0f0;
+    border-color: #dcdcdc;
+    color: rgba(0, 0, 0, 0.65);
+  }
+  // el-input的size属性默认为small，表格搜索栏等处使用
+  &--small {
+    width: 240px;
+    .el-input__inner {
+      width: 240px;
+    }
+  }
+  // el-input的size属性为medium时的样式，登录页使用
+  &--medium {
+    width: 400px;
+    .el-input__inner {
+      width: 400px;
+      height: 54px;
+      line-height: 54px;
+      border: none;
+      background-color: rgba(126, 148, 202, 0.07);
+      font-size: 16px;
+    }
+    .el-input__icon {
+      line-height: 54px;
+    }
+  }
+}
+
+/*
+ *  选择器相关样式
+ */
+.el-select {
+  .el-input.is-focus .el-input__inner {
+    border-color: #2d68f6;
+  }
+}
+/*
+ *  选择器下拉框相关样式
+ */
+.el-select-dropdown {
+  &__item.selected {
+    color: #2d68f6;
+  }
+}
+
+/*
+ *  日期选择器相关样式
+ */
+.el-date-editor--daterange {
+  &.el-range-editor--small {
+    &.el-input__inner {
+      width: 300px;
+      padding-right: 0;
+      .el-range-separator {
+        padding: 0;
+        width: 14px;
+        font-weight: 400;
+        font-size: 14px;
+        color: #000000d9;
+      }
+      .el-range-input {
+        color: #000000d9;
+        font-weight: 400;
+        font-size: 14px;
+        &::placeholder {
+          color: #00000073;
+        }
+      }
+    }
+  }
+}
+/*
+ *  日期选择器样式
+ */
+.el-date-range-picker__time-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  .el-date-range-picker__editors-wrap {
+    display: flex;
+    width: calc((100% - 20px) / 2);
+    .el-date-range-picker__time-picker-wrap {
+      flex: 1;
+      width: 50%;
+    }
+    .el-input,.el-input__inner {
+      width: 100%;
+    }
+  }
+}
+/*
+ *  表单相关样式
+ */
+.el-form {
+  // 表单居中
+  .el-form-item {
+    // 表单输入框为错误状态时的样式，编辑框中使用
+    &.is-error {
+      .el-input__inner {
+        border-color: #f5222d;
+      }
+      .el-input--medium .el-input__inner {
+        border: 1px solid #ff4e4e;
+      }
+      .el-form-item__error {
+        color: #ff4d4f;
+        margin-top: 2px;
+      }
+    }
+  }
+}
+
+/*
+ *  主要按钮相关样式
+ */
+.el-button {
+  padding: 6px 16px;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  // 文字按钮
+  &--text {
+    color: #2d68f6;
+    padding: 0;
+    &:hover {
+      color: #2d68f6;
+      opacity: 0.8;
+    }
+    &:active,
+    &:focus {
+      color: #0043e2;
+      opacity: 0.8;
+    }
+    &.is-disabled {
+      color: #00000073;
+      opacity: 0.8;
+    }
+  }
+  // 默认按钮
+  &--default {
+    background: #ffffff;
+    border: 1px solid #d9d9d9;
+    border-radius: 2px;
+    color: #000000a6;
+    &:hover {
+      background: #f5f5f5;
+      color: #000000a6;
+      border-color: #d9d9d9;
+    }
+    &:active,
+    &:focus {
+      background: #f0f0f0;
+      color: #000000a6;
+      border-color: #bfbfbf;
+    }
+    &.is-disabled {
+      background: #ffffff;
+      color: #00000040;
+    }
+  }
+  // 主要按钮
+  &--primary {
+    background: #2d68f6;
+    border-radius: 2px;
+    color: #ffffff;
+    line-height: 20px;
+    border: none;
+    &:hover {
+      opacity: 0.8;
+      background: #2d68f6;
+    }
+    &:active,
+    &:focus {
+      background: #0043e2;
+    }
+    &.is-disabled {
+      opacity: 0.3;
+      background: #0046eb;
+      &:hover {
+        opacity: 0.3;
+        background: #0046eb;
+      }
+    }
+  }
+  //大尺寸按钮
+  &--medium {
+    padding: 8px 16px;
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+/**
+ * MessageBox弹窗提示相关样式
+ */
+.el-message-box {
+  // 头部
+  &__header {
+    padding: 32px 32px 10px;
+    .el-message-box__title {
+      color: #000000d9;
+      font-weight: 500;
+      font-size: 16px;
+      span {
+        font-family: PingFangSC-Medium;
+      }
+    }
+    .el-message-box__headerbtn {
+      display: none;
+    }
+  }
+  // 内容
+  &__content {
+    padding: 8px 32px 46px;
+    .el-message-box__container {
+      .el-message-box__status.el-icon-warning {
+        color: #ff9800;
+      }
+      .el-message-box__message {
+        color: #000000d9;
+        font-weight: 400;
+        font-size: 14px;
+      }
+    }
+  }
+  // 底部
+  &__btns {
+    .el-button--default {
+      width: 65px;
+      height: 32px;
+      background: #ffffff;
+      border: 1px solid #d9d9d9;
+      border-radius: 2px;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 0;
+      &:hover {
+        color: #000000a6;
+        background: #f5f5f5;
+      }
+    }
+    .el-button--primary {
+      width: 65px;
+      height: 32px;
+      background: #2d68f6;
+      border-radius: 2px;
+      border-color: #2d68f6;
+      font-weight: 400;
+      font-size: 14px;
+      color: white;
+      &:hover {
+        opacity: 0.8;
+        background: #2d68f6;
+        color: white;
+      }
+    }
+  }
+}
+
+/**
+ * popconfirm 样式
+ */
+.el-popover {
+  padding: 16px 13px 16px 18px;
+  .el-popconfirm {
+    .el-popconfirm__main {
+      margin-bottom: 12px;
+      color: #000000a6;
+      .el-popconfirm__icon {
+        margin-right: 9px;
+      }
+    }
+    .el-popconfirm__action {
+      .el-button--text {
+        display: none;
+      }
+    }
+  }
+}
+
+/**
+ * message 样式
+ */
+.el-message {
+  // transition: none;
+  &__closeBtn {
+    color: #303133;
+  }
+  .el-message__content {
+    font-weight: 400 !important;
+  }
+  &--success {
+    background: #f6ffed;
+    border: 1px solid #86ddaa;
+    .el-message__content {
+      color: #00c852 !important;
+      font-weight: 400;
+    }
+  }
+  &--warning {
+    background: #fff9dc;
+    border: 1px solid #ffd68d;
+    .el-message__content {
+      color: #ff9800 !important;
+      font-weight: 400 !important;
+    }
+  }
+}
+
+/**
+ * tree 相关样式
+ */
+.el-tree {
+  color: #262626;
+  font-weight: 400;
+  .el-tree-node__content {
+    height: 32px;
+  }
+  & .el-tree-node.is-current > .el-tree-node__content {
+    background-color: #f6f7fe;
+    font-weight: 500;
+    color: #2d68f6;
+  }
+}

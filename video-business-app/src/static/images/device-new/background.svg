@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="375px" height="812px" viewBox="0 0 375 812" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>方案一： 监控_首页2备份</title>
+    <defs>
+        <filter x="-26.1%" y="-29.4%" width="152.2%" height="158.9%" filterUnits="objectBoundingBox" id="filter-1">
+            <feGaussianBlur stdDeviation="26" in="SourceGraphic"></feGaussianBlur>
+        </filter>
+        <filter x="-38.0%" y="-48.2%" width="175.9%" height="196.4%" filterUnits="objectBoundingBox" id="filter-2">
+            <feGaussianBlur stdDeviation="31" in="SourceGraphic"></feGaussianBlur>
+        </filter>
+        <filter x="-61.2%" y="-64.4%" width="222.4%" height="228.8%" filterUnits="objectBoundingBox" id="filter-3">
+            <feGaussianBlur stdDeviation="50" in="SourceGraphic"></feGaussianBlur>
+        </filter>
+    </defs>
+    <g id="方案一：-监控_首页2备份" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect fill="#FFFFFF" x="0" y="0" width="375" height="812"></rect>
+        <rect id="矩形" fill="#F5F7F9" x="0" y="0" width="375" height="812"></rect>
+        <g id="顶部1" opacity="0.40499442" transform="translate(-162.9251, -166.611)">
+            <path d="M298.925121,166.610971 C298.925121,93.4415262 231.996618,34.1109706 149.46256,34.1109706 C66.9285024,34.1109706 0,93.4415262 0,166.610971 C0,239.780415 66.9285024,299.110971 149.46256,299.110971 C231.996618,299.110971 298.925121,239.780415 298.925121,166.610971 Z" id="路径备份" fill-opacity="0.295126748" fill="#4F7EFF" filter="url(#filter-1)"></path>
+            <path d="M629.514226,166.283444 C629.514226,112.993999 574.659408,69.7834438 507.014226,69.7834438 C439.369044,69.7834438 384.514226,112.993999 384.514226,166.283444 C384.514226,219.572888 439.369044,262.783444 507.014226,262.783444 C574.659408,262.783444 629.514226,219.572888 629.514226,166.283444 Z" id="路径备份-2" fill-opacity="0.2" fill="#51FFFF" filter="url(#filter-2)" transform="translate(507.0142, 166.2834) rotate(-38) translate(-507.0142, -166.2834)"></path>
+            <path d="M473.992433,151.208636 C473.992433,86.8747473 419.137615,34.7086362 351.492433,34.7086362 C283.847251,34.7086362 228.992433,86.8747473 228.992433,151.208636 C228.992433,215.542525 283.847251,267.708636 351.492433,267.708636 C419.137615,267.708636 473.992433,215.542525 473.992433,151.208636 Z" id="路径备份" fill-opacity="0.4" fill="#757BFF" filter="url(#filter-3)" transform="translate(351.4924, 151.2086) rotate(-73) translate(-351.4924, -151.2086)"></path>
+        </g>
+        <g id="bottom-bar-1" transform="translate(0, 787)">
+            <path d="M0,0 L375,0 L375,25 L0,25 L0,0 Z" id="路径"></path>
+        </g>
+    </g>
+</svg>

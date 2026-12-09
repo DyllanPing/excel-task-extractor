@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 登录</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        .app-index-header {
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+        .app-index-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff6b35, #ff8c5a);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+            color: #fff;
+        }
+        .app-index-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .app-index-subtitle {
+            font-size: 14px;
+            color: #999;
+        }
+        .app-index-body {
+            padding: 0 32px;
+        }
+        .app-index-btn {
+            width: 100%;
+            height: 52px;
+            border-radius: 26px;
+            background: linear-gradient(90deg, #ff6b35, #ff8c5a);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            margin-top: 40px;
+            box-shadow: 0 4px 16px rgba(255,107,53,0.3);
+        }
+                /* 2.2.0: 发版预告轮播条 */
+        .release-banner {
+            background: linear-gradient(90deg, #fff7e6, #fffaed);
+            border-bottom: 1px solid #ffe0cc;
+            padding: 10px 16px;
+            overflow: hidden;
+        }
+        .release-banner-inner {
+            display: flex; align-items: center; gap: 10px;
+            animation: releaseSlide 18s linear infinite;
+        }
+        .release-banner-inner:hover { animation-play-state: paused; }
+        .release-tag {
+            flex-shrink: 0;
+            background: linear-gradient(90deg, #ff6b35, #ff8c5a);
+            color: #fff; font-size: 11px; font-weight: 600;
+            padding: 2px 8px; border-radius: 3px; white-space: nowrap;
+        }
+        .release-text {
+            flex-shrink: 0;
+            font-size: 12px; color: #666; white-space: nowrap;
+        }
+        .release-text .highlight { color: #ff6b35; font-weight: 600; }
+        @keyframes releaseSlide {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .app-index-footer {
+            position: absolute;
+            bottom: 32px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 2.2.0: 发版预告轮播条 -->
+        <div class="release-banner" id="releaseBanner">
+            <div class="release-banner-inner">
+                <span class="release-tag">发版预告</span>
+                <span class="release-text">
+                    V<span class="highlight">2.2.0</span> 将于 9月30日 22:00 - 23:00
+                    进行系统升级，期间可能出现短暂访问不稳定
+                </span>
+                <span class="release-text">新增：减分简化 / 工单改派 / 通知公告</span>
+                <span class="release-text">　　　　</span>
+                <span class="release-tag">发版预告</span>
+                <span class="release-text">
+                    V<span class="highlight">2.2.0</span> 将于 9月30日 22:00 - 23:00
+                    进行系统升级，期间可能出现短暂访问不稳定
+                </span>
+                <span class="release-text">新增：减分简化 / 工单改派 / 通知公告</span>
+            </div>
+        </div>
+        <div class="app-index-header">
+            <div class="app-index-logo">AI</div>
+            <div class="app-index-title">AI商企视界</div>
+            <div class="app-index-subtitle">智能巡店管理系统</div>
+        </div>
+        <div class="app-index-body">
+            <button class="app-index-btn" onclick="goTo('inspection-home.html')">进入巡店系统</button>
+        </div>
+        <div class="app-index-footer">v2.2.0</div>
+    </div>
+    <script>
+        function goTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

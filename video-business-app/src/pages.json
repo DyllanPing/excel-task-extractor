@@ -1,0 +1,466 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^u-(.*)": "uview-ui/components/u-$1/u-$1.vue",
+      "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+    }
+  },
+  "pages": [
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
+    },
+    {
+      "path": "pages/login/agreement/index",
+      "style": {
+        "navigationBarTitleText": "用户协议"
+      }
+    },
+    {
+      "path": "pages/login/privacy/index",
+      "style": {
+        "navigationBarTitleText": "隐私政策"
+      }
+    },
+    {
+      "path": "pages/login/code/index",
+      "style": {
+        "navigationBarTitleText": "输入验证码"
+      }
+    },
+    {
+      "path": "pages/login/captcha/index",
+      "style": {
+        "navigationBarTitleText": "账号密码登录"
+      }
+    },
+    {
+      "path": "pages/device/index",
+      "style": {
+        "navigationBarTitleText": "监控设备",
+        "enablePullDownRefresh": true,
+        "app-plus": {
+          "pullToRefresh": {
+            "color": "#436fff"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/device/deploy/index",
+      "style": {
+        "navigationBarTitleText": "AI配置"
+      }
+    },
+    {
+      "path": "pages/device/draw/index",
+      "style": {
+        "navigationBarTitleText": "区域绘制"
+      }
+    },
+    {
+      "path": "pages/device/monitor/index",
+      "style": {
+        "navigationBarTitleText": "监控",
+        "app-plus": {
+          "subNVues": [
+            {
+              "id": "video",
+              "path": "pages/device/monitor/sub-nvue/video/index",
+              "style": {
+                "position": "absolute",
+                "width": "100%",
+                "height": "436rpx",
+                "background": "transparent",
+                "top": "162rpx",
+                "zindex": 5
+              }
+            },
+            {
+              "id": "navbar",
+              "path": "pages/device/monitor/sub-nvue/navbar/index",
+              "style": {
+                "position": "absolute",
+                "width": "100%",
+                "height": "88rpx",
+                "background": "transparent",
+                "top": "74rpx",
+                "zindex": 10
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "pages/device/monitor/video-replay/index",
+      "style": {
+        "navigationBarTitleText": "监控",
+        "app-plus": {
+          "subNVues": [
+            {
+              "id": "video",
+              "path": "pages/device/monitor/sub-nvue/video-replay/index",
+              "style": {
+                "position": "absolute",
+                "width": "100%",
+                "height": "436rpx",
+                "background": "transparent",
+                "top": "156rpx",
+                "zindex": 5
+              }
+            },
+            {
+              "id": "navbar",
+              "path": "pages/device/monitor/sub-nvue/navbar/index",
+              "style": {
+                "position": "absolute",
+                "width": "100%",
+                "height": "88rpx",
+                "background": "transparent",
+                "top": "74rpx",
+                "zindex": 10
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "pages/device/setting/index",
+      "style": {
+        "navigationBarTitleText": "配置信息"
+      }
+    },
+    {
+      "path": "pages/device/bind-resource/index",
+      "style": {
+        "navigationBarTitleText": "绑定资源包"
+      }
+    },
+    {
+      "path": "pages/device/setting/result/index",
+      "style": {
+        "navigationBarTitleText": "配置结果"
+      }
+    },
+    {
+      "path": "pages/device/warning/index",
+      "style": {
+        "navigationBarTitleText": "AI预警"
+      }
+    },
+    {
+      "path": "pages/device/blank/index",
+      "style": {
+        "navigationBarTitleText": "空白页，防止视频退出全屏问题"
+      }
+    },
+    {
+      "path": "pages/serve/index",
+      "style": {
+        "navigationBarTitleText": "服务配置",
+        "enablePullDownRefresh": true,
+        "app-plus": {
+          "pullToRefresh": {
+            "color": "#436fff"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/serve/detail/index",
+      "style": {
+        "navigationBarTitleText": "详情"
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/mine/resource/index",
+      "style": {
+        "navigationBarTitleText": "资源包信息",
+        "enablePullDownRefresh": true,
+        "app-plus": {
+          "pullToRefresh": {
+            "color": "#436fff"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/mine/password/index",
+      "style": {
+        "navigationBarTitleText": "发送验证码"
+      }
+    },
+    {
+      "path": "pages/mine/password/code/index",
+      "style": {
+        "navigationBarTitleText": "填写验证码"
+      }
+    },
+    {
+      "path": "pages/mine/password/change/index",
+      "style": {
+        "navigationBarTitleText": "修改密码"
+      }
+    },
+    {
+      "path": "pages/mine/phone/index",
+      "style": {
+        "navigationBarTitleText": "修改手机号"
+      }
+    },
+    {
+      "path": "pages/statistics/index",
+      "style": {
+        "navigationBarTitleText": "人流分析"
+      }
+    },
+    {
+      "path": "pages/report/index",
+      "style": {
+        "navigationBarTitleText": "经营报表"
+      }
+    },
+    {
+      "path": "pages/report/period/index",
+      "style": {
+        "navigationBarTitleText": "周期报表"
+      }
+    },
+    {
+      "path": "pages/report/store-compare/index",
+      "style": {
+        "navigationBarTitleText": "店铺对比"
+      }
+    },
+    {
+      "path": "pages/report/area-compare/index",
+      "style": {
+        "navigationBarTitleText": "区域对比"
+      }
+    },
+    {
+      "path": "pages/report/holiday/index",
+      "style": {
+        "navigationBarTitleText": "节假日"
+      }
+    },
+    {
+      "path": "pages/mine/group/index",
+      "style": {
+        "navigationBarTitleText": "分组管理"
+      }
+    },
+    {
+      "path": "pages/mine/group/setting/index",
+      "style": {
+        "navigationBarTitleText": "分组设置"
+      }
+    },
+    {
+      "path": "pages/mine/group/member/add/index",
+      "style": {
+        "navigationBarTitleText": "添加成员"
+      }
+    },
+    {
+      "path": "pages/mine/group/member/remove/index",
+      "style": {
+        "navigationBarTitleText": "移除成员"
+      }
+    },
+    {
+      "path": "pages/mine/group/member/detail/index",
+      "style": {
+        "navigationBarTitleText": "成员信息"
+      }
+    },
+    {
+      "path": "pages/mine/group/device/index",
+      "style": {
+        "navigationBarTitleText": "分组设备"
+      }
+    },
+    {
+      "path": "pages/mine/group/device/add/index",
+      "style": {
+        "navigationBarTitleText": "添加设备"
+      }
+    },
+    {
+      "path": "pages/ai-warning/index",
+      "style": {
+        "navigationBarTitleText": "AI预警"
+      }
+    },
+    {
+      "path": "pages/ai-warning/report/index",
+      "style": {
+        "navigationBarTitleText": "AI算法报表"
+      }
+    },
+    {
+      "path": "pages/patrol/index",
+      "style": {
+        "navigationBarTitleText": "巡店",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-equipment-list/index",
+      "style": {
+        "navigationBarTitleText": "摄像头列表"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-store-list/index",
+      "style": {
+        "navigationBarTitleText": "巡店列表"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-remote-detail/index",
+      "style": {
+        "navigationBarTitleText": "巡店详情",
+        "app-plus": {
+          "subNVues": [
+            {
+              "id": "video",
+              "path": "pages/patrol/video/index",
+              "style": {
+                "position": "absolute",
+                "width": "100%",
+                "height": "436rpx",
+                "background": "transparent",
+                "top": "156rpx",
+                "zindex": -1
+              }
+            }
+          ]
+        }
+      }
+      
+    },
+    {
+      "path": "pages/patrol/patrol-remote-detail/success/index",
+      "style": {
+        "navigationBarTitleText": "巡店成功"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-onsite-detail/index",
+      "style": {
+        "navigationBarTitleText": "门店定位"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-onsite-detail/patrol-onsite-template/index",
+      "style": {
+        "navigationBarTitleText": "现场巡店"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-onsite-detail/patrol-onsite-success/index",
+      "style": {
+        "navigationBarTitleText": "现场巡店确认"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-todo/index",
+      "style": {
+        "navigationBarTitleText": "工单管理"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-todo-detail/index",
+      "style": {
+        "navigationBarTitleText": "工单详情"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-records/index",
+      "style": {
+        "navigationBarTitleText": "巡店记录"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-records-store/index",
+      "style": {
+        "navigationBarTitleText": "门店巡店"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-records-detail/index",
+      "style": {
+        "navigationBarTitleText": "巡店详情"
+      }
+    },
+    {
+      "path": "pages/patrol/create-all-work-order/index",
+      "style": {
+        "navigationBarTitleText": "一键创建工单"
+      }
+    },
+    {
+      "path": "pages/patrol/patrol-images/index",
+      "style": {
+        "navigationBarTitleText": "图片中心"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#000000",
+    "selectedColor": "#000000",
+    "borderStyle": "white",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/device/index",
+        "iconPath": "static/images/tab-bar/icon_device_normal.png",
+        "selectedIconPath": "static/images/tab-bar/icon_device_active.png",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/ai-warning/index",
+        "iconPath": "static/images/tab-bar/icon_device_normal.png",
+        "selectedIconPath": "static/images/tab-bar/icon_device_active.png",
+        "text": "AI预警"
+      },
+      {
+        "pagePath": "pages/serve/index",
+        "iconPath": "static/images/tab-bar/icon_serve_normal.png",
+        "selectedIconPath": "static/images/tab-bar/icon_serve_active.png",
+        "text": "服务"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "iconPath": "static/images/tab-bar/icon_mine_normal.png",
+        "selectedIconPath": "static/images/tab-bar/icon_mine_active.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationStyle": "custom"
+  },
+	"condition" : { //模式配置，仅开发期间生效
+		"current": 0, //当前激活的模式(list 的索引项)
+		"list": [
+			{
+				"name": "", //模式名称
+				"path": "", //启动页面，必选
+				"query": "" //启动参数，在页面的onLoad函数里面得到
+			}
+		]
+	}
+}

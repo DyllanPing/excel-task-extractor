@@ -1,0 +1,1183 @@
+diff --git a/role_right_shiro/src/main/java/com/unicom/role_right_shiro/shiro/ShiroConfig.java b/role_right_shiro/src/main/java/com/unicom/role_right_shiro/shiro/ShiroConfig.java
+index ce8dfc23..948fc9d7 100644
+--- a/role_right_shiro/src/main/java/com/unicom/role_right_shiro/shiro/ShiroConfig.java
++++ b/role_right_shiro/src/main/java/com/unicom/role_right_shiro/shiro/ShiroConfig.java
+@@ -106,0 +107 @@ public class ShiroConfig {
++        filterRuleMap.put("/video/previewQRCode", "anon");
+diff --git a/video_server/src/main/java/com/unicom/video_server/controller/EquipmentCameraController.java b/video_server/src/main/java/com/unicom/video_server/controller/EquipmentCameraController.java
+index 597227bf..14bf2ba1 100644
+--- a/video_server/src/main/java/com/unicom/video_server/controller/EquipmentCameraController.java
++++ b/video_server/src/main/java/com/unicom/video_server/controller/EquipmentCameraController.java
+@@ -39,0 +40,2 @@ import com.unicom.video_server.vo.ScreenConfigVO;
++import com.unicom.video_server.vo.DeviceShareVO;
++import com.unicom.video_server.vo.DeviceSharePreviewVO;
+@@ -60,0 +63,2 @@ import javax.annotation.security.PermitAll;
++import javax.validation.Valid;
++import javax.servlet.http.HttpServletResponse;
+@@ -94,0 +99,3 @@ public class EquipmentCameraController {
++    @Resource
++    private DeviceShareService deviceShareService;
++
+@@ -1687 +1694 @@ public class EquipmentCameraController {
+-    @Operation(summary = "生成设备专属二维码")
++    @Operation(summary = "读取已开启设备分享的二维码")
+@@ -1689,11 +1696,30 @@ public class EquipmentCameraController {
+-            @Parameter(description = "设备主键ID") @RequestParam Long equipmentId) {
+-        EquipmentCameraEntity equipmentCamera = equipmentCameraService.checkCameraPermission(equipmentId);
+-        String channelId = equipmentCamera.getChannelId();
+-        String url = h5BaseUrl + "/publicPlay?code=" + channelId;
+-        try {
+-            String qrCodeBase64 = QrCodeGenerator.generateQRCodeBase64(url, 200, 200);
+-            return ResponseResult.success(qrCodeBase64);
+-        } catch (Exception e) {
+-            log.error("生成二维码失败", e);
+-            return ResponseResult.error("生成失败");
+-        }
++            @Parameter(description = "设备主键ID") @RequestParam Long equipmentId, HttpServletResponse response) {
++        response.setHeader("Cache-Control", "no-store");
++        return ResponseResult.success(deviceShareService.deviceQRCode(equipmentId));
++    }
++
++    @PostMapping("/generateQRCode")
++    @Operation(summary = "开启指定设备分享并生成二维码")
++    public ResponseResult<DeviceShareVO> generateDeviceQRCode(
++            @Valid @RequestBody DeviceShareDTO dto, HttpServletResponse response) {
++        response.setHeader("Cache-Control", "no-store");
++        return ResponseResult.success(deviceShareService.generateQRCode(dto.getEquipmentId()));
++    }
++
++    @GetMapping("/previewQRCode")
++    @Operation(summary = "凭设备分享凭证预览")
++    public ResponseResult<DeviceSharePreviewVO> previewQRCode(
++            @RequestParam Long equipmentId, @RequestParam String token,
++            HttpServletResponse response) {
++        response.setHeader("Cache-Control", "no-store");
++        response.setHeader("Referrer-Policy", "no-referrer");
++        return ResponseResult.success(deviceShareService.previewQRCode(equipmentId, token));
++    }
++
++    @GetMapping("/cancelQRCode/{equipmentId}")
++    @Operation(summary = "撤销指定设备分享")
++    public ResponseResult<Void> cancelQRCode(@PathVariable Long equipmentId,
++                                            HttpServletResponse response) {
++        response.setHeader("Cache-Control", "no-store");
++        deviceShareService.cancelQRCode(equipmentId);
++        return ResponseResult.successWithoutData();
+diff --git a/video_server/src/main/java/com/unicom/video_server/entity/EquipmentCameraEntity.java b/video_server/src/main/java/com/unicom/video_server/entity/EquipmentCameraEntity.java
+index 50c14ab6..4a76e609 100644
+--- a/video_server/src/main/java/com/unicom/video_server/entity/EquipmentCameraEntity.java
++++ b/video_server/src/main/java/com/unicom/video_server/entity/EquipmentCameraEntity.java
+@@ -27,0 +28,12 @@ public class EquipmentCameraEntity {
++    @Schema(description = "是否开启设备分享（0关闭，1开启）")
++    @TableField(insertStrategy = com.baomidou.mybatisplus.annotation.FieldStrategy.NEVER,
++            updateStrategy = com.baomidou.mybatisplus.annotation.FieldStrategy.NEVER)
++    private Integer shareStatus;
++
++    @com.fasterxml.jackson.annotation.JsonIgnore
++    @TableField(select = false, insertStrategy = com.baomidou.mybatisplus.annotation.FieldStrategy.NEVER,
++            updateStrategy = com.baomidou.mybatisplus.annotation.FieldStrategy.NEVER)
++    @com.alibaba.fastjson.annotation.JSONField(serialize = false, deserialize = false)
++    @com.alibaba.fastjson2.annotation.JSONField(serialize = false, deserialize = false)
++    private String shareToken;
++
+diff --git a/video_server/src/main/java/com/unicom/video_server/mapper/EquipmentCameraMapper.java b/video_server/src/main/java/com/unicom/video_server/mapper/EquipmentCameraMapper.java
+index de31634c..1bebe1d0 100644
+--- a/video_server/src/main/java/com/unicom/video_server/mapper/EquipmentCameraMapper.java
++++ b/video_server/src/main/java/com/unicom/video_server/mapper/EquipmentCameraMapper.java
+@@ -21,0 +22,11 @@ public interface EquipmentCameraMapper extends BaseMapper<EquipmentCameraEntity>
++    @Select("SELECT id,name,user_id,device_id,channel_id,online,delete_status,area_code,share_status,share_token "
++            + "FROM equipment_camera WHERE id=#{equipmentId} FOR UPDATE")
++    EquipmentCameraEntity lockShareDevice(@Param("equipmentId") Long equipmentId);
++
++    @Select("SELECT id,name,user_id,device_id,channel_id,online,delete_status,area_code,share_status,share_token "
++            + "FROM equipment_camera WHERE id=#{equipmentId}")
++    EquipmentCameraEntity findShareDevice(@Param("equipmentId") Long equipmentId);
++
++    @org.apache.ibatis.annotations.Update("UPDATE equipment_camera SET share_status=#{status},share_token=#{token},update_time=NOW() "
++            + "WHERE id=#{equipmentId} AND delete_status=0")
++    int updateShare(@Param("equipmentId") Long equipmentId, @Param("status") Integer status, @Param("token") String token);
+diff --git a/video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraInfoVO.java b/video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraInfoVO.java
+index 8206da25..6710a770 100644
+--- a/video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraInfoVO.java
++++ b/video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraInfoVO.java
+@@ -26,0 +27,2 @@ public class EquipmentCameraInfoVO {
++    @Schema(description = "是否分享（0关闭，1开启）")
++    private Integer shareStatus;
+diff --git a/video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraVO.java b/video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraVO.java
+index 826670e8..680d3be1 100644
+--- a/video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraVO.java
++++ b/video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraVO.java
+@@ -24,0 +25,2 @@ public class EquipmentCameraVO {
++    @Schema(description = "是否分享（0关闭，1开启）")
++    private Integer shareStatus;
+diff --git a/video_server/src/main/java/com/unicom/video_server/vo/PageDeviceVO.java b/video_server/src/main/java/com/unicom/video_server/vo/PageDeviceVO.java
+index f08c2266..33d3b1f1 100644
+--- a/video_server/src/main/java/com/unicom/video_server/vo/PageDeviceVO.java
++++ b/video_server/src/main/java/com/unicom/video_server/vo/PageDeviceVO.java
+@@ -21,0 +22,2 @@ public class PageDeviceVO {
++    @Schema(description = "是否分享（0关闭，1开启）")
++    private Integer shareStatus;
+diff --git a/video_server/src/main/resources/application.yml b/video_server/src/main/resources/application.yml
+index 811c6190..13bcec5d 100644
+--- a/video_server/src/main/resources/application.yml
++++ b/video_server/src/main/resources/application.yml
+@@ -141 +141,8 @@ kafka:
+-#SQL日志走slf4j，受logging.level控制；调试时把对应mapper包级别调为DEBUG
++# 分享SQL含凭证，禁止该语句的参数与结果日志；普通SQL继续受logging.level控制。
++logging:
++  level:
++    com.unicom.video_server.mapper.EnterpriseDeviceShareMapper: 'OFF'
++    com.unicom.video_server.mapper.EquipmentCameraMapper.lockShareDevice: 'OFF'
++    com.unicom.video_server.mapper.EquipmentCameraMapper.findShareDevice: 'OFF'
++    com.unicom.video_server.mapper.EquipmentCameraMapper.updateShare: 'OFF'
++
+@@ -144 +151 @@ mybatis-plus:
+-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
++    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+diff --git a/video_server/src/main/resources/mapper/EquipmentCameraMapper.xml b/video_server/src/main/resources/mapper/EquipmentCameraMapper.xml
+index cf342134..6dbfbb50 100644
+--- a/video_server/src/main/resources/mapper/EquipmentCameraMapper.xml
++++ b/video_server/src/main/resources/mapper/EquipmentCameraMapper.xml
+@@ -94 +94 @@
+-        id, name, online,audio_enabled,keepalive_time,resource_id,channel_id,device_id,reg_status,snapshot,snapshot_time
++        id, name, online,audio_enabled,keepalive_time,resource_id,channel_id,device_id,reg_status,snapshot,snapshot_time,share_status
+@@ -108 +108 @@
+-        ve.id, ve.name, ve.online,ve.audio_enabled,ve.keepalive_time,ve.resource_id,ve.channel_id,ve.device_id,
++        ve.id, ve.name, ve.online,ve.audio_enabled,ve.keepalive_time,ve.resource_id,ve.channel_id,ve.device_id,ve.share_status,
+@@ -164,0 +165 @@
++            ec.share_status,
+@@ -196,0 +198 @@
++               ec.share_status,
+@@ -260,0 +263 @@
++        <result property="shareStatus" column="share_status"/>
+@@ -326,0 +330 @@
++            ec.share_status,
+@@ -397,0 +402 @@
++            ec.share_status,
+
+diff --git a/docs/iterations/v2.2.1/P02.md b/docs/iterations/v2.2.1/P02.md
+index d9ee7088..d24d0bcc 100644
+--- a/docs/iterations/v2.2.1/P02.md
++++ b/docs/iterations/v2.2.1/P02.md
+@@ -3 +3 @@
+-- ID：v2.2.1-P02；状态：待计划确认；验收：未开始。
++- ID：v2.2.1-P02；状态：已实现待审查；验收：未通过（完整构建受包外既有错误阻塞，真实 API/落库待验证）；用户决定：按现状提交，未确认验收通过。
+@@ -29,0 +30,185 @@
++## 2026-11-16 实施准备与依赖核查
++
++- 授权依据：用户调用 back-task 并要求“p02开始开发”，随后明确选择“v2.2.1 P02：设备二维码分享”。本包编码授权已给出，后续范围不变时无需重复确认。
++- 当前基线：`develop-2.2.1`，HEAD=`76a121418882d9761c0ccfb144f6fd84d8c759db`。开始时版本目录及详细设计均为已有未跟踪文件，不能当作本包新增成果。原始本包内容及状态清单保存在 [P02-baseline](P02-baseline/baseline.json)，保留至用户审查完成。
++- 前置依赖未就绪：P01.md 仍为“待计划确认/未开始”；实际 `EquipmentCameraServiceImpl.checkCameraPermission` 只包含 owner、分组及巡店角色访问分支，未包含 P01 要求的平台/辖区访问分支，也没有独立分享管理权契约。不能将该读取方法直接作为生成/撤销分享的授权依据。
++- 原因与边界：back-task 要求依赖未就绪时说明阻塞、不擅自实施前置包。已询问 P01 是否在其他分支/工作区完成；本次没有修改 P01 或业务代码。
++- 技术核查：当前仓库 SQL/XML/Java 中未搜索到 `enterprise_device_shares`、`share_status`、`share_token`；这仅表示未找到代码/DDL，不表示真实数据库中不存在。尚未连接数据库，正式迁移脚本需在真实 schema 核验后编写。
++- 旧入口核查：`EquipmentCameraController.deviceQRCode` 仍生成 `{h5BaseUrl}/publicPlay?code={channelId}`。所提供前端仓库 `src` 中未搜到 publicPlay/previewQRCode/deviceQRCode，尚不能认定已找到实际 H5 消费端。Shiro 当前未配置新的 preview 匿名路径。
++
++### 依赖就绪后的预计修改与验证
++
++按允许修改范围实现设备状态/token、设备唯一分享行、短事务生成/撤销、先验权后取流及条件原子计数；列表/详情增加 shareStatus；旧 deviceQRCode 仅读取已开启分享。使用现有 QrCodeGenerator、视频 Component 和测试工具，不新增测试框架。按共享契约 C05 对 ShiroConfig 精确放行 `/video/previewQRCode`，只改这一必要匿名路径。先补隔离回归并构建，再在专用测试环境实际调用 API、只读核对数据库；不执行迁移、不请求真实视频中台。
++
++### 编码前测试用例
++
++以下全部是拟定调用与示例数据，不表示接口已实现或账号/设备已存在。示例 U1/E1 可管理 D1=10001、D2=10002；U2/E2 管理 D3=20001；G1 仅通过分组可读 D1；M1 为设备所属地市管理账号、M2 为外辖区账号。实际执行时从专用测试数据取得真实 ID 替换示例，身份使用测试环境既有登录接口获取会话，不记录真实凭证。
++
++| 用例 | 验收 | 角色、前置条件与数据 | 操作/输入（拟定） | 预期业务响应与数据变化 |
++|---|---|---|---|---|
++| P02-T01 | A01/A02 | U1；D1 未分享、无分享行 | POST `/video/generateQRCode`，JSON `{"equipmentId":"10001"}`；重复一次 | 成功返回 equipmentId/shareUrl/qrCodeBase64；设备开启、token 非空、唯一分享行有效；重复 token 不变、行数不增、次数不变 |
++| P02-T02 | A01/A05 | U2、G1、M2 分别登录；D1 已分享 | 分别生成 D1、GET `/video/cancelQRCode/10001` | 无分享管理权均业务拒绝；设备和分享行前后不变，零取流调用；仅有分组读取权不能分享 |
++| P02-T03 | A01 | M1；D1 在授权辖区且归属有效 | 生成 D1 后撤销 | 按已落实的 P01 管理权成功；仅 D1 状态及分享行变化，D2 不变 |
++| P02-T04 | A02/A03/A04 | 访客；T01 返回的 D1 有效 token | GET `/video/previewQRCode?equipmentId=10001&token=<T1>` | 成功返回最小播放信息及 viewNumber，次数由 n 原子增至 n+1；无账号/资源/设备凭证泄露 |
++| P02-T05 | A03/A04 | 访客；D1/D2 均分享，各自不同 token | 将 T1 配 D2、伪造 token、空 token、缺 equipmentId 分别预览 | 校验/业务拒绝；取流前拒绝，D1/D2 次数和状态不变 |
++| P02-T06 | A04 | 访客；D1 分享有效；隔离中台模拟失败/异常 | 有效 T1 预览，分别模拟业务失败、网络异常 | 返回失败；view_number 不增加，分享状态/token 不变；模拟不能替代真实接口验收 |
++| P02-T07 | A02/A03/A05 | U1；D1 次数 n>0，D2 分享有效 | 撤销 D1 两次；用 T1 预览；重开 D1；再用旧/新 token 预览 | 撤销幂等、状态0/token清空/分享行软删除；旧 token 拒绝；重开恢复原行且换新 token、保留 n，新 token 成功才加1；D2 全字段不变 |
++| P02-T08 | A04/A05 | 访客；D1 初始次数 n | N=20 个并发有效预览请求，逐个确认取流成功 | 全部成功时最终 n+20；每个响应对应一次成功增量；失败请求不计数；需真实数据库验证不丢增量 |
++| P02-T09 | A03/A05 | U1；D1 有效；记录设备和分享行初始值 | 并发生成、生成与撤销、预览与撤销，分别执行 | equipment_id 唯一；状态/token/软删除状态一致；撤销提交后新预览拒绝，不承诺切断既有连接；成功计数不被状态更新覆盖 |
++| P02-T10 | A03/A05 | 访客；专用测试数据分别为设备删除、归属失效、分享行软删除 | 各以原有效 token 预览 | 均在取流前拒绝且不增加次数；其他设备不变；具体失效字段以实际 schema/P01 为准 |
++| P02-T11 | A04/A05 | 未登录访客或仅持分享 token | 请求生成/撤销、既有算法/音频/推送写接口 | token 不作为后台身份；认证/授权拒绝，无业务写入或外部写调用；旧接口请求格式实施时按实际 Controller 补全 |
++| P02-T12 | A02/A05 | U1；D1 分享前、开启后、撤销后三个阶段 | GET `/video/deviceQRCode?equipmentId=10001`；授权列表/详情读取；真实 H5 扫码链路 | 关闭时业务拒绝，开启返回兼容 Base64；始终不隐式开启、不计数；列表/详情返回 shareStatus 而无 token；H5 须携新设备凭证，不允许仅通道号绕过 |
++| P02-T13 | A02/A03/A05 | 专用库；D1 设备更新可回滚，分享表写入故障 | 生成/撤销时分别注入第二表写失败 | 整个本地事务回滚，设备字段及分享行与操作前一致，无半写入 |
++| P02-T14 | A02/A05 | 只读 schema 与索引/数据抽样核验；已有累计次数 | 核对设备/分享表实际列、唯一索引及重复 equipment_id；审查增量脚本 | 不盲目重复建表，不清零存量次数；同设备重复行的处理不得擅自删数据；实际执行迁移另行授权 |
++
++有依赖的正常流程：U1 登录 → T01 生成并取得真实 equipmentId/token → 切访客执行 T04 → 切回 U1 执行 T07 撤销/重开 → 切访客核验旧 token 失败、新 token 成功。异常/并发用例使用独立测试设备，避免污染次数基准。上述 ID/方法/参数在实现后按实际接口补全，当前均未执行。
++
++### 初次依赖核查状态（已被下节继续授权更新）
++
++- 已执行：`git status --short`、`git rev-parse HEAD`、`git log -5 --oneline`；读取本版 plan/P01/P02、项目规则；检索权限方法、二维码入口、Shiro 规则、分享字段/表及前端 H5 引用。证据为本节定位的源码与基线记录。
++- 审查范围：本次仅核查前置依赖并补测试设计；尚无业务代码增量可审查。发现项为 P01 权限契约未就绪、真实 schema/H5 消费端未确认，均未冒充已解决。
++- P02-T01–T14：全部未执行。原因是前置依赖阻塞，接口与迁移尚未实现；未运行构建、隔离测试、真实 API 或数据库核验。A01–A05 均待验证，不能写验收通过。
++- 本次实际修改：P02.md（授权、依赖、测试用例、验证记录）、P02-baseline（起始内容及工作区状态）、P02.patch（相对起始内容的文档差异）。没有自动暂存、提交、部署、执行迁移或业务数据写入。
++- 后续最小交接：取得已完成 P01 的分支/提交/路径，或用户明确调整前置实施安排；核实分享表 schema、H5 消费端后，沿已给出的 P02 编码授权继续。未进入 P03 等其他包。
++
++## 2026-11-16 用户明确继续实施 P02
++
++用户针对前置依赖询问明确回复“直接改p02”，因此按本次明确授权继续，仅在 P02 实现分享管理权限，不实施 P01 的分页、播放、算法、轮巡等改造。原先依赖阻塞已按用户决定解除；P01 本身的实施和验收状态没有变化。用户另明确回复没有可用于 P02 的专用测试环境，因此真实 API 与落库验收保留待验证，不执行迁移或真实视频中台调用。
++
++### 实际实现与文件
++
++完整文件清单见 [changed-files.txt](P02-baseline/changed-files.txt)，本包增量见 [P02.patch](P02.patch)。业务源码的起始版本为基线 HEAD，当时没有已跟踪文件差异；P02.md 原文另行保存。未将版本计划、P01/P03/P04/P05 或原详细设计的已有未跟踪内容算入本包。
++
++| 文件/范围 | 实际修改与原因 |
++|---|---|
++| `service/DeviceShareService`、`service/impl/DeviceShareServiceImpl` | 生成、有效分享二维码读取、匿名预览、撤销；32字节安全随机凭证；设备锁下生成/撤销短事务；取流在事务外，成功后锁内复核设备/凭证/归属并原子计数。重复生成不重置次数，重开新凭证、恢复原分享行 |
++| `entity/EnterpriseDeviceShareEntity`、`mapper/EnterpriseDeviceShareMapper` | 设备唯一分享行、creator、累计view_number、软删除；显式恢复软删除行，不保存enterprise_id；关联有效企业/门店/设备权限查询 |
++| `EquipmentCameraEntity/Mapper` | 新分享字段；token不参与普通查询、三种JSON序列化或通用insert/update，shareStatus也不参与通用insert/update，防止旧实体更新覆盖分享生命周期；分享操作仅走专用SQL |
++| `EquipmentCameraController`、`dto/DeviceShareDTO`、`vo/DeviceShareVO/DeviceSharePreviewVO` | 接入共享C05三接口；旧deviceQRCode保留Base64响应但只读取已开启分享；敏感响应no-store，预览设置no-referrer；Controller无取流或写库业务逻辑 |
++| `EquipmentCameraVO/EquipmentCameraInfoVO/PageDeviceVO`、`mapper/EquipmentCameraMapper.xml` | 现有设备列表、分页、详情、MAC详情和导出查询映射shareStatus，不暴露token，不改原有筛选、授权和导出列定义 |
++| `role_right_shiro/.../ShiroConfig.java` | 仅精确放行`/video/previewQRCode`，生成/撤销仍受现有会话认证保护；非GET由Controller映射拒绝 |
++| `video_server/src/main/resources/application.yml` | 原配置虽注释称slf4j，实际为StdOutImpl，会输出分享SQL中的凭证；切为Slf4jImpl，并将含凭证的专用语句logger及分享Mapper设为OFF。其他SQL沿现有日志级别，不修改数据库连接或其他业务配置 |
++| `video_server/docs/sql/v2.2.1-P02-device-share.sql` | 针对已只读核验的起始结构新增两列及分享表，无enterprise_id；view_number默认0且有设备唯一键。未执行；目标库已有表/同义列时脚本注明停止并另行核验，不盲删旧数据 |
++| `src/test/.../DeviceShareServiceTest`、`DeviceShareDatabaseProbe` | 18项隔离回归；复用现有只读连接探针检查schema与聚合次数，不添加测试框架 |
++
++共享 API 的路径、设备ID语义及主要响应沿 C05，无企业级分享集合或新增写权限。当前分享管理范围明确为：数据库有效设备owner、真实平台超管、设备及owner均在授权辖区内的管理账号、当前有效企业admin及其有效门店设备关系；普通分组/巡检读取关系不授权分享。无已选巡店身份时只接受唯一有效角色，存在多角色须使用既有身份切换，避免随机选企业。owner无企业记录时按有效sys_user校验；存在企业记录时额外校验其未删除且启用，不能因@TableLogic隐藏删除企业而误放行。
++
++### Schema核验与迁移边界
++
++实际执行`DeviceShareDatabaseProbe`，使用`video_server/target/classes`配置类路径及已有Jasypt解密器，只读连接、手动事务、最终rollback；没有输出账号、密码或分享凭证。首次连接因沙箱`Permission denied: connect`失败；经只读连接审批后执行成功。
++
++脱敏结果：设备表id为bigint、user_id为bigint、delete_status为tinyint、area_code为varchar(100)；无share_status/share_token；`enterprise_device_shares=ABSENT`，因表不存在，无存量分享行、唯一索引或累计次数可读取。enterprise存在status/delete_status，store与store_device_relation存在逻辑删除列，支持本包权限校验。该结论仅针对本次配置连接，不能声称已确认运行中服务的数据库。
++
++核验SQL（实际执行的结构查询）：
++
++```sql
++SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT
++FROM information_schema.COLUMNS
++WHERE TABLE_SCHEMA=DATABASE()
++  AND TABLE_NAME IN ('equipment_camera','enterprise_device_shares','enterprise','store','store_device_relation','sys_user')
++  AND (TABLE_NAME='enterprise_device_shares' OR COLUMN_NAME IN
++       ('id','user_id','enterprise_id','status','delete_status','share_status','share_token','area_code','region_id'))
++ORDER BY TABLE_NAME,ORDINAL_POSITION;
++SELECT TABLE_NAME,INDEX_NAME,NON_UNIQUE,COLUMN_NAME,SEQ_IN_INDEX
++FROM information_schema.STATISTICS
++WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='enterprise_device_shares'
++ORDER BY INDEX_NAME,SEQ_IN_INDEX;
++```
++
++执行迁移前由获授权人员重新确认目标环境与相同起始结构、备份，再应用脚本；MySQL DDL会自动提交。已有分享表的其他环境不能直接套用本脚本，须先核对实际字段、重复设备及历史次数，制定保留数据的增量方案。本包未执行任何DDL/DML；新代码上线前必须先应用相匹配的schema，尤其是设备常规查询已引用share_status。
++
++### 实际命令与结果
++
++1. 完整构建：`mvn -o -pl video_server -am test -Dtest=DeviceShareServiceTest -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.dependency.excludes=org.springframework:spring-test`。未通过：`EquipmentCameraAvConfigServiceImpl.java:35`引用不存在的`CameraAvConfigDictEnum.DarkModeEnum.TIMED`。已对照`git show HEAD:<path>`确认引用及缺失枚举均来自包前基线；没有修改该包外逻辑。证据：`video_server/target/p02-build.log`。
++2. 本包Java定向编译：JDK 1.8.0_281、UTF-8、现有模块输出及target/lib为classpath，Lombok沿项目1.18.20；本包全部video_server业务Java与必要的未修改MeiTuanRSAUtil依赖编译通过。证据：`video_server/target/p02-targeted-compile.log`。这不等于完整工程构建通过。
++3. 曾尝试跳过main编译后走Maven test生命周期；由于完整构建失败后的输出缺少包外AdminPageController、MisreportController、InspectionTemplateServiceImpl，整体testCompile无法完成。随后使用已解析的现有测试依赖，只定向编译三个目标测试类，未修改任何源依赖或测试框架。
++4. 最终测试：`mvn -o -pl video_server surefire:test -Dtest=DeviceShareServiceTest,DeviceQueryEnhancementTest,ResourceRegionTest -Dmaven.test.dependency.excludes=org.springframework:spring-test`。**28项通过，失败0/错误0/跳过0**：DeviceShareServiceTest 18、DeviceQueryEnhancementTest 4、ResourceRegionTest 6。证据：`video_server/target/p02-tests.log`、`video_server/target/surefire-reports/`对应三份测试报告。直接surefire目标依赖前述已编译本包源码/测试，不能单独当作全工程构建命令。
++5. `git diff --check`通过；增量自审完成，未自动提交或暂存。
++
++可复现的定向验证（PowerShell；项目根目录；不运行服务或连接数据库）：
++
++```powershell
++$env:JAVA_HOME = 'C:\Program Files\Java\jdk1.8.0_281'
++$env:Path = "$env:JAVA_HOME\bin;$env:Path"
++$sources = Get-Content docs/iterations/v2.2.1/P02-baseline/changed-files.txt |
++    Where-Object { $_ -like 'video_server/src/main/java/*.java' }
++$sources += 'video_server/src/main/java/com/unicom/video_server/utils/meituan/MeiTuanRSAUtil.java'
++& "$env:JAVA_HOME\bin\javac.exe" -encoding UTF-8 -source 8 -target 8 `
++    -cp 'video_server/target/classes;role_right_shiro/target/classes;unicom_common/target/classes;video_server/target/lib/*' `
++    -processorpath 'D:\workapp\apache-maven-3.8.6\repository\org\projectlombok\lombok\1.18.20\lombok-1.18.20.jar' `
++    -d video_server/target/classes @sources
++if ($LASTEXITCODE -ne 0) { throw 'P02定向编译失败' }
++Copy-Item video_server/src/main/resources/mapper/EquipmentCameraMapper.xml video_server/target/classes/mapper/EquipmentCameraMapper.xml
++mvn -o -pl video_server dependency:build-classpath -DincludeScope=test '-Dmdep.outputFile=target/p02-test-classpath.txt'
++if ($LASTEXITCODE -ne 0) { throw '测试依赖解析失败' }
++$testDependencies = (Get-Content video_server/target/p02-test-classpath.txt -Raw).Trim()
++$testClasspath = "video_server/target/test-classes;video_server/target/classes;role_right_shiro/target/classes;unicom_common/target/classes;$testDependencies"
++& "$env:JAVA_HOME\bin\javac.exe" -encoding UTF-8 -cp $testClasspath -d video_server/target/test-classes `
++    video_server/src/test/java/com/unicom/video_server/service/impl/DeviceShareServiceTest.java `
++    video_server/src/test/java/com/unicom/video_server/service/impl/DeviceQueryEnhancementTest.java `
++    video_server/src/test/java/com/unicom/video_server/service/impl/ResourceRegionTest.java
++if ($LASTEXITCODE -ne 0) { throw '测试编译失败' }
++mvn -o -pl video_server surefire:test '-Dtest=DeviceShareServiceTest,DeviceQueryEnhancementTest,ResourceRegionTest' '-Dmaven.test.dependency.excludes=org.springframework:spring-test'
++```
++
++### 用例结果与验收证据对应
++
++本次真实接口响应、真实业务数据前后值均为“未执行/无”；用户确认没有专用环境，不能将下表隔离结果写成API/落库通过。schema结构只读核验不等于生命周期落库验收。
++
++| 用例 | 实际结果及自动化证据（DeviceShareServiceTest中的方法） | 未覆盖的真实验收 |
++|---|---|---|
++| T01、T07 | 隔离通过：repeatedGenerationReusesTokenWithoutResettingCounter、reopenUsesFreshRandomTokenAndRestoresSameCounter、revokeIsDeviceScopedAndNeverRewritesCount | 真实唯一行、事务状态、跨请求旧/新token及累计次数保持未执行 |
++| T02、T03 | 隔离通过：groupReadableOrOtherEnterpriseAccountCannotManage、managementUsesDatabaseIdentityAndBothDeviceAndOwnerRegion、countyIsExactAndOnlyRealAdminIsUnrestricted、onlyLiveEnterpriseAdminRelationAuthorizesBranchDevice、selectedEnterpriseRoleMustStillExist | 真实多身份/辖区登录、无权请求前后业务数据不变未执行 |
++| T04、T05 | 隔离通过：previewReturnsOnlyPlaybackFieldsAndCountsAfterSuccess、wrongCrossDeviceMissingAndCaseChangedTokensNeverReachPlatform；conditionalCounterFailureNeverReturnsSuccessfulPreview | 真实请求、业务响应及数据库增量未执行；GET缺参由现有Spring参数校验处理，未做HTTP层调用 |
++| T06 | 隔离通过：upstreamBusinessOrNetworkFailureDoesNotCount | 故障后的真实数据库不变未执行；没有调用真实中台 |
++| T08 | 原子增量SQL结构检查通过：sqlPreservesCounterAndUsesConditionalAtomicIncrement | 真实数据库20次并发全部未执行，不能声称无丢失增量已实测 |
++| T09 | 隔离通过：revokedDuringUpstreamCallCannotReturnStreamOrCount、changedOwnerAfterUpstreamCallCannotReturnOldStream | 真实并发生成/撤销/计数及锁顺序未执行 |
++| T10 | 隔离通过：invalidOwnerDeletedEnterpriseOrShareFailsBeforeUpstream | 真实设备/账号/企业/关联失效后的数据前后比对未执行 |
++| T11 | 隔离确认无写接口授予访客，Shiro仅新增精确preview匿名路径；tokenIsExcludedFromAllProjectJsonSerializers通过，含通用字段更新策略检查 | 真实未登录请求生成/撤销/算法/音频/推送及零外部写调用未执行 |
++| T12 | 隔离通过：legacyQrReadDoesNotOpenOrCountAndRejectsRevoked；DeviceQueryEnhancementTest 4项及ResourceRegionTest 6项通过 | 实际旧H5页面未定位、未修改；页面必须消费equipmentId/token及新preview接口，仅通道号旧参数不等同本包有效分享 |
++| T13 | 未执行；已审查Service事务边界、同锁顺序和错误抛出，外部取流不在事务内 | 真实数据库第二表写失败注入、原子回滚仍待验证 |
++| T14 | 配置库真实schema只读核验完成，分享表不存在、设备列缺失；新DDL审查完成 | 脚本执行、迁移后索引/数据验证，以及其他已有分享表环境的保留存量方案未执行 |
++
++A01对应T02/T03；A02对应T01/T12/T14；A03对应T05/T07/T09/T10/T13；A04对应T04/T06/T08/T11；A05对应T02/T07–T14。各条均有必需真实项未执行，因此未作全部验收通过结论；完整构建还存在明确失败项。
++
++### 真实接口与只读数据库补验步骤（未执行）
++
++环境须为已获授权、已应用迁移、运行本包代码的专用测试服务；当前地址和运行版本未确认。按测试环境既有登录方式取得管理账号/企业账号会话，后台请求沿现有`authToken`（启用请求签名时同时带现有`sign`机制）；匿名预览不传后台身份。不要在任务记录或终端输出真实凭证。
++
++1. 准备U1管理的两台专用设备D1/D2、U2的设备D3，取得真实设备ID并记录运行版本。先以只读SQL记录设备和分享行状态；D1/D2的设备凭证列只核对是否为空，不记录明文。U1请求`POST /video/generateQRCode`，JSON `{"equipmentId":"<D1实际ID>"}`，业务code=200、data含equipmentId/shareUrl/qrCodeBase64。从shareUrl仅在测试进程内取token T1，重复生成应URL不变、次数不变。
++2. 切换访客，不带authToken，`GET /video/previewQRCode?equipmentId=<D1实际ID>&token=<T1>`；检查业务code=200、响应只有id/name/enterpriseName/online/previewUrl/viewNumber。只读查询次数应n→n+1。将同一token配D2、伪造token应业务失败，次数不变、无取流调用；不得只看HTTP 200。
++3. 切换U2（以及仅分组可读的G1），对D1调用生成和`GET /video/cancelQRCode/<D1实际ID>`，业务失败；比较设备状态、分享行数量/creator/次数/软删除前后完全不变。管理账号按本市、外市及区县分别重复授权走查。
++4. 切回U1，生成D2并记录其基线，撤销D1两次；D1应share_status=0/token为空、分享行软删除、次数保留，D2完全不变。切访客用T1预览失败；切U1重新生成D1得T2；切访客确认T1失败/T2成功，原分享行ID不变且累计次数继续增加。
++5. 对独立设备执行T08的20次并发有效预览，逐条确认业务成功与对应返回值，再比对总次数增加20；T09/T13需具备数据库并发和故障注入条件。取流失败请求、非法状态和未登录后台写请求均比较前后业务数据，不将期望审计记录计为业务写入。
++6. U1在关闭/开启/撤销三态调用`GET /video/deviceQRCode?equipmentId=<实际ID>`，仅开启态返回兼容Base64、无计数/隐式开启；读取现有授权列表/详情确认shareStatus；实际H5由对应团队改为消费新契约后单独扫码联调。新预览未新增任何仅凭channelId取流入口；既有`/video/api/play`为独立加密合作方接口，未扩大其权限或改变该包外契约。
++
++只读核对SQL（将`:D1/:D2`作为绑定参数，取实际专用测试ID，调用前后使用同一组）：
++
++```sql
++SELECT id,user_id,delete_status,share_status,(share_token IS NULL) AS token_is_null
++FROM equipment_camera WHERE id IN (:D1,:D2) ORDER BY id;
++SELECT id,equipment_id,creator,view_number,delete_status,create_time,update_time
++FROM enterprise_device_shares WHERE equipment_id IN (:D1,:D2) ORDER BY equipment_id;
++SELECT equipment_id,COUNT(1) AS rows_per_device
++FROM enterprise_device_shares WHERE equipment_id IN (:D1,:D2) GROUP BY equipment_id;
++```
++
++测试表行的创建/迁移及失效态构造由测试环境预置或显式授权的步骤执行，核验SQL仅SELECT。没有向现有库临时插入测试设备、账号或会话。
++
++### 增量审查结论与剩余事项
++
++已自审所有本包源码、SQL、DTO/VO、Shiro精确放行、旧二维码/列表/详情调用方、通用设备写入影响及测试；基于初始基线区分增量。修复并复查：①取流前使用同一设备快照、取流后重新校验设备归属与通道；②企业逻辑删除不能通过“查不到企业”绕过失效校验；③门店权限改为有限索引查询，避免拉全门店再逐项查询；④token禁止普通查询/序列化，分享状态禁止旧通用更新覆盖；⑤禁用含token的SQL日志；⑥旧二维码也设置no-store。最终定向编译及28项聚焦回归通过，范围内未再发现需要修复的问题；以上不构成真实并发或生产环境安全结论。
++
++遗留：完整构建的包前TIMED错误；真实API/落库、并发、故障原子性、实际旧H5未验证。无专用测试环境是用户明确提供的环境限制；不因此伪称验收通过，也不继续追问同一信息。本包状态停留“已实现待审查”，等待用户审查。交接仅需应用匹配schema、修复既有构建问题后提供专用运行环境与H5消费端，即可按上节补验；不自动处理下一包。
++
++### 安全复审与本次提交授权
++
++用户随后要求安全审查，静态复审发现以下未解决项：
++
++1. 现有扫码添加/CBSS换绑链路更改equipment_camera.user_id时，不清除share_status/share_token及有效分享行。若变更后的owner有效，换绑前的分享凭证仍可能被新请求使用；预览中的归属比对只保护单次取流期间的变化。此为已确认的权限生命周期缺口，尚无真实环境复现。
++2. previewUrl直接返回中台https_hls地址。该地址能否在撤销后重复建立播放取决于中台鉴权/失效规则，未核实，不能保证二维码撤销会使已发出的地址失效。
++3. 本包匿名预览没有应用层频率/并发限制，有效分享链接可重复触发中台取流；网关是否提供保护未核实。
++
++用户对此回复“没必要”，明确保持现有实现，不追加上述修复；随后授权“整理并提交代码”。本次仅提交P02代码、SQL、测试和本包交付/基线/差异材料，不修改上述行为，不将风险接受等同于问题修复或验收通过。用户请求过DDL，但尚未反馈已执行；本次没有执行迁移、真实接口或数据库写入，既有28项隔离/规则回归结果仍有效，未因提交再次重跑。
++
++本次提交起点为`76a121418882d9761c0ccfb144f6fd84d8c759db`；终点为包含本节的P02提交，可用`git log -1 --format=%H -- docs/iterations/v2.2.1/P02.md`定位，并在交付回复提供提交号。提交不包含原先已有未跟踪的plan.md、P01/P03/P04/P05及详细设计，不自动推送、部署或进入下一包。
+
+diff --git a/video_server/docs/sql/v2.2.1-P02-device-share.sql b/video_server/docs/sql/v2.2.1-P02-device-share.sql
+new file mode 100644
+index 00000000..40a759e5
+--- /dev/null
++++ b/video_server/docs/sql/v2.2.1-P02-device-share.sql
+@@ -0,0 +1,18 @@
++-- P02；2026-11-16 只读核验的配置库：equipment_camera 无分享字段，enterprise_device_shares 不存在。
++-- 仅适用于上述起始结构。执行前备份并重新核验，DDL 自动提交，不在应用启动时自动执行。
++-- 如目标库已有分享表或同义字段，停止本脚本，先核对列、唯一索引和累计次数；不得 DROP/清零存量数据。
++ALTER TABLE equipment_camera
++    ADD COLUMN share_status TINYINT NOT NULL DEFAULT 0 COMMENT '设备分享状态：0关闭1开启',
++    ADD COLUMN share_token VARCHAR(43) CHARACTER SET ascii COLLATE ascii_bin NULL COMMENT '设备分享随机凭证';
++
++CREATE TABLE enterprise_device_shares (
++    id BIGINT NOT NULL AUTO_INCREMENT,
++    equipment_id BIGINT NOT NULL COMMENT '设备主键',
++    creator BIGINT NOT NULL COMMENT '本次开启分享的操作人',
++    view_number BIGINT NOT NULL DEFAULT 0 COMMENT '累计成功预览请求次数，撤销重开保留',
++    delete_status TINYINT NOT NULL DEFAULT 0 COMMENT '0有效1已撤销',
++    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
++    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
++    PRIMARY KEY (id),
++    UNIQUE KEY uk_share_equipment (equipment_id)
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='设备分享记录，不保存企业ID';
+
+diff --git a/video_server/src/main/java/com/unicom/video_server/dto/DeviceShareDTO.java b/video_server/src/main/java/com/unicom/video_server/dto/DeviceShareDTO.java
+new file mode 100644
+index 00000000..f6e9985b
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/dto/DeviceShareDTO.java
+@@ -0,0 +1,14 @@
++package com.unicom.video_server.dto;
++
++import lombok.Getter;
++import lombok.Setter;
++import javax.validation.constraints.NotNull;
++import javax.validation.constraints.Positive;
++
++@Getter
++@Setter
++public class DeviceShareDTO {
++    @NotNull(message = "设备ID不能为空")
++    @Positive(message = "设备ID无效")
++    private Long equipmentId;
++}
+
+diff --git a/video_server/src/main/java/com/unicom/video_server/entity/EnterpriseDeviceShareEntity.java b/video_server/src/main/java/com/unicom/video_server/entity/EnterpriseDeviceShareEntity.java
+new file mode 100644
+index 00000000..5e70b3f8
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/entity/EnterpriseDeviceShareEntity.java
+@@ -0,0 +1,30 @@
++package com.unicom.video_server.entity;
++
++import com.baomidou.mybatisplus.annotation.*;
++import com.fasterxml.jackson.annotation.JsonFormat;
++import lombok.Getter;
++import lombok.Setter;
++import org.springframework.format.annotation.DateTimeFormat;
++import java.time.LocalDateTime;
++
++@Getter
++@Setter
++@TableName("enterprise_device_shares")
++public class EnterpriseDeviceShareEntity {
++    @TableId(type = IdType.AUTO)
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long id;
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long equipmentId;
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long creator;
++    private Long viewNumber;
++    @TableLogic
++    private Integer deleteStatus;
++    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
++    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
++    private LocalDateTime createTime;
++    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
++    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
++    private LocalDateTime updateTime;
++}
+
+diff --git a/video_server/src/main/java/com/unicom/video_server/mapper/EnterpriseDeviceShareMapper.java b/video_server/src/main/java/com/unicom/video_server/mapper/EnterpriseDeviceShareMapper.java
+new file mode 100644
+index 00000000..df8f0470
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/mapper/EnterpriseDeviceShareMapper.java
+@@ -0,0 +1,35 @@
++package com.unicom.video_server.mapper;
++
++import com.baomidou.mybatisplus.core.mapper.BaseMapper;
++import com.unicom.video_server.entity.EnterpriseDeviceShareEntity;
++import org.apache.ibatis.annotations.*;
++
++@Mapper
++public interface EnterpriseDeviceShareMapper extends BaseMapper<EnterpriseDeviceShareEntity> {
++    @Select("SELECT id,name,status,delete_status FROM enterprise WHERE id=#{ownerId}")
++    com.unicom.video_server.entity.EnterpriseEntity findOwnerEnterprise(@Param("ownerId") Long ownerId);
++
++    @Select("SELECT COUNT(1) FROM store s JOIN store_device_relation r ON r.store_id=s.id "
++            + "WHERE s.enterprise_id=#{enterpriseId} AND s.delete_status=0 AND r.delete_status=0 "
++            + "AND r.equipment_id=#{equipmentId}")
++    int countEnterpriseDevice(@Param("enterpriseId") Long enterpriseId, @Param("equipmentId") Long equipmentId);
++    // 显式恢复软删除行，唯一键保证一设备一行；所有写操作先锁设备，次数不被覆盖。
++    @Insert("INSERT INTO enterprise_device_shares(equipment_id,creator,view_number,delete_status,create_time,update_time) "
++            + "VALUES(#{equipmentId},#{creator},0,0,NOW(),NOW()) ON DUPLICATE KEY UPDATE "
++            + "creator=VALUES(creator),delete_status=0,update_time=NOW()")
++    int openShare(@Param("equipmentId") Long equipmentId, @Param("creator") Long creator);
++
++    @Update("UPDATE enterprise_device_shares SET delete_status=1,update_time=NOW() "
++            + "WHERE equipment_id=#{equipmentId} AND delete_status=0")
++    int closeShare(@Param("equipmentId") Long equipmentId);
++
++    @Select("SELECT id,equipment_id,creator,view_number,delete_status,create_time,update_time "
++            + "FROM enterprise_device_shares WHERE equipment_id=#{equipmentId} AND delete_status=0")
++    EnterpriseDeviceShareEntity findActive(@Param("equipmentId") Long equipmentId);
++
++    @Update("UPDATE enterprise_device_shares s JOIN equipment_camera e ON e.id=s.equipment_id "
++            + "SET s.view_number=s.view_number+1,s.update_time=NOW() "
++            + "WHERE s.equipment_id=#{equipmentId} AND s.delete_status=0 AND e.delete_status=0 "
++            + "AND e.share_status=1 AND BINARY e.share_token=BINARY #{token}")
++    int incrementViews(@Param("equipmentId") Long equipmentId, @Param("token") String token);
++}
+
+diff --git a/video_server/src/main/java/com/unicom/video_server/service/DeviceShareService.java b/video_server/src/main/java/com/unicom/video_server/service/DeviceShareService.java
+new file mode 100644
+index 00000000..0bd21ca7
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/service/DeviceShareService.java
+@@ -0,0 +1,13 @@
++package com.unicom.video_server.service;
++
++import com.baomidou.mybatisplus.extension.service.IService;
++import com.unicom.video_server.entity.EnterpriseDeviceShareEntity;
++import com.unicom.video_server.vo.DeviceSharePreviewVO;
++import com.unicom.video_server.vo.DeviceShareVO;
++
++public interface DeviceShareService extends IService<EnterpriseDeviceShareEntity> {
++    DeviceShareVO generateQRCode(Long equipmentId);
++    DeviceSharePreviewVO previewQRCode(Long equipmentId, String token);
++    void cancelQRCode(Long equipmentId);
++    String deviceQRCode(Long equipmentId);
++}
+
+diff --git a/video_server/src/main/java/com/unicom/video_server/service/impl/DeviceShareServiceImpl.java b/video_server/src/main/java/com/unicom/video_server/service/impl/DeviceShareServiceImpl.java
+new file mode 100644
+index 00000000..e28edb2b
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/service/impl/DeviceShareServiceImpl.java
+@@ -0,0 +1,205 @@
++package com.unicom.video_server.service.impl;
++
++import com.alibaba.fastjson.JSON;
++import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
++import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
++import com.unicom.handler.ServiceException;
++import com.unicom.role_right_shiro.entity.UserEntity;
++import com.unicom.role_right_shiro.mapper.UserMapper;
++import com.unicom.role_right_shiro.utils.SessionUserUtils;
++import com.unicom.utils.AesEncryptUtil;
++import com.unicom.utils.QrCodeGenerator;
++import com.unicom.video_server.component.VideoPlatformComponent;
++import com.unicom.video_server.dto.VideoResultDTO;
++import com.unicom.video_server.entity.*;
++import com.unicom.video_server.mapper.*;
++import com.unicom.video_server.service.DeviceShareService;
++import com.unicom.video_server.utils.SessionRoleUtils;
++import com.unicom.video_server.vo.DeviceSharePreviewVO;
++import com.unicom.video_server.vo.DeviceShareVO;
++import lombok.extern.slf4j.Slf4j;
++import okhttp3.Response;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Transactional;
++import org.springframework.transaction.support.TransactionTemplate;
++
++import javax.annotation.Resource;
++import java.security.MessageDigest;
++import java.security.SecureRandom;
++import java.nio.charset.StandardCharsets;
++import java.util.Base64;
++import java.util.List;
++import java.util.Objects;
++
++@Service
++@Slf4j
++public class DeviceShareServiceImpl extends ServiceImpl<EnterpriseDeviceShareMapper, EnterpriseDeviceShareEntity>
++        implements DeviceShareService {
++    private static final String INVALID = "分享已取消或无效";
++    private static final SecureRandom RANDOM = new SecureRandom();
++    @Resource private EquipmentCameraMapper cameraMapper;
++    @Resource private UserMapper userMapper;
++    @Resource private EnterpriseMapper enterpriseMapper;
++    @Resource private UserInspectionRoleMapper roleMapper;
++    @Resource private ResourcePackageServiceImpl resourcePackageService;
++    @Resource private VideoPlatformComponent videoPlatformComponent;
++    @Resource private TransactionTemplate transactionTemplate;
++    @Value("${h5.base.url:}") private String h5BaseUrl;
++
++    @Override
++    @Transactional(rollbackFor = Exception.class)
++    public DeviceShareVO generateQRCode(Long equipmentId) {
++        EquipmentCameraEntity camera = lockCamera(equipmentId);
++        UserEntity operator = requireManager(camera);
++        EnterpriseDeviceShareEntity share = baseMapper.findActive(equipmentId);
++        if (!Integer.valueOf(1).equals(camera.getShareStatus()) || camera.getShareToken() == null
++                || !camera.getShareToken().matches("[A-Za-z0-9_-]{43}") || share == null) {
++            byte[] bytes = new byte[32];
++            RANDOM.nextBytes(bytes);
++            camera.setShareToken(Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
++            cameraMapper.updateShare(equipmentId, 1, camera.getShareToken());
++            baseMapper.openShare(equipmentId, operator.getId());
++            log.info("开启设备分享, operatorId={}, equipmentId={}", operator.getId(), equipmentId);
++        }
++        DeviceShareVO vo = new DeviceShareVO();
++        vo.setEquipmentId(equipmentId);
++        vo.setShareUrl(shareUrl(camera));
++        vo.setQrCodeBase64(qrCode(vo.getShareUrl()));
++        return vo;
++    }
++
++    @Override
++    @Transactional(rollbackFor = Exception.class)
++    public void cancelQRCode(Long equipmentId) {
++        EquipmentCameraEntity camera = lockCamera(equipmentId);
++        UserEntity operator = requireManager(camera);
++        cameraMapper.updateShare(equipmentId, 0, null);
++        baseMapper.closeShare(equipmentId);
++        log.info("撤销设备分享, operatorId={}, equipmentId={}", operator.getId(), equipmentId);
++    }
++
++    @Override
++    @Transactional(rollbackFor = Exception.class)
++    public String deviceQRCode(Long equipmentId) {
++        EquipmentCameraEntity camera = lockCamera(equipmentId);
++        requireManager(camera);
++        requireShared(camera, camera.getShareToken());
++        return qrCode(shareUrl(camera));
++    }
++
++    @Override
++    public DeviceSharePreviewVO previewQRCode(Long equipmentId, String token) {
++        if (equipmentId == null || equipmentId <= 0 || token == null || !token.matches("[A-Za-z0-9_-]{43}")) {
++            throw new ServiceException(INVALID);
++        }
++        EquipmentCameraEntity camera = cameraMapper.findShareDevice(equipmentId);
++        requireShared(camera, token);
++        String url;
++        // 外部取流在事务外，完成后短事务重验，撤销与计数使用相同的设备锁顺序。
++        try (Response response = videoPlatformComponent.play(camera.getDeviceId(), camera.getChannelId())) {
++            if (!response.isSuccessful() || response.body() == null) throw new ServiceException("视频暂时无法播放");
++            VideoResultDTO result = JSON.parseObject(response.body().string(), VideoResultDTO.class);
++            if (result == null || !Integer.valueOf(0).equals(result.getCode()) || result.getData() == null
++                    || result.getData().getHttpsHls() == null || result.getData().getHttpsHls().trim().isEmpty()) {
++                throw new ServiceException("视频暂时无法播放");
++            }
++            url = result.getData().getHttpsHls();
++        } catch (ServiceException e) {
++            throw e;
++        } catch (Exception e) {
++            // 不记录第三方响应或异常消息，避免其中的流凭证进入日志。
++            log.warn("分享取流失败, equipmentId={}, exceptionType={}", equipmentId, e.getClass().getSimpleName());
++            throw new ServiceException("视频暂时无法播放");
++        }
++        return transactionTemplate.execute(status -> {
++            EquipmentCameraEntity current = lockCamera(equipmentId);
++            requireShared(current, token);
++            if (!Objects.equals(camera.getUserId(), current.getUserId())
++                    || !Objects.equals(camera.getDeviceId(), current.getDeviceId())
++                    || !Objects.equals(camera.getChannelId(), current.getChannelId())) throw new ServiceException(INVALID);
++            if (baseMapper.incrementViews(equipmentId, token) != 1) throw new ServiceException(INVALID);
++            EnterpriseDeviceShareEntity share = baseMapper.findActive(equipmentId);
++            DeviceSharePreviewVO vo = new DeviceSharePreviewVO();
++            vo.setId(equipmentId);
++            vo.setName(current.getName());
++            vo.setOnline(current.getOnline());
++            EnterpriseEntity enterprise = enterpriseMapper.selectById(current.getUserId());
++            vo.setEnterpriseName(enterprise == null ? null : enterprise.getName());
++            vo.setPreviewUrl(url);
++            vo.setViewNumber(share.getViewNumber());
++            return vo;
++        });
++    }
++
++    private EquipmentCameraEntity lockCamera(Long equipmentId) {
++        if (equipmentId == null || equipmentId <= 0) throw new ServiceException(INVALID);
++        EquipmentCameraEntity camera = cameraMapper.lockShareDevice(equipmentId);
++        if (camera == null || !Boolean.FALSE.equals(camera.getDeleteStatus())) throw new ServiceException(INVALID);
++        return camera;
++    }
++
++    private void requireShared(EquipmentCameraEntity camera, String token) {
++        if (camera == null || !Boolean.FALSE.equals(camera.getDeleteStatus())
++                || !Integer.valueOf(1).equals(camera.getShareStatus()) || token == null || camera.getShareToken() == null
++                || !MessageDigest.isEqual(token.getBytes(StandardCharsets.UTF_8), camera.getShareToken().getBytes(StandardCharsets.UTF_8))
++                || baseMapper.findActive(camera.getId()) == null) throw new ServiceException(INVALID);
++        requireOwner(camera);
++    }
++
++    private UserEntity requireOwner(EquipmentCameraEntity camera) {
++        UserEntity owner = camera.getUserId() == null ? null : userMapper.getById(camera.getUserId());
++        if (owner == null || owner.isDeleteStatus()) throw new ServiceException(INVALID);
++        EnterpriseEntity enterprise = baseMapper.findOwnerEnterprise(camera.getUserId());
++        if (enterprise != null && (!Integer.valueOf(0).equals(enterprise.getDeleteStatus())
++                || !Integer.valueOf(1).equals(enterprise.getStatus()))) throw new ServiceException(INVALID);
++        return owner;
++    }
++
++    private UserEntity requireManager(EquipmentCameraEntity camera) {
++        UserEntity owner = requireOwner(camera);
++        Long userId = SessionUserUtils.getUser().getId();
++        UserEntity account = userId == null ? null : userMapper.getById(userId);
++        if (account == null || account.isDeleteStatus()) throw new ServiceException("无设备分享管理权限");
++        if (AesEncryptUtil.aesEncrypt("admin").equals(account.getUsername())) return account;
++        if (Integer.valueOf(1).equals(account.getIsCityAccount()) || Integer.valueOf(2).equals(account.getIsCityAccount())) {
++            String region = resourcePackageService.currentResourceRegion();
++            if (region != null && inRegion(camera.getAreaCode(), region) && inRegion(owner.getRegionId(), region)) return account;
++            throw new ServiceException("无设备分享管理权限");
++        }
++        if (Objects.equals(userId, camera.getUserId())) return account;
++        // 无已选身份时只接受唯一的有效角色，避免随机选择多企业；分组/巡检员仅可读不授予分享权。
++        SessionRoleUtils.RoleContext context = SessionRoleUtils.getRoleContext();
++        LambdaQueryWrapper<UserInspectionRoleEntity> query = new LambdaQueryWrapper<UserInspectionRoleEntity>()
++                .eq(UserInspectionRoleEntity::getUserId, userId);
++        if (context != null) query.eq(UserInspectionRoleEntity::getEnterpriseId, context.enterpriseId)
++                .eq(UserInspectionRoleEntity::getInspectionRole, context.role);
++        List<UserInspectionRoleEntity> roles = roleMapper.selectList(query.last("LIMIT 2"));
++        if (roles.size() == 1 && "admin".equals(roles.get(0).getInspectionRole())) {
++            Long enterpriseId = roles.get(0).getEnterpriseId();
++            EnterpriseEntity enterprise = enterpriseMapper.selectById(enterpriseId);
++            if (enterprise != null && Integer.valueOf(1).equals(enterprise.getStatus())) {
++                if (Objects.equals(enterpriseId, camera.getUserId())) return account;
++                if (baseMapper.countEnterpriseDevice(enterpriseId, camera.getId()) > 0) return account;
++            }
++        }
++        throw new ServiceException("无设备分享管理权限");
++    }
++
++    private boolean inRegion(String value, String region) {
++        return value != null && (region.length() == 4 ? value.startsWith(region) : value.equals(region));
++    }
++
++    private String shareUrl(EquipmentCameraEntity camera) {
++        if (h5BaseUrl == null || h5BaseUrl.trim().isEmpty()) throw new ServiceException("分享页面地址未配置");
++        return h5BaseUrl.replaceAll("/+$", "") + "/publicPlay?equipmentId=" + camera.getId() + "&token=" + camera.getShareToken();
++    }
++
++    private String qrCode(String url) {
++        try {
++            return QrCodeGenerator.generateQRCodeBase64(url, 200, 200);
++        } catch (Exception e) {
++            throw new ServiceException("二维码生成失败");
++        }
++    }
++}
+
+diff --git a/video_server/src/main/java/com/unicom/video_server/vo/DeviceSharePreviewVO.java b/video_server/src/main/java/com/unicom/video_server/vo/DeviceSharePreviewVO.java
+new file mode 100644
+index 00000000..92221d63
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/vo/DeviceSharePreviewVO.java
+@@ -0,0 +1,17 @@
++package com.unicom.video_server.vo;
++
++import com.fasterxml.jackson.annotation.JsonFormat;
++import lombok.Getter;
++import lombok.Setter;
++
++@Getter
++@Setter
++public class DeviceSharePreviewVO {
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long id;
++    private String name;
++    private String enterpriseName;
++    private Integer online;
++    private String previewUrl;
++    private Long viewNumber;
++}
+
+diff --git a/video_server/src/main/java/com/unicom/video_server/vo/DeviceShareVO.java b/video_server/src/main/java/com/unicom/video_server/vo/DeviceShareVO.java
+new file mode 100644
+index 00000000..25954acf
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/vo/DeviceShareVO.java
+@@ -0,0 +1,14 @@
++package com.unicom.video_server.vo;
++
++import com.fasterxml.jackson.annotation.JsonFormat;
++import lombok.Getter;
++import lombok.Setter;
++
++@Getter
++@Setter
++public class DeviceShareVO {
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long equipmentId;
++    private String shareUrl;
++    private String qrCodeBase64;
++}
+
+diff --git a/video_server/src/test/java/com/unicom/video_server/service/impl/DeviceShareDatabaseProbe.java b/video_server/src/test/java/com/unicom/video_server/service/impl/DeviceShareDatabaseProbe.java
+new file mode 100644
+index 00000000..f27f9bf9
+--- /dev/null
++++ b/video_server/src/test/java/com/unicom/video_server/service/impl/DeviceShareDatabaseProbe.java
+@@ -0,0 +1,41 @@
++package com.unicom.video_server.service.impl;
++
++import java.sql.*;
++
++/** 仅查询结构和聚合数据，不输出账号、设备凭证或修改业务记录。 */
++public class DeviceShareDatabaseProbe {
++    public static void main(String[] args) throws Exception {
++        try (Connection connection = AnnouncementDatabaseProbe.openReadOnlyConnection()) {
++            connection.setAutoCommit(false);
++            query(connection, "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT "
++                    + "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN "
++                    + "('equipment_camera','enterprise_device_shares','enterprise','store','store_device_relation','sys_user') "
++                    + "AND (TABLE_NAME='enterprise_device_shares' OR COLUMN_NAME IN "
++                    + "('id','user_id','enterprise_id','status','delete_status','share_status','share_token','area_code','region_id')) "
++                    + "ORDER BY TABLE_NAME,ORDINAL_POSITION");
++            query(connection, "SELECT TABLE_NAME,INDEX_NAME,NON_UNIQUE,COLUMN_NAME,SEQ_IN_INDEX "
++                    + "FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() "
++                    + "AND TABLE_NAME='enterprise_device_shares' ORDER BY INDEX_NAME,SEQ_IN_INDEX");
++            try (ResultSet tables = connection.getMetaData().getTables(connection.getCatalog(), null,
++                    "enterprise_device_shares", new String[]{"TABLE"})) {
++                if (tables.next()) {
++                    query(connection, "SELECT COUNT(1) AS share_rows,SUM(view_number) AS cumulative_views "
++                            + "FROM enterprise_device_shares");
++                } else System.out.println("enterprise_device_shares=ABSENT");
++            }
++            connection.rollback();
++        }
++    }
++    private static void query(Connection connection, String sql) throws Exception {
++        try (PreparedStatement statement = connection.prepareStatement(sql); ResultSet rows = statement.executeQuery()) {
++            while (rows.next()) {
++                StringBuilder line = new StringBuilder();
++                for (int i = 1; i <= rows.getMetaData().getColumnCount(); i++) {
++                    if (i > 1) line.append(" | ");
++                    line.append(rows.getMetaData().getColumnLabel(i)).append('=').append(rows.getString(i));
++                }
++                System.out.println(line);
++            }
++        }
++    }
++}
+
+diff --git a/video_server/src/test/java/com/unicom/video_server/service/impl/DeviceShareServiceTest.java b/video_server/src/test/java/com/unicom/video_server/service/impl/DeviceShareServiceTest.java
+new file mode 100644
+index 00000000..9799f7a0
+--- /dev/null
++++ b/video_server/src/test/java/com/unicom/video_server/service/impl/DeviceShareServiceTest.java
+@@ -0,0 +1,285 @@
++package com.unicom.video_server.service.impl;
++
++import com.unicom.handler.ServiceException;
++import com.unicom.role_right_shiro.entity.UserEntity;
++import com.unicom.role_right_shiro.mapper.UserMapper;
++import com.unicom.role_right_shiro.utils.SessionUserUtils;
++import com.unicom.role_right_shiro.vo.UserInfo;
++import com.unicom.utils.AesEncryptUtil;
++import com.unicom.video_server.component.VideoPlatformComponent;
++import com.unicom.video_server.entity.*;
++import com.unicom.video_server.mapper.*;
++import com.unicom.video_server.utils.SessionRoleUtils;
++import com.unicom.video_server.vo.*;
++import okhttp3.*;
++import org.apache.ibatis.session.Configuration;
++import org.junit.jupiter.api.*;
++import org.mockito.MockedStatic;
++import org.springframework.transaction.support.TransactionCallback;
++import org.springframework.transaction.support.TransactionTemplate;
++import org.springframework.transaction.support.SimpleTransactionStatus;
++import java.lang.reflect.Field;
++import java.util.*;
++import static org.junit.jupiter.api.Assertions.*;
++import static org.mockito.Mockito.*;
++import static org.mockito.ArgumentMatchers.*;
++
++class DeviceShareServiceTest {
++    private static final String TOKEN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq";
++    private final DeviceShareServiceImpl service = new DeviceShareServiceImpl();
++    private final EquipmentCameraMapper cameras = mock(EquipmentCameraMapper.class);
++    private final EnterpriseDeviceShareMapper shares = mock(EnterpriseDeviceShareMapper.class);
++    private final UserMapper users = mock(UserMapper.class);
++    private final EnterpriseMapper enterprises = mock(EnterpriseMapper.class);
++    private final UserInspectionRoleMapper roles = mock(UserInspectionRoleMapper.class);
++    private final ResourcePackageServiceImpl resources = mock(ResourcePackageServiceImpl.class);
++    private final VideoPlatformComponent platform = mock(VideoPlatformComponent.class);
++    private final TransactionTemplate transactions = mock(TransactionTemplate.class);
++    private MockedStatic<SessionUserUtils> session;
++    private MockedStatic<SessionRoleUtils> roleSession;
++    private EquipmentCameraEntity camera;
++    private EnterpriseDeviceShareEntity share;
++    private EnterpriseEntity enterprise;
++    private UserEntity owner;
++    private UserInfo identity;
++
++    @BeforeEach void setup() throws Exception {
++        inject("baseMapper", shares); inject("cameraMapper", cameras); inject("userMapper", users);
++        inject("enterpriseMapper", enterprises); inject("roleMapper", roles);
++        inject("resourcePackageService", resources); inject("videoPlatformComponent", platform);
++        inject("transactionTemplate", transactions); inject("h5BaseUrl", "https://example.test/");
++        session = mockStatic(SessionUserUtils.class); roleSession = mockStatic(SessionRoleUtils.class);
++        identity = new UserInfo(); identity.setId(7L);
++        session.when(SessionUserUtils::getUser).thenReturn(identity);
++        owner = account(7L); when(users.getById(7L)).thenReturn(owner);
++        camera = new EquipmentCameraEntity(); camera.setId(11L); camera.setUserId(7L);
++        camera.setName("P02-test"); camera.setDeleteStatus(false); camera.setOnline(1);
++        camera.setAreaCode("430101"); camera.setDeviceId("D1"); camera.setChannelId("C1");
++        camera.setShareStatus(1); camera.setShareToken(TOKEN);
++        when(cameras.lockShareDevice(11L)).thenReturn(camera);
++        when(cameras.findShareDevice(11L)).thenReturn(camera);
++        share = new EnterpriseDeviceShareEntity(); share.setEquipmentId(11L); share.setViewNumber(5L);
++        when(shares.findActive(11L)).thenReturn(share);
++        enterprise = new EnterpriseEntity(); enterprise.setId(7L); enterprise.setDeleteStatus(0);
++        enterprise.setStatus(1); enterprise.setName("P02-enterprise");
++        when(shares.findOwnerEnterprise(7L)).thenReturn(enterprise);
++        when(enterprises.selectById(7L)).thenReturn(enterprise);
++        when(roles.selectList(any())).thenReturn(Collections.emptyList());
++        when(transactions.execute(any())).thenAnswer(call ->
++                ((TransactionCallback<?>) call.getArgument(0)).doInTransaction(new SimpleTransactionStatus()));
++        when(shares.incrementViews(11L, TOKEN)).thenAnswer(call -> {
++            share.setViewNumber(share.getViewNumber() + 1); return 1;
++        });
++    }
++
++    @AfterEach void close() { roleSession.close(); session.close(); }
++
++    @Test void repeatedGenerationReusesTokenWithoutResettingCounter() {
++        DeviceShareVO result = service.generateQRCode(11L);
++        assertTrue(result.getShareUrl().contains("equipmentId=11&token=" + TOKEN));
++        assertTrue(result.getQrCodeBase64().startsWith("data:image/png;base64,"));
++        verify(shares, never()).openShare(anyLong(), anyLong());
++        verify(cameras, never()).updateShare(anyLong(), anyInt(), any());
++        assertEquals(Long.valueOf(5), share.getViewNumber());
++    }
++
++    @Test void reopenUsesFreshRandomTokenAndRestoresSameCounter() {
++        camera.setShareStatus(0); camera.setShareToken(null);
++        when(shares.findActive(11L)).thenReturn(null);
++        service.generateQRCode(11L);
++        String nextToken = camera.getShareToken();
++        assertTrue(nextToken.matches("[A-Za-z0-9_-]{43}")); assertNotEquals(TOKEN, nextToken);
++        verify(cameras).updateShare(11L, 1, nextToken); verify(shares).openShare(11L, 7L);
++        assertEquals(Long.valueOf(5), share.getViewNumber());
++    }
++
++    @Test void revokeIsDeviceScopedAndNeverRewritesCount() {
++        service.cancelQRCode(11L); service.cancelQRCode(11L);
++        verify(cameras, times(2)).updateShare(11L, 0, null);
++        verify(shares, times(2)).closeShare(11L);
++        verify(shares, never()).incrementViews(anyLong(), anyString());
++        assertEquals(Long.valueOf(5), share.getViewNumber()); verifyNoInteractions(platform);
++    }
++
++    @Test void groupReadableOrOtherEnterpriseAccountCannotManage() {
++        identity.setId(8L); when(users.getById(8L)).thenReturn(account(8L));
++        assertThrows(ServiceException.class, () -> service.generateQRCode(11L));
++        assertThrows(ServiceException.class, () -> service.cancelQRCode(11L));
++        verify(cameras, never()).updateShare(anyLong(), anyInt(), any());
++        verifyNoInteractions(platform);
++    }
++
++    @Test void managementUsesDatabaseIdentityAndBothDeviceAndOwnerRegion() {
++        identity.setId(8L); UserEntity manager = account(8L); manager.setIsCityAccount(1);
++        when(users.getById(8L)).thenReturn(manager);
++        when(resources.currentResourceRegion()).thenReturn("4301");
++        service.generateQRCode(11L);
++        camera.setAreaCode("430201");
++        assertThrows(ServiceException.class, () -> service.generateQRCode(11L));
++        camera.setAreaCode("430101"); owner.setRegionId("430201");
++        assertThrows(ServiceException.class, () -> service.cancelQRCode(11L));
++        manager.setIsCityAccount(0); // 会话中的管理标记不能提升数据库普通账号。
++        assertThrows(ServiceException.class, () -> service.generateQRCode(11L));
++    }
++
++    @Test void countyIsExactAndOnlyRealAdminIsUnrestricted() {
++        identity.setId(8L); UserEntity manager = account(8L); manager.setIsCityAccount(2);
++        when(users.getById(8L)).thenReturn(manager);
++        when(resources.currentResourceRegion()).thenReturn("430101");
++        service.generateQRCode(11L); camera.setAreaCode("430102");
++        assertThrows(ServiceException.class, () -> service.generateQRCode(11L));
++        manager.setUsername(AesEncryptUtil.aesEncrypt("admin"));
++        service.generateQRCode(11L);
++    }
++
++    @Test void onlyLiveEnterpriseAdminRelationAuthorizesBranchDevice() {
++        identity.setId(8L); when(users.getById(8L)).thenReturn(account(8L));
++        UserInspectionRoleEntity role = new UserInspectionRoleEntity();
++        role.setEnterpriseId(20L); role.setInspectionRole("admin");
++        when(roles.selectList(any())).thenReturn(Collections.singletonList(role));
++        EnterpriseEntity branchEnterprise = new EnterpriseEntity(); branchEnterprise.setStatus(1);
++        when(enterprises.selectById(20L)).thenReturn(branchEnterprise);
++        when(shares.countEnterpriseDevice(20L, 11L)).thenReturn(1);
++        service.generateQRCode(11L);
++        when(shares.countEnterpriseDevice(20L, 11L)).thenReturn(0);
++        assertThrows(ServiceException.class, () -> service.generateQRCode(11L));
++        when(shares.countEnterpriseDevice(20L, 11L)).thenReturn(1);
++        role.setInspectionRole("inspector");
++        assertThrows(ServiceException.class, () -> service.generateQRCode(11L));
++        role.setInspectionRole("admin"); when(roles.selectList(any())).thenReturn(Arrays.asList(role, role));
++        assertThrows(ServiceException.class, () -> service.generateQRCode(11L));
++    }
++
++    @Test void previewReturnsOnlyPlaybackFieldsAndCountsAfterSuccess() throws Exception {
++        when(platform.play("D1", "C1")).thenReturn(play(0));
++        DeviceSharePreviewVO result = service.previewQRCode(11L, TOKEN);
++        assertEquals("https://example.test/live.m3u8", result.getPreviewUrl());
++        assertEquals(Long.valueOf(6), result.getViewNumber());
++        assertEquals("P02-enterprise", result.getEnterpriseName());
++        verify(shares).incrementViews(11L, TOKEN);
++    }
++
++    @Test void selectedEnterpriseRoleMustStillExist() throws Exception {
++        identity.setId(8L); when(users.getById(8L)).thenReturn(account(8L));
++        java.lang.reflect.Constructor<SessionRoleUtils.RoleContext> constructor = SessionRoleUtils.RoleContext.class
++                .getDeclaredConstructor(Long.class, String.class, Long.class);
++        constructor.setAccessible(true);
++        roleSession.when(SessionRoleUtils::getRoleContext).thenReturn(constructor.newInstance(7L, "admin", null));
++        // 会话快照存在、真实角色已失效时，不能仅凭快照获得管理权限。
++        assertThrows(ServiceException.class, () -> service.generateQRCode(11L));
++        UserInspectionRoleEntity role = new UserInspectionRoleEntity(); role.setEnterpriseId(7L);
++        role.setInspectionRole("admin"); when(roles.selectList(any())).thenReturn(Collections.singletonList(role));
++        service.generateQRCode(11L);
++    }
++
++    @Test void changedOwnerAfterUpstreamCallCannotReturnOldStream() throws Exception {
++        EquipmentCameraEntity transferred = new EquipmentCameraEntity(); transferred.setId(11L);
++        transferred.setUserId(9L); transferred.setDeleteStatus(false); transferred.setShareStatus(1);
++        transferred.setShareToken(TOKEN); transferred.setDeviceId("D1"); transferred.setChannelId("C1");
++        when(users.getById(9L)).thenReturn(account(9L));
++        when(cameras.lockShareDevice(11L)).thenReturn(transferred);
++        when(platform.play("D1", "C1")).thenReturn(play(0));
++        assertThrows(ServiceException.class, () -> service.previewQRCode(11L, TOKEN));
++        verify(shares, never()).incrementViews(anyLong(), anyString());
++    }
++
++    @Test void conditionalCounterFailureNeverReturnsSuccessfulPreview() throws Exception {
++        when(platform.play("D1", "C1")).thenReturn(play(0));
++        when(shares.incrementViews(11L, TOKEN)).thenReturn(0);
++        assertThrows(ServiceException.class, () -> service.previewQRCode(11L, TOKEN));
++    }
++
++    @Test void wrongCrossDeviceMissingAndCaseChangedTokensNeverReachPlatform() {
++        for (String value : new String[]{null, "", "short", TOKEN.toLowerCase()}) {
++            assertThrows(ServiceException.class, () -> service.previewQRCode(11L, value));
++        }
++        assertThrows(ServiceException.class, () -> service.previewQRCode(12L, TOKEN));
++        assertThrows(ServiceException.class, () -> service.previewQRCode(-1L, TOKEN));
++        verifyNoInteractions(platform); verify(shares, never()).incrementViews(anyLong(), anyString());
++    }
++
++    @Test void upstreamBusinessOrNetworkFailureDoesNotCount() throws Exception {
++        when(platform.play("D1", "C1")).thenReturn(play(500));
++        assertThrows(ServiceException.class, () -> service.previewQRCode(11L, TOKEN));
++        when(platform.play("D1", "C1")).thenThrow(new java.io.IOException("failure"));
++        assertThrows(ServiceException.class, () -> service.previewQRCode(11L, TOKEN));
++        verify(shares, never()).incrementViews(anyLong(), anyString());
++        verifyNoInteractions(transactions);
++    }
++
++    @Test void revokedDuringUpstreamCallCannotReturnStreamOrCount() throws Exception {
++        when(platform.play("D1", "C1")).thenAnswer(call -> {
++            camera.setShareStatus(0); camera.setShareToken(null); return play(0);
++        });
++        assertThrows(ServiceException.class, () -> service.previewQRCode(11L, TOKEN));
++        verify(shares, never()).incrementViews(anyLong(), anyString());
++    }
++
++    @Test void invalidOwnerDeletedEnterpriseOrShareFailsBeforeUpstream() {
++        owner.setDeleteStatus(true);
++        assertThrows(ServiceException.class, () -> service.previewQRCode(11L, TOKEN));
++        owner.setDeleteStatus(false); enterprise.setStatus(0);
++        assertThrows(ServiceException.class, () -> service.previewQRCode(11L, TOKEN));
++        enterprise.setStatus(1); enterprise.setDeleteStatus(1);
++        assertThrows(ServiceException.class, () -> service.previewQRCode(11L, TOKEN));
++        enterprise.setDeleteStatus(0); when(shares.findActive(11L)).thenReturn(null);
++        assertThrows(ServiceException.class, () -> service.previewQRCode(11L, TOKEN));
++        verifyNoInteractions(platform);
++    }
++
++    @Test void legacyQrReadDoesNotOpenOrCountAndRejectsRevoked() {
++        assertTrue(service.deviceQRCode(11L).startsWith("data:image/png;base64,"));
++        camera.setShareStatus(0);
++        assertThrows(ServiceException.class, () -> service.deviceQRCode(11L));
++        verify(cameras, never()).updateShare(anyLong(), anyInt(), any());
++        verify(shares, never()).openShare(anyLong(), anyLong());
++        verify(shares, never()).incrementViews(anyLong(), anyString());
++    }
++
++    @Test void tokenIsExcludedFromAllProjectJsonSerializers() throws Exception {
++        for (String json : new String[]{new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(camera),
++                com.alibaba.fastjson.JSON.toJSONString(camera), com.alibaba.fastjson2.JSON.toJSONString(camera)}) {
++            assertFalse(json.contains(TOKEN)); assertFalse(json.contains("shareToken"));
++        }
++        assertFalse(EquipmentCameraEntity.class.getDeclaredField("shareToken")
++                .getAnnotation(com.baomidou.mybatisplus.annotation.TableField.class).select());
++        for (String name : new String[]{"shareStatus", "shareToken"}) {
++            assertEquals(com.baomidou.mybatisplus.annotation.FieldStrategy.NEVER,
++                    EquipmentCameraEntity.class.getDeclaredField(name)
++                            .getAnnotation(com.baomidou.mybatisplus.annotation.TableField.class).updateStrategy());
++        }
++    }
++
++    @Test void sqlPreservesCounterAndUsesConditionalAtomicIncrement() {
++        Configuration configuration = new Configuration(); configuration.addMapper(EnterpriseDeviceShareMapper.class);
++        Map<String, Object> args = new HashMap<>(); args.put("equipmentId", 11L); args.put("token", TOKEN); args.put("creator", 7L);
++        String prefix = EnterpriseDeviceShareMapper.class.getName() + ".";
++        String sql = configuration.getMappedStatement(prefix + "incrementViews").getBoundSql(args).getSql();
++        assertTrue(sql.contains("view_number=s.view_number+1"));
++        assertTrue(sql.contains("BINARY e.share_token=BINARY ?")); assertTrue(sql.contains("e.share_status=1"));
++        String restore = configuration.getMappedStatement(prefix + "openShare").getBoundSql(args).getSql();
++        assertFalse(restore.substring(restore.indexOf("ON DUPLICATE KEY UPDATE")).contains("view_number"));
++        String branch = configuration.getMappedStatement(prefix + "countEnterpriseDevice").getBoundSql(args).getSql();
++        assertTrue(branch.contains("s.delete_status=0")); assertTrue(branch.contains("r.delete_status=0"));
++    }
++
++    private UserEntity account(Long id) {
++        UserEntity result = new UserEntity(); result.setId(id); result.setUsername("P02-test");
++        result.setRegionId("430101"); result.setIsCityAccount(0); return result;
++    }
++    private Response play(int code) {
++        return new Response.Builder().request(new Request.Builder().url("https://example.test").build())
++                .protocol(Protocol.HTTP_1_1).code(200).message("OK")
++                .body(ResponseBody.create(MediaType.parse("application/json"),
++                        "{\"code\":" + code + ",\"data\":{\"https_hls\":\"https://example.test/live.m3u8\"}}"))
++                .build();
++    }
++    private void inject(String name, Object value) throws Exception {
++        Class<?> type = service.getClass();
++        while (type != null) {
++            try { Field field = type.getDeclaredField(name); field.setAccessible(true); field.set(service, value); return; }
++            catch (NoSuchFieldException ignored) { type = type.getSuperclass(); }
++        }
++        throw new NoSuchFieldException(name);
++    }
++}
+
+diff --git a/docs/iterations/v2.2.1/P02-baseline/P02.start.md b/docs/iterations/v2.2.1/P02-baseline/P02.start.md
+new file mode 100644
+index 00000000..d9ee7088
+--- /dev/null
++++ b/docs/iterations/v2.2.1/P02-baseline/P02.start.md
+@@ -0,0 +1,29 @@
++# P02 企业指定设备二维码分享
++
++- ID：v2.2.1-P02；状态：待计划确认；验收：未开始。
++- 目标：参考明厨旧版流程，是否分享绑定设备字段；保留enterprise_device_shares及view_number，只去enterprise_id，按设备独立生成、观看计数和撤销。
++- 前置依赖：P01 的设备访问契约。
++- 引用契约：plan.md 的 C02、C05、4.2。
++
++## 允许修改
++
++`EquipmentCameraController/Service/Entity/Mapper/XML`、分享Entity/Service/Mapper/XML、必要DTO/VO、设备字段与分享表迁移设计及测试；沿用QrCodeGenerator。schema核验后编写正式脚本，本轮不执行迁移。
++
++## 明确排除
++
++二维码视觉打印模板、前端页面；enterprise表分享字段和企业级分享集合/列表；把访客提升为后台用户；资源绑定、算法、音频及推送写权限。不得删除分享记录表或view_number，也不在该表重复保存enterprise_id。
++
++## 验收标准
++
++- **P02-A01**：生成/撤销按真实设备归属、辖区和分享管理权授权，设备可读不自动授予分享管理权；无权设备拒绝且分享字段不变。
++- **P02-A02**：设备表拟新增share_status/share_token；保留无enterprise_id的enterprise_device_shares及view_number，equipment_id唯一。生成返回 `{equipmentId,shareUrl,qrCodeBase64}`，重复生成复用有效token/分享行且不清零次数。列表/详情返回shareStatus；旧deviceQRCode不隐式开启或计数。
++- **P02-A03**：设备/归属有效、已分享、token匹配及分享行有效后才取流。撤销在同事务关闭设备分享、清空token及软删除分享行；重开恢复记录并换新token，累计次数保留（建议口径）。D1操作不影响D2，凭证不能跨设备。
++- **P02-A04**：成功预览条件原子增加view_number并返回viewNumber；失败/无效请求不计数，并发N次成功不丢增量。访客不获后台写权，日志不记凭证，撤销不承诺切断已建立连接。
++- **P02-A05**：覆盖无权/跨企业、并发计数与生成/撤销、生命周期、失效归属和旧H5。cancelQRCode使用equipmentId，不能沿参考企业ID解释；核对真实分享表后增量保留存量次数，不重复建表或盲删数据。
++
++## 验证方法
++
++先核对设备及分享表同义列/索引/存量次数，再选择兼容映射或增量脚本。隔离测试覆盖生成、成功/失败预览计数、并发原子增量、错误token、D1/D2互不影响、撤销重开累计次数保留及旧调用；不得把Base64成功当作分享权限验收通过。
++
++具体用例见[详细设计](../../../video_server/docs/V2.2.1后端开发设计文档.md) D02-T01–T06；旧H5访问端和实际schema仍待技术核验，测试未执行。
++
+
+diff --git a/docs/iterations/v2.2.1/P02-baseline/baseline.json b/docs/iterations/v2.2.1/P02-baseline/baseline.json
+new file mode 100644
+index 00000000..548b5d96
+--- /dev/null
++++ b/docs/iterations/v2.2.1/P02-baseline/baseline.json
+@@ -0,0 +1,21 @@
++{
++  "date": "2026-11-16",
++  "package": "v2.2.1-P02",
++  "head": "76a121418882d9761c0ccfb144f6fd84d8c759db",
++  "branch": "develop-2.2.1",
++  "initialStatus": [
++    "?? docs/iterations/v2.2.1/P01.md",
++    "?? docs/iterations/v2.2.1/P02.md",
++    "?? docs/iterations/v2.2.1/P03.md",
++    "?? docs/iterations/v2.2.1/P04.md",
++    "?? docs/iterations/v2.2.1/P05.md",
++    "?? docs/iterations/v2.2.1/plan.md",
++    "?? \"video_server/docs/V2.2.1\\345\\220\\216\\347\\253\\257\\345\\274\\200\\345\\217\\221\\350\\256\\276\\350\\256\\241\\346\\226\\207\\346\\241\\243.md\""
++  ],
++  "scope": [
++    "仅完成前置依赖核查和编码前测试用例，尚未修改业务代码"
++  ],
++  "originalPackageFile": "P02.start.md",
++  "trackedStartingDiff": "empty",
++  "continuationAuthorization": "用户明确回复：直接改p02；仅实施P02本地分享权限，不实施P01；用户确认没有专用测试环境。"
++}
+
+diff --git a/docs/iterations/v2.2.1/P02-baseline/changed-files.txt b/docs/iterations/v2.2.1/P02-baseline/changed-files.txt
+new file mode 100644
+index 00000000..abee4450
+--- /dev/null
++++ b/docs/iterations/v2.2.1/P02-baseline/changed-files.txt
+@@ -0,0 +1,20 @@
++docs/iterations/v2.2.1/P02.md
++role_right_shiro/src/main/java/com/unicom/role_right_shiro/shiro/ShiroConfig.java
++video_server/docs/sql/v2.2.1-P02-device-share.sql
++video_server/src/main/java/com/unicom/video_server/controller/EquipmentCameraController.java
++video_server/src/main/java/com/unicom/video_server/dto/DeviceShareDTO.java
++video_server/src/main/java/com/unicom/video_server/entity/EnterpriseDeviceShareEntity.java
++video_server/src/main/java/com/unicom/video_server/entity/EquipmentCameraEntity.java
++video_server/src/main/java/com/unicom/video_server/mapper/EnterpriseDeviceShareMapper.java
++video_server/src/main/java/com/unicom/video_server/mapper/EquipmentCameraMapper.java
++video_server/src/main/java/com/unicom/video_server/service/DeviceShareService.java
++video_server/src/main/java/com/unicom/video_server/service/impl/DeviceShareServiceImpl.java
++video_server/src/main/java/com/unicom/video_server/vo/DeviceSharePreviewVO.java
++video_server/src/main/java/com/unicom/video_server/vo/DeviceShareVO.java
++video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraInfoVO.java
++video_server/src/main/java/com/unicom/video_server/vo/EquipmentCameraVO.java
++video_server/src/main/java/com/unicom/video_server/vo/PageDeviceVO.java
++video_server/src/main/resources/application.yml
++video_server/src/main/resources/mapper/EquipmentCameraMapper.xml
++video_server/src/test/java/com/unicom/video_server/service/impl/DeviceShareDatabaseProbe.java
++video_server/src/test/java/com/unicom/video_server/service/impl/DeviceShareServiceTest.java

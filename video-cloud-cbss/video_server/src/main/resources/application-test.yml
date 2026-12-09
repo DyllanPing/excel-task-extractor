@@ -1,0 +1,212 @@
+spring:
+  mvc:
+    dispatch-options-request: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  cors:
+    allowedOrigin: "*"
+  #数据库配置
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://116.162.100.247:3308/ai_video?allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&rewriteBatchedStatements=true&serverTimezone=PRC&useSSL=false&allowMultiQueries=true
+    username: video
+    password: m*V&3!os2@HJ6wjl
+    druid:
+      # 连接池的配置信息
+      # 初始化时建立物理连接的个数
+      initial-size: 4
+      # 连接池最小连接数
+      min-idle: 5
+      # 连接池最大连接数
+      max-active: 20
+      connection-init-sqls:
+        - "SET SESSION block_encryption_mode = 'aes-256-ecb'"  # 设置加密模式
+        - "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci"  # 设置字符集为utf8mb4以支持emoji表情
+  #redis配置
+  redis:
+    host: 116.162.100.247
+    username: admin
+    password: ENC(pSiz5F8MECBy1BP3NFjzYYFQUt+ufugo+gudQyBFtqg=)
+    port: 46379
+#session配置
+unicom:
+  session:
+    cacheType: redis #session缓存类型f（目前支持redis,local 2种）默认使用local即本机内存存储
+    timeOut: 900 #单位为秒
+    useCookie: false #是否使用浏览器cookie
+    replayTimeOut: 120
+    validate: false
+
+  oss:
+    region: cn-north-1
+    endPoint: https://obs-hncs2-internal.cucloud.cn
+    accessKey: C9FEE35E4DF349A2B22278738BCC93338244
+    keySecret: 9D9819F4C09E4DAC8727C987A713F52F5724
+    bucketName: ai-video
+    internal: true #是否开启内网上传
+  message:
+    url: https://xycenter.5gweilaixilie.cn/weixin/sign/sendAsyncMsg
+
+shiro:
+  loginUrl: /login
+  userNativeSessionManager: true
+  sessionManager:
+    sessionIdUrlRewritingEnabled: false
+log:
+  level: info
+  path: logs
+
+pageHelper:
+  helperDialect: mysql
+  reasonable: true
+  supportMethodsArguments: true
+  params: count=countSql
+
+server:
+  port: 9900
+  compression: #开启spring数据压缩
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+# 是否启用httpclient
+feign:
+  httpclient:
+    enabled: false
+  # 是否启用httpok（性能比httpclient高）
+  client:
+    config:
+      default:
+        connectTimeout: 1000
+        readTimeout: 2000
+        retryer: feign.Retryer.Default # 重试
+  okhttp:
+    enabled: true
+    log-enabled: true
+  hystrix:
+    enabled: true
+  #暂时注释了timeout异常
+
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+ribbon:
+  ReadTimeout: 500
+  ConnectTimeout: 500
+  MaxAutoRetries: 2 #同一台实例最大重试次数,不包括首次调用
+  MaxAutoRetriesNextServer: 1 #重试负载均衡其他的实例最大重试次数,不包括首次调用
+  OkToRetryOnAllOperations: false  #是否所有操作都重试
+
+
+#音视频能力平台配置  测试用,后续要改成最新版本
+videoPlatform:
+  # 取流类型：flv、fmp4、hls、rtmp、rtsp、rtcs、rtc、ts、ws_flv、ws_fmp4、ws_hls、ws_ts、wss_flv、wss_fmp4、wss_hls、wss_ts
+  url: https://spzt-test.5gweilaixilie.cn:1445,http://116.162.216.179:1445,http://116.162.216.179:1445
+  #  url: http://127.0.0.1:18080
+  accessId: z91^SWNJXme2IJiM,z91^SWNJXme2IJiM,z91^SWNJXme2IJiM
+  accessSecret: z91^SWNJXme2IJiM,z91^SWNJXme2IJiM,z91^SWNJXme2IJiM
+  # 设备状态同步
+  statusSync: 0 0/20 * * * ?
+
+springfox:
+  documentation:
+    # 总开关（同时设置auto-startup=false，否则/v3/api-docs等接口仍能继续访问）
+    enabled: true
+    auto-startup: true
+    swagger-ui:
+      enabled: true
+
+canal:
+  enabled: false
+  ip: 116.162.216.149
+  table: video_platform_git.wvp_device_channel,video_platform_git.wvp_device
+
+kafka:
+  enabled: false
+  topic: snapKafkaTest1
+  producer:
+    username: producer
+    password: PX%JrHT23cYY
+    servers: 116.162.80.154:19093
+  consumer:
+    username: consumer
+    password: CWfsgZg@VGmg
+    group: snapKafkaTestGroup
+    servers: 116.162.80.154:19093,116.162.80.159:19093,116.162.79.118:19093
+
+#SQL日志走slf4j，受logging.level控制；调试时把对应mapper包级别调为DEBUG
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    default-enum-type-handler: com.baomidou.mybatisplus.extension.handlers.MybatisEnumTypeHandler
+
+ffmpeg:
+  #[必须修改] 服务器所属的区
+  area: hncs2
+  #[必须修改] 对应的内网地址
+  internal: hncs2-internal
+  # ffmpeg路径
+  path: /home/utils/ffmpeg-6.1.1/ffmpeg
+  # 截图文件暂存路径
+  snapFilePath: /home/java-jar/ai-video/video-cutting
+
+knife4j:
+  #是否启用增强设置
+  enable: true
+
+#淘宝闪购开放平台配置
+eleme:
+  appKey: JwqT66nYbT
+  appSecret: 50236ce000b09dfeb281052599fd6af49a16da6a
+  supplyId: "119"
+  url: https://open-api.shop.ele.me/api/v1
+  sandboxUrl: https://open-api-sandbox.shop.ele.me/api/v1
+
+jasypt:
+  encryptor:
+    bean: stringEncryptor
+
+cbss:
+  verification-disable: false
+
+mclz:
+  # 市监局 监管平台 数据推送相关 配置
+  api:
+    base-url: http://222.240.225.66:7000
+    client-id: CID_03
+    client-secret: 0e6AGQ4iBGAj53gs
+    token-expires-in: 1800  # 30分钟
+    device-id: 43012105941187000002
+    # 生成编码接口URL
+    generate-code-url: https://mclz2.5gweilaixilie.cn:8085/prod-api/mclz-develop/third-party/generate-code
+    delete-code-url: https://mclz2.5gweilaixilie.cn:8085/prod-api/mclz-develop/third-party/delete-code
+    # 设备激活状态通知URL（明厨亮灶平台开放接口）：设备激活后主动通知对方更新激活状态，替代其定时轮询。
+    # 对外前缀 /prod-api 与现有 /prod-api/openApi/api/play 转发保持一致，上线前需与运维确认网关转发规则
+    activation-notify-url: https://mclz2.5gweilaixilie.cn:8085/prod-api/openApi/device/activationNotify
+gbCascade:
+  #市监局推送级联中台
+  mclz:
+    catalogId: 34020000002000000033
+    platformId: 34020000002000000001
+  api:
+    catalogId: 43102700002000000041
+    platformId: 43010400492007000001
+
+
+inspection:
+  monthly-target-count: 8
+
+enterpriseDigital:
+  async: 0 0 0 * * ?
+  path: /home/intelligent-country/intelligent-country-test/file/yibao/
+  ftp:
+    host: 61.240.213.41
+    username: szxc
+    password: sftpszxc@#1
+    port: 22
+    pushStreamUploadPath: /var/szxc/push-stream-test #推流数据
+    acceptanceUploadPath: /var/szxc/acceptance-test #受理数据

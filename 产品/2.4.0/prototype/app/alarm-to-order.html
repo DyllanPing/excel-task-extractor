@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 告警转工单</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        body.p-alarm-order { background: #f5f7f9; }
+        .p-alarm-order .content { padding: 12px 14px 92px; }
+        .p-alarm-order .card { background: #fff; border-radius: 14px; padding: 14px 15px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.03); }
+        .p-alarm-order .card-title { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 12px; }
+        .p-alarm-order .card-title::before { content: ''; width: 3px; height: 14px; border-radius: 2px; background: #436fff; }
+        .p-alarm-order .card-title .src-tag { margin-left: auto; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 8px; background: #fff2f0; color: #c2413a; }
+        .p-alarm-order .alarm-top { display: flex; gap: 12px; }
+        .p-alarm-order .alarm-img { width: 108px; height: 78px; border-radius: 10px; background: linear-gradient(135deg,#dfe6ef,#c9d4e2); display: flex; align-items: center; justify-content: center; color: #7d8ba1; font-size: 11px; flex-shrink: 0; position: relative; overflow: hidden; }
+        .p-alarm-order .alarm-img .badge { position: absolute; left: 6px; top: 6px; background: rgba(194,65,58,.92); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 4px; }
+        .p-alarm-order .alarm-main { flex: 1; min-width: 0; }
+        .p-alarm-order .algo-name { font-size: 15px; font-weight: 600; color: #1a1a1a; }
+        .p-alarm-order .alarm-sub { margin-top: 5px; font-size: 12px; color: #9aa0a6; line-height: 1.7; }
+        .p-alarm-order .alarm-sub b { color: #5a5f66; font-weight: 500; }
+        .p-alarm-order .merge-tip { margin-top: 12px; padding: 9px 11px; border-radius: 9px; background: #f1f6ff; border: 1px solid #dbe7ff; font-size: 12px; color: #3d5fc4; line-height: 1.6; }
+        .p-alarm-order .form-item { display: block; margin-bottom: 15px; }
+        .p-alarm-order .form-item:last-child { margin-bottom: 0; }
+        .p-alarm-order .form-label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #5a5f66; margin-bottom: 7px; }
+        .p-alarm-order .form-label .req { color: #ff4d4f; margin-right: 3px; }
+        .p-alarm-order .counter { font-size: 11px; color: #c0c4cc; }
+        .p-alarm-order .form-control { width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1px solid #eef0f3; border-radius: 10px; font-size: 14px; background: #fff; color: #1a1a1a; outline: none; font-family: inherit; }
+        .p-alarm-order .form-control:focus { border-color: #436fff; }
+        .p-alarm-order .form-control[readonly] { background: #f5f7f9; color: #5a5f66; }
+        .p-alarm-order textarea.form-control { min-height: 92px; resize: vertical; line-height: 1.6; }
+        .p-alarm-order select.form-control { appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c0c4cc' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>"); background-repeat: no-repeat; background-position: right 13px center; }
+        .p-alarm-order .seg { display: flex; gap: 10px; }
+        .p-alarm-order .seg-item { flex: 1; text-align: center; padding: 11px 0; border-radius: 10px; background: #fff; color: #5a5f66; font-size: 14px; cursor: pointer; border: 1px solid #eef0f3; }
+        .p-alarm-order .seg-item.selected { background: #fff7ef; color: #ff8a1f; border-color: #ffb066; font-weight: 500; }
+        .p-alarm-order .uploader { display: flex; gap: 10px; }
+        .p-alarm-order .upload-box { width: 84px; height: 84px; border-radius: 10px; border: 1px dashed #d9d9d9; background: #fafafa; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #c0c4cc; font-size: 11px; cursor: pointer; }
+        .p-alarm-order .footer-bar { position: fixed; left: 50%; right: auto; bottom: 0; width: 100%; max-width: 430px; transform: translateX(-50%); z-index: 200; display: flex; gap: 10px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); border-top: 1px solid #f0f1f3; }
+        .p-alarm-order .footer-bar .btn { flex: 1; padding: 13px 0; border-radius: 10px; font-size: 15px; border: none; cursor: pointer; }
+        .p-alarm-order .btn-ghost { background: #eef1ff; color: #436fff; }
+        .p-alarm-order .btn-primary { background: #436fff; color: #fff; }
+    </style>
+</head>
+<body class="p-alarm-order" data-title="告警转工单" data-back="history" data-back-fallback="order-list.html">
+    <div id="app">
+        <header class="app-header"></header>
+        <div class="content">
+            <div class="card">
+                <div class="card-title">告警信息<span class="src-tag">AI 告警</span></div>
+                <div class="alarm-top">
+                    <div class="alarm-img"><span class="badge">AI 抓拍</span>告警抓拍图</div>
+                    <div class="alarm-main">
+                        <div class="algo-name">未佩戴口罩识别</div>
+                        <div class="alarm-sub">
+                            <div>门店：<b>长沙果多美</b></div>
+                            <div>设备：<b>入口收银区-01</b></div>
+                            <div>告警时间：<b>2025-12-04 08:05:22</b></div>
+                            <div>告警ID：<b>AL20251204080522103</b></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="merge-tip">同设备同算法 30 分钟内共 3 条告警，将合并至本工单，避免重复派单。</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">工单信息</div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>门店</span></label>
+                    <input class="form-control" value="长沙果多美" readonly>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>问题分类</span></label>
+                    <select class="form-control" id="category">
+                        <option selected>设备设施</option>
+                        <option>环境卫生</option>
+                        <option>门店形象</option>
+                        <option>商品陈列</option>
+                        <option>服务质量</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>严重程度</span></label>
+                    <div class="seg" id="severity">
+                        <div class="seg-item" data-value="mild">轻微</div>
+                        <div class="seg-item selected" data-value="normal">一般</div>
+                        <div class="seg-item" data-value="severe">严重</div>
+                    </div>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>问题描述</span><span class="counter" id="descCounter">0/200</span></label>
+                    <textarea class="form-control" id="desc" maxlength="200">AI 识别到入口收银区人员未按规范佩戴口罩，连续 3 次抓拍确认，请门店核实整改。</textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span>整改要求</span><span class="counter" id="requireCounter">0/200</span></label>
+                    <textarea class="form-control" id="require" maxlength="200">收银台人员规范佩戴口罩，完成现场整改并上传整改后照片。</textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>处理时限(小时)</span></label>
+                    <input class="form-control" id="hours" type="number" min="1" value="48">
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span>照片</span></label>
+                    <div class="uploader">
+                        <div class="upload-box" data-ic="plus" data-sz="22" data-sw="1.6"><span>上传</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bar">
+            <button class="btn btn-ghost" onclick="history.back()">取消</button>
+            <button class="btn btn-primary" onclick="submitOrder()">确认转单</button>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/mock-data.js"></script>
+    <script>
+        document.getElementById('severity').addEventListener('click', function (e) {
+            var item = e.target.closest('.seg-item');
+            if (!item) return;
+            this.querySelectorAll('.seg-item').forEach(function (el) { el.classList.remove('selected'); });
+            item.classList.add('selected');
+        });
+
+        function bindCounter(id, counterId) {
+            var el = document.getElementById(id);
+            var counter = document.getElementById(counterId);
+            counter.textContent = el.value.length + '/200';
+            el.addEventListener('input', function () { counter.textContent = el.value.length + '/200'; });
+        }
+        bindCounter('desc', 'descCounter');
+        bindCounter('require', 'requireCounter');
+
+        function submitOrder() {
+            var desc = document.getElementById('desc').value.trim();
+            var hours = document.getElementById('hours').value.trim();
+            if (!desc) { UI.toast('请填写问题描述'); return; }
+            if (!hours || Number(hours) <= 0) { UI.toast('请填写有效的处理时限'); return; }
+            UI.toast('工单创建成功');
+            setTimeout(function () {
+                location.href = 'order-detail.html?id=WO202608051102199033';
+            }, 700);
+        }
+    </script>
+</body>
+</html>

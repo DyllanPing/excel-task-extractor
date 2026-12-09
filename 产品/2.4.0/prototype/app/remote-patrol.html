@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 远程巡店详情</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        body.p-remote-patrol { background: #f7f8fa; }
+        .p-remote-patrol .video-area {
+            position: relative;
+            height: 300px;
+            background: linear-gradient(180deg, #eef4ff 0%, #dfeaff 100%);
+        }
+        .p-remote-patrol .camera-bar {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 14px;
+            background: #fff;
+        }
+        .p-remote-patrol .camera-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #436fff;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .p-remote-patrol .camera-name { flex: 1; font-size: 15px; font-weight: 600; color: #1a1a1a; }
+        .p-remote-patrol .switch-camera {
+            font-size: 13px;
+            color: #fff;
+            background: #436fff;
+            padding: 6px 14px;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+
+        .p-remote-patrol .score-panel {
+            padding: 10px 14px 12px;
+            background: #fff;
+        }
+        .p-remote-patrol .score-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .p-remote-patrol .progress-label { font-size: 13px; color: #5a5f66; }
+        .p-remote-patrol .progress-value { font-size: 18px; font-weight: 700; color: #1a1a1a; margin-left: 4px; }
+        .p-remote-patrol .score-stats { display: flex; gap: 8px; font-size: 12px; }
+        .p-remote-patrol .stat { white-space: nowrap; }
+        .p-remote-patrol .stat.deduct { color: #ff6a00; }
+        .p-remote-patrol .stat.fail { color: #ff3b30; }
+        .p-remote-patrol .stat.pass { color: #12b76a; }
+        .p-remote-patrol .stat.na { color: #1a1a1a; }
+        .p-remote-patrol .score-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: #eef0f3;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .p-remote-patrol .score-bar-inner {
+            height: 100%;
+            border-radius: 2px;
+            background: #436fff;
+            transition: width .25s ease;
+        }
+        .p-remote-patrol .duration-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #9aa0a6;
+        }
+        .p-remote-patrol .duration-row .val { color: #5a5f66; margin-left: 4px; }
+
+        .p-remote-patrol .search-wrapper { display: flex; align-items: center; gap: 10px; padding: 4px 14px 10px; background: #fff; }
+        .p-remote-patrol .search-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 13px;
+            background: #f5f7f9;
+            border-radius: 10px;
+        }
+        .p-remote-patrol .search-box input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            outline: none;
+        }
+        .p-remote-patrol .link-items {
+            padding: 9px 14px;
+            background: #fff;
+            border: 1px solid #436fff;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #436fff;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .p-remote-patrol .check-list { padding: 10px 14px 90px; }
+        .p-remote-patrol .group-block { margin-bottom: 6px; }
+        .p-remote-patrol .group-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 2px;
+            cursor: pointer;
+        }
+        .p-remote-patrol .group-title { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; color: #1a1a1a; }
+        .p-remote-patrol .group-arrow { font-size: 11px; color: #9aa0a6; transition: transform .2s; }
+        .p-remote-patrol .group-arrow.collapsed { transform: rotate(-90deg); }
+        .p-remote-patrol .group-count { font-size: 13px; color: #5a5f66; }
+        .p-remote-patrol .check-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+        }
+        .p-remote-patrol .card-title { font-size: 15px; font-weight: 600; color: #1a1a1a; line-height: 1.45; }
+        .p-remote-patrol .card-desc { margin-top: 5px; font-size: 13px; color: #9aa0a6; line-height: 1.55; }
+        .p-remote-patrol .actions { display: flex; gap: 8px; margin-top: 12px; }
+        .p-remote-patrol .action-btn {
+            flex: 1;
+            text-align: center;
+            padding: 9px 0;
+            border-radius: 8px;
+            background: #eef1ff;
+            color: #436fff;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .p-remote-patrol .action-btn.active { color: #fff; }
+        .p-remote-patrol .action-btn.active.deduct { background: #ff8a1f; }
+        .p-remote-patrol .action-btn.active.pass { background: #12b76a; }
+        .p-remote-patrol .action-btn.active.fail { background: #ff3b30; }
+        .p-remote-patrol .action-btn.active.na { background: #8c8c8c; }
+        .p-remote-patrol .action-btn.shot {
+            flex: 0 0 44px;
+            background: #436fff;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .p-remote-patrol .images { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+        .p-remote-patrol .image {
+            width: 66px;
+            height: 50px;
+            border-radius: 7px;
+            background: linear-gradient(135deg,#dfe6ef,#c9d4e2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8b9bb4;
+            font-size: 9px;
+        }
+        .p-remote-patrol .extra {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #fff7f0;
+            border: 1px solid #ffe7cc;
+            font-size: 12px;
+            color: #5a5f66;
+            line-height: 1.5;
+        }
+        .p-remote-patrol .empty { padding: 40px 20px; text-align: center; color: #9aa0a6; font-size: 13px; }
+
+        .p-remote-patrol .footer-bar {
+            position: fixed;
+            left: 50%;
+            right: auto;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+            background: rgba(255,255,255,.97);
+            border-top: 1px solid #f0f1f3;
+            z-index: 200;
+            backdrop-filter: blur(8px);
+        }
+        .p-remote-patrol .footer-bar .btn {
+            width: 100%;
+            padding: 13px 0;
+            border-radius: 24px;
+            border: none;
+            background: #436fff;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .p-remote-patrol .modal-mask {
+            position: fixed;
+            inset: 0;
+            left: 50%;
+            right: auto;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,.45);
+            z-index: 3000;
+            display: none;
+            align-items: flex-end;
+        }
+        .p-remote-patrol .modal-mask.active { display: flex; }
+        .p-remote-patrol .modal-sheet {
+            width: 100%;
+            max-height: 80vh;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            animation: remoteSheetUp .2s ease;
+        }
+        @keyframes remoteSheetUp { from { transform: translateY(40px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
+        .p-remote-patrol .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: #e6e8eb; margin: 8px auto 0; }
+        .p-remote-patrol .modal-head { padding: 12px 16px 6px; text-align: center; flex-shrink: 0; }
+        .p-remote-patrol .modal-title { font-size: 17px; font-weight: 600; color: #1a1a1a; }
+        .p-remote-patrol .modal-subtitle { margin-top: 4px; font-size: 12px; color: #9aa0a6; }
+        .p-remote-patrol .modal-close { float: right; font-size: 22px; line-height: 1; color: #9aa0a6; cursor: pointer; }
+        .p-remote-patrol .modal-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+        .p-remote-patrol .form-item { display: block; margin-bottom: 14px; }
+        .p-remote-patrol .form-label { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #1a1a1a; margin-bottom: 8px; }
+        .p-remote-patrol .form-label .req { color: #ff4d4f; margin-left: 2px; }
+        .p-remote-patrol .counter { font-size: 12px; color: #c0c4cc; }
+        .p-remote-patrol textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #f5f7f9;
+            min-height: 130px;
+            resize: none;
+            outline: none;
+            color: #1a1a1a;
+        }
+        .p-remote-patrol .modal-foot {
+            display: flex;
+            gap: 12px;
+            padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+            flex-shrink: 0;
+        }
+        .p-remote-patrol .modal-foot .btn { flex: 1; padding: 13px 0; border-radius: 10px; font-size: 15px; border: none; cursor: pointer; }
+        .p-remote-patrol .btn-ghost { background: #eef1ff; color: #436fff; }
+        .p-remote-patrol .btn-primary { background: #436fff; color: #fff; }
+
+        .p-remote-patrol .result-checked { text-align: center; font-size: 13px; color: #5a5f66; margin: 2px 0 14px; }
+        .p-remote-patrol .result-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .p-remote-patrol .result-item { background: #f7f8fa; border-radius: 10px; padding: 16px 6px; text-align: center; }
+        .p-remote-patrol .result-item .num { font-size: 22px; font-weight: 700; }
+        .p-remote-patrol .result-item .label { margin-top: 4px; font-size: 12px; color: #5a5f66; }
+        .p-remote-patrol .result-item.pass .num { color: #12b76a; }
+        .p-remote-patrol .result-item.fail .num { color: #ff3b30; }
+        .p-remote-patrol .result-item.na .num { color: #1a1a1a; }
+        .p-remote-patrol .result-red { margin-top: 14px; text-align: center; font-size: 12px; color: #ff3b30; line-height: 1.6; }
+        .p-remote-patrol .result-blue { margin-top: 6px; text-align: center; font-size: 12px; color: #436fff; line-height: 1.6; }
+
+        .p-remote-patrol .camera-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 4px;
+            border-bottom: 1px solid #f0f1f3;
+            cursor: pointer;
+        }
+        .p-remote-patrol .camera-option:last-child { border-bottom: none; }
+        .p-remote-patrol .camera-option .dot { width: 7px; height: 7px; border-radius: 50%; background: #12b76a; }
+        .p-remote-patrol .camera-option .name { flex: 1; font-size: 14px; color: #1a1a1a; }
+        .p-remote-patrol .camera-option .state { font-size: 12px; color: #9aa0a6; }
+    </style>
+</head>
+<body class="p-remote-patrol" data-title="远程巡店详情" data-back="history" data-back-fallback="camera-list.html" data-right-text="提交" data-right-call="openResult" data-right-style="color:#436fff;font-size:14px;font-weight:500;">
+    <div id="app">
+        <header class="app-header"></header>
+
+        <div class="video-area"></div>
+
+        <div class="camera-bar">
+            <div class="camera-badge" data-ic="camera" data-sz="15" data-sw="1.8"></div>
+            <span class="camera-name" id="cameraName">设备名称11</span>
+            <span class="switch-camera" onclick="openMask('changeMask')">切换摄像头</span>
+        </div>
+
+        <div class="score-panel">
+            <div class="score-summary">
+                <div><span class="progress-label">巡店进度</span><span class="progress-value" id="progress">0/5</span></div>
+                <div class="score-stats" id="stats"></div>
+            </div>
+            <div class="score-bar"><div class="score-bar-inner" id="scoreBar" style="width:0%"></div></div>
+            <div class="duration-row"><span>巡店时长</span><span class="val" id="duration">00:06</span></div>
+        </div>
+
+        <div class="search-wrapper">
+            <div class="search-box">
+                <span data-ic="search" data-sz="16" data-sw="2" style="color:#9aa0a6"></span>
+                <input id="keyword" placeholder="请输入点检项" oninput="renderList()">
+            </div>
+            <div class="link-items" onclick="openLinkItems()">关联点检项</div>
+        </div>
+
+        <div class="check-list" id="checkList"></div>
+
+        <div class="footer-bar">
+            <button class="btn" onclick="openResult()">提交巡店结果</button>
+        </div>
+    </div>
+
+    <!-- 减分 -->
+    <div class="modal-mask" id="deductMask" onclick="closeMask(event,'deductMask')">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <div class="modal-title">减分</div>
+                <div class="modal-subtitle">请确认减分原因</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label"><span>减分原因<span class="req">*</span></span><span class="counter" id="deductCounter">0/200</span></label>
+                    <textarea id="deductReason" maxlength="200" placeholder="请确认减分原因">未达到合格标准</textarea>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeMask(null,'deductMask')">取消</button>
+                <button class="btn btn-primary" onclick="confirmDeduct()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 不合格 -->
+    <div class="modal-mask" id="failMask" onclick="closeMask(event,'failMask')">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <div class="modal-title">问题标注</div>
+                <div class="modal-subtitle">请描述发现的问题</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label"><span>问题描述<span class="req">*</span></span><span class="counter" id="failCounter">0/200</span></label>
+                    <textarea id="failReason" maxlength="200" placeholder="请输入问题描述（必填）"></textarea>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeMask(null,'failMask')">取消</button>
+                <button class="btn btn-primary" onclick="confirmFail()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提交结果 -->
+    <div class="modal-mask" id="resultMask" onclick="closeMask(event,'resultMask')">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <div class="modal-title">巡店结果</div>
+            </div>
+            <div class="modal-body">
+                <div class="result-checked" id="resultChecked">已检查0/5项，耗时00:06</div>
+                <div class="result-grid">
+                    <div class="result-item pass"><div class="num" id="rPass">0</div><div class="label">合格</div></div>
+                    <div class="result-item fail"><div class="num" id="rFail">0</div><div class="label">不合格</div></div>
+                    <div class="result-item na"><div class="num" id="rNa">0</div><div class="label">不适用</div></div>
+                </div>
+                <div class="result-red" id="resultRed"></div>
+                <div class="result-blue">提交后可在巡店记录中为不合格项创建工单</div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeMask(null,'resultMask')">继续巡店</button>
+                <button class="btn btn-primary" onclick="confirmSubmit()">确认提交</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 切换摄像头 -->
+    <div class="modal-mask" id="changeMask" onclick="closeMask(event,'changeMask')">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <div class="modal-title">切换摄像头</div>
+                <span class="modal-close" onclick="closeMask(null,'changeMask')">&times;</span>
+            </div>
+            <div class="modal-body" id="cameraOptions"></div>
+        </div>
+    </div>
+
+    <!-- 关联点检项 -->
+    <div class="modal-mask" id="linkMask" onclick="closeMask(event,'linkMask')">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <div class="modal-title">关联点检项</div>
+                <span class="modal-close" onclick="closeMask(null,'linkMask')">&times;</span>
+            </div>
+            <div class="modal-body" id="linkOptions"></div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeMask(null,'linkMask')">取消</button>
+                <button class="btn btn-primary" onclick="saveLinkItems()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script>
+        var groups = [
+            {
+                type: '环境卫生',
+                collapsed: false,
+                list: [
+                    { id: 1, title: '门头灯箱干净无灰尘', content: '门头灯箱，干净无灰尘，门头灯按时开启关闭（8:00-17:00 关闭状态）', status: '', images: [] },
+                    { id: 2, title: '垃圾篓无溢出', content: '垃圾篓内垃圾不超过2/3，周围地面无垃圾', status: '', images: [] }
+                ]
+            },
+            {
+                type: '设备设施',
+                collapsed: false,
+                list: [
+                    { id: 3, title: '冷柜温度符合要求', content: '冷柜温度显示在 2-6℃ 标准范围内', status: '', images: [] },
+                    { id: 4, title: '灭蝇灯正常运行', content: '灭蝇灯通电并正常运行', status: '', images: [] },
+                    { id: 5, title: '消防通道畅通', content: '消防通道无堆放杂物，防火门可正常开启', status: '', images: [] }
+                ]
+            }
+        ];
+
+        var cameras = ['设备名称11', '生鲜区', '后厨操作间'];
+        var currentCamera = '设备名称11';
+        var activeItem = null;
+        var LINK_CATS = [
+            { key: 'store', name: '环境卫生', count: 2, checked: true },
+            { key: 'equip', name: '设备设施', count: 3, checked: true }
+        ];
+
+        function allItems() {
+            var arr = [];
+            groups.forEach(function (g) { arr = arr.concat(g.list); });
+            return arr;
+        }
+
+        function renderStats() {
+            var items = allItems();
+            var counts = { deduct: 0, fail: 0, pass: 0, na: 0 };
+            items.forEach(function (i) { if (counts[i.status] !== undefined) counts[i.status]++; });
+            document.getElementById('stats').innerHTML = [
+                { key: 'deduct', label: '减分', count: counts.deduct },
+                { key: 'fail', label: '不合格', count: counts.fail },
+                { key: 'pass', label: '合格', count: counts.pass },
+                { key: 'na', label: '不适用', count: counts.na }
+            ].map(function (s) {
+                return '<span class="stat ' + s.key + '">' + s.label + ' ' + s.count + '</span>';
+            }).join('');
+            var evaluated = items.filter(function (i) { return !!i.status; }).length;
+            document.getElementById('progress').textContent = evaluated + '/' + items.length;
+            document.getElementById('scoreBar').style.width = (evaluated / items.length * 100) + '%';
+        }
+
+        function renderList() {
+            var keyword = (document.getElementById('keyword').value || '').trim().toLowerCase();
+            var html = '';
+            groups.forEach(function (group, gi) {
+                var list = group.list.filter(function (item) {
+                    if (!keyword) return true;
+                    return item.title.toLowerCase().indexOf(keyword) !== -1 ||
+                        item.content.toLowerCase().indexOf(keyword) !== -1 ||
+                        group.type.toLowerCase().indexOf(keyword) !== -1;
+                });
+                if (!list.length) return;
+                var evaluated = list.filter(function (i) { return !!i.status; }).length;
+                html += '<div class="group-block">' +
+                    '<div class="group-head" onclick="toggleGroup(' + gi + ')">' +
+                        '<span class="group-title"><span class="group-arrow ' + (group.collapsed ? 'collapsed' : '') + '">&#9662;</span>' + group.type + '</span>' +
+                        '<span class="group-count">' + evaluated + '/' + list.length + '</span>' +
+                    '</div>' +
+                    (group.collapsed ? '' : list.map(function (item) {
+                        return '<div class="check-card">' +
+                            '<div class="card-title">' + item.title + '</div>' +
+                            '<div class="card-desc">' + item.content + '</div>' +
+                            '<div class="actions">' +
+                                ['deduct', 'pass', 'fail', 'na'].map(function (key) {
+                                    return '<div class="action-btn ' + key + (item.status === key ? ' active' : '') + '" onclick="selectAction(' + item.id + ',\'' + key + '\')">' + statusLabel(key) + '</div>';
+                                }).join('') +
+                                '<div class="action-btn shot" onclick="takeShot(' + item.id + ')"><span data-ic="camera" data-sz="16" data-sw="1.8"></span></div>' +
+                            '</div>' +
+                            (item.images && item.images.length
+                                ? '<div class="images">' + item.images.map(function (img) { return '<div class="image">' + img + '</div>'; }).join('') + '</div>'
+                                : '') +
+                            (item.status === 'deduct' && item.reason ? '<div class="extra">减分原因：' + item.reason + '</div>' : '') +
+                            (item.status === 'fail' && item.reason ? '<div class="extra">问题描述：' + item.reason + '</div>' : '') +
+                        '</div>';
+                    }).join('')) +
+                '</div>';
+            });
+            document.getElementById('checkList').innerHTML = html || '<div class="empty">暂无匹配的点检项</div>';
+            if (window.hydrateIcons) hydrateIcons(document.getElementById('checkList'));
+            renderStats();
+        }
+
+        function statusLabel(key) {
+            return { deduct: '减分', pass: '合格', fail: '不合格', na: '不适用' }[key] || '';
+        }
+
+        function toggleGroup(index) {
+            groups[index].collapsed = !groups[index].collapsed;
+            renderList();
+        }
+
+        function findItem(id) {
+            var result = null;
+            groups.forEach(function (g) { g.list.forEach(function (i) { if (i.id === id) result = i; }); });
+            return result;
+        }
+
+        function selectAction(id, key) {
+            activeItem = findItem(id);
+            if (key === 'deduct') {
+                var el = document.getElementById('deductReason');
+                el.value = activeItem.reason || '未达到合格标准';
+                document.getElementById('deductCounter').textContent = el.value.length + '/200';
+                openMask('deductMask');
+                return;
+            }
+            if (key === 'fail') {
+                var f = document.getElementById('failReason');
+                f.value = activeItem.reason || '';
+                document.getElementById('failCounter').textContent = f.value.length + '/200';
+                openMask('failMask');
+                return;
+            }
+            activeItem.status = key;
+            activeItem.reason = '';
+            renderList();
+        }
+
+        function confirmDeduct() {
+            var reason = document.getElementById('deductReason').value.trim();
+            if (!reason) { UI.toast('请填写减分原因'); return; }
+            activeItem.status = 'deduct';
+            activeItem.reason = reason;
+            activeItem.images = ['截图'];
+            closeMask(null, 'deductMask');
+            renderList();
+        }
+
+        function confirmFail() {
+            var reason = document.getElementById('failReason').value.trim();
+            if (!reason) { UI.toast('请填写问题描述'); return; }
+            activeItem.status = 'fail';
+            activeItem.reason = reason;
+            activeItem.images = ['截图'];
+            closeMask(null, 'failMask');
+            renderList();
+        }
+
+        function takeShot(id) {
+            var item = findItem(id);
+            if (!item.images) item.images = [];
+            item.images.push('截图');
+            renderList();
+            UI.toast('已截取当前画面');
+        }
+
+        function openMask(id) {
+            if (id === 'changeMask') renderCameras();
+            if (id === 'linkMask') renderLinkCats();
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeMask(e, id) {
+            if (e && e.target && e.target.id !== id) return;
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function renderCameras() {
+            document.getElementById('cameraOptions').innerHTML = cameras.map(function (name) {
+                return '<div class="camera-option" onclick="switchCamera(\'' + name + '\')">' +
+                    '<span class="dot"></span><span class="name">' + name + '</span>' +
+                    '<span class="state">' + (name === currentCamera ? '当前' : '在线') + '</span>' +
+                '</div>';
+            }).join('');
+        }
+
+        function switchCamera(name) {
+            currentCamera = name;
+            document.getElementById('cameraName').textContent = name;
+            closeMask(null, 'changeMask');
+            UI.toast('已切换至' + name);
+        }
+
+        function renderLinkCats() {
+            document.getElementById('linkOptions').innerHTML = LINK_CATS.map(function (c) {
+                return '<div class="camera-option" onclick="toggleCat(\'' + c.key + '\')">' +
+                    '<span class="name">' + c.name + '</span><span class="state">' + c.count + ' 项</span>' +
+                    '<span style="color:' + (c.checked ? '#436fff' : '#c0c4cc') + ';font-weight:600">' + (c.checked ? '&#10003;' : '') + '</span>' +
+                '</div>';
+            }).join('');
+        }
+
+        function toggleCat(key) {
+            LINK_CATS.forEach(function (c) { if (c.key === key) c.checked = !c.checked; });
+            renderLinkCats();
+        }
+
+        function openLinkItems() {
+            openMask('linkMask');
+        }
+
+        function saveLinkItems() {
+            closeMask(null, 'linkMask');
+            UI.toast('关联点检项已更新');
+        }
+
+        function openResult() {
+            var items = allItems();
+            var checked = items.filter(function (i) { return !!i.status; }).length;
+            var pass = items.filter(function (i) { return i.status === 'pass'; }).length;
+            var fail = items.filter(function (i) { return i.status === 'fail'; }).length;
+            var na = items.filter(function (i) { return i.status === 'na'; }).length;
+            var unchecked = items.length - checked;
+            document.getElementById('resultChecked').textContent = '已检查' + checked + '/' + items.length + '项，耗时00:06';
+            document.getElementById('rPass').textContent = pass;
+            document.getElementById('rFail').textContent = fail;
+            document.getElementById('rNa').textContent = na;
+            document.getElementById('resultRed').textContent = '当前巡店有 ' + unchecked + ' 项未检查，未检查项将按合格计分';
+            openMask('resultMask');
+        }
+
+        function confirmSubmit() {
+            closeMask(null, 'resultMask');
+            UI.toast('巡店结果已提交');
+            setTimeout(function () { location.href = 'patrol-success.html?type=remote'; }, 700);
+        }
+
+        (function init() {
+            var match = /[?&]cameraName=([^&]*)/.exec(location.search);
+            if (match) {
+                currentCamera = decodeURIComponent(match[1]);
+                document.getElementById('cameraName').textContent = currentCamera;
+            }
+            var d = document.getElementById('deductReason');
+            d.addEventListener('input', function () {
+                document.getElementById('deductCounter').textContent = d.value.length + '/200';
+            });
+            var f = document.getElementById('failReason');
+            f.addEventListener('input', function () {
+                document.getElementById('failCounter').textContent = f.value.length + '/200';
+            });
+            renderList();
+        })();
+    </script>
+</body>
+</html>

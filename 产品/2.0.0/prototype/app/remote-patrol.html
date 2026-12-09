@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 远程巡店</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        .patrol-header-right { font-size: 14px; color: #ff6b35; cursor: pointer; }
+        .patrol-video-app { width: 100%; aspect-ratio: 16/9; background: #000; position: relative; display: flex; align-items: center; justify-content: center; }
+        .patrol-video-app .video-placeholder { color: #888; font-size: 14px; }
+        .patrol-video-app .video-toolbar { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 16px; }
+        .patrol-video-app .video-toolbar .tool-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.5); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; border: none; }
+        .patrol-progress-bar { background: #fff; padding: 12px 16px; border-bottom: 1px solid #f0f0f0; position: sticky; top: 48px; z-index: 50; }
+        .patrol-progress-top { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+        .patrol-progress-top .progress-score { color: #ff6b35; font-weight: 600; }
+        .patrol-progress-top .progress-counts { display: flex; gap: 12px; color: #999; }
+        .patrol-progress-top .progress-counts .unq { color: #ff4d4f; }
+        .patrol-progress-top .progress-counts .q { color: #52c41a; }
+        .patrol-progress-track { height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; }
+        .patrol-progress-fill { height: 100%; background: linear-gradient(90deg, #ff6b35, #ff8c5a); border-radius: 3px; transition: width 0.3s; }
+        .patrol-search { padding: 10px 16px; background: #fff; border-bottom: 1px solid #f0f0f0; }
+        .patrol-search input { width: 100%; padding: 8px 12px 8px 32px; border: 1px solid #e8e8e8; border-radius: 16px; font-size: 13px; background: #f5f5f5; }
+        .patrol-categories { padding: 0 16px 80px; }
+        .patrol-category-app { margin-bottom: 8px; }
+        .patrol-category-header-app { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+        .patrol-category-header-app .cat-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        .patrol-category-header-app .cat-progress { font-size: 12px; color: #999; }
+        .patrol-item-app { background: #fff; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+        .patrol-item-app .item-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .patrol-item-app .item-name { font-size: 14px; flex: 1; }
+        .patrol-item-app .item-name .last-unq { color: #ff4d4f; font-size: 11px; margin-left: 4px; border: 1px solid #ffa39e; padding: 0 4px; border-radius: 3px; }
+        .patrol-item-app .item-score { font-size: 13px; color: #ff6b35; }
+        .patrol-item-app .item-standard { font-size: 12px; color: #999; margin-bottom: 10px; line-height: 1.5; }
+        .patrol-item-app .item-actions { display: flex; align-items: center; gap: 8px; }
+        .patrol-item-app .item-actions .action-btn { flex: 1; height: 36px; border-radius: 18px; border: 1px solid #d9d9d9; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; transition: all 0.2s; background: #fff; }
+        .patrol-item-app .item-actions .action-btn.pass { background: #f6ffed; border-color: #52c41a; color: #52c41a; }
+        .patrol-item-app .item-actions .action-btn.fail { background: #fff2f0; border-color: #ff4d4f; color: #ff4d4f; }
+        .patrol-item-app .item-actions .action-btn.minus { background: #fffbe6; border-color: #faad14; color: #faad14; }
+        .patrol-item-app .item-actions .action-btn.na { background: #f5f5f5; border-color: #d9d9d9; color: #999; }
+        .patrol-item-app .item-actions .photo-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #d9d9d9; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #666; }
+        .patrol-item-app .item-photo-area { margin-top: 10px; }
+        .patrol-item-app .item-photo-area img { width: 100px; height: 75px; object-fit: cover; border-radius: 4px; }
+        .patrol-item-app .item-photo-area .photo-desc { font-size: 12px; color: #666; margin-top: 4px; }
+        .fixed-bottom-btn { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; padding: 12px 16px; background: #fff; border-top: 1px solid #f0f0f0; z-index: 100; }
+        .fixed-bottom-btn button { width: 100%; height: 44px; border-radius: 22px; background: linear-gradient(90deg, #ff6b35, #ff8c5a); color: #fff; font-size: 15px; font-weight: 600; border: none; }
+        .fixed-bottom-btn button:disabled { background: #ccc; }
+        .fixed-bottom-placeholder { height: 68px; }
+        .bottom-sheet-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s; }
+        .bottom-sheet-overlay.active { opacity: 1; visibility: visible; }
+        .bottom-sheet { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%); width: 100%; max-width: 430px; background: #fff; border-radius: 16px 16px 0 0; z-index: 1001; transition: transform 0.3s; max-height: 70vh; overflow: auto; }
+        .bottom-sheet-overlay.active .bottom-sheet { transform: translateX(-50%) translateY(0); }
+        .bottom-sheet .sheet-header { padding: 16px; border-bottom: 1px solid #f0f0f0; text-align: center; position: relative; }
+        .bottom-sheet .sheet-header .sheet-title { font-size: 16px; font-weight: 600; }
+        .bottom-sheet .sheet-header .sheet-close { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 20px; color: #999; cursor: pointer; }
+        .bottom-sheet .sheet-body { padding: 8px 0; }
+        .bottom-sheet .sheet-item { padding: 14px 16px; border-bottom: 1px solid #f5f5f5; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .bottom-sheet .sheet-item:last-child { border-bottom: none; }
+        .bottom-sheet .sheet-item .preset-num { width: 28px; height: 28px; border-radius: 50%; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #666; }
+        .issue-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .issue-modal-overlay.active { display: flex; }
+        .issue-modal { background: #fff; border-radius: 12px; width: 100%; max-width: 380px; overflow: hidden; }
+        .issue-modal .issue-header { padding: 16px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+        .issue-modal .issue-header .issue-title { font-size: 16px; font-weight: 600; }
+        .issue-modal .issue-header .issue-close { font-size: 20px; color: #999; cursor: pointer; }
+        .issue-modal .issue-body { padding: 16px; }
+        .issue-modal .issue-body textarea { width: 100%; min-height: 80px; padding: 10px; border: 1px solid #e8e8e8; border-radius: 8px; font-size: 14px; resize: vertical; }
+        .issue-modal .issue-footer { padding: 12px 16px; border-top: 1px solid #f0f0f0; display: flex; gap: 12px; }
+        .issue-modal .issue-footer button { flex: 1; height: 40px; border-radius: 20px; font-size: 14px; border: none; }
+        .issue-modal .issue-footer .btn-save { background: linear-gradient(90deg, #ff6b35, #ff8c5a); color: #fff; }
+        .issue-modal .issue-footer .btn-cancel { background: #f5f5f5; color: #666; }
+        /* 减分弹窗样式 */
+        .deduct-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .deduct-modal-overlay.active { display: flex; }
+        .deduct-modal { background: #fff; border-radius: 12px; width: 100%; max-width: 380px; overflow: hidden; }
+        .deduct-modal .deduct-header { padding: 16px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+        .deduct-modal .deduct-header .deduct-title { font-size: 16px; font-weight: 600; }
+        .deduct-modal .deduct-header .deduct-close { font-size: 20px; color: #999; cursor: pointer; }
+        .deduct-modal .deduct-body { padding: 16px; }
+        .deduct-modal .deduct-body .deduct-info { font-size: 14px; color: #333; margin-bottom: 16px; }
+        .deduct-modal .deduct-body .deduct-info .full-score { color: #ff6b35; font-weight: 600; }
+        .deduct-modal .deduct-body .score-options { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .deduct-modal .deduct-body .score-options .score-opt { min-width: 56px; height: 36px; border-radius: 18px; border: 1px solid #d9d9d9; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; transition: all 0.2s; background: #fff; }
+        .deduct-modal .deduct-body .score-options .score-opt.selected { background: #fffbe6; border-color: #faad14; color: #faad14; font-weight: 600; }
+        .deduct-modal .deduct-body textarea { width: 100%; min-height: 80px; padding: 10px; border: 1px solid #e8e8e8; border-radius: 8px; font-size: 14px; resize: vertical; }
+        .deduct-modal .deduct-footer { padding: 12px 16px; border-top: 1px solid #f0f0f0; display: flex; gap: 12px; }
+        .deduct-modal .deduct-footer button { flex: 1; height: 40px; border-radius: 20px; font-size: 14px; border: none; }
+        .deduct-modal .deduct-footer .btn-save { background: linear-gradient(90deg, #ff6b35, #ff8c5a); color: #fff; }
+        .deduct-modal .deduct-footer .btn-cancel { background: #f5f5f5; color: #666; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="app-header">
+            <div class="back-btn" onclick="goTo('remote-store-select.html')">←</div>
+            <div class="header-title" id="headerStoreName">远程巡店</div>
+            <div class="patrol-header-right" onclick="confirmSubmit()">提交</div>
+        </header>
+
+        <div class="patrol-video-app">
+            <div class="video-placeholder" id="videoStatus">实时视频画面</div>
+            <div class="video-toolbar">
+                <button class="tool-btn" onclick="togglePlay()" id="playBtn">⏸</button>
+                <button class="tool-btn" onclick="openPresetSheet()">🎥</button>
+                <button class="tool-btn" onclick="toggleSound()" id="soundBtn">🔊</button>
+            </div>
+        </div>
+
+        <div class="patrol-progress-bar">
+            <div class="patrol-progress-top">
+                <div>进度 <span id="progressCurrent">0</span>/<span id="progressTotal">20</span> · 得分 <span class="progress-score" id="currentScore">0</span>/<span id="totalScore">88</span></div>
+                <div class="progress-counts">
+                    <span>减分<span id="minusCount">0</span></span>
+                    <span>不适用<span id="naCount">0</span></span>
+                    <span class="unq">不合格<span id="unqCount">0</span></span>
+                    <span class="q">合格<span id="qCount">0</span></span>
+                </div>
+            </div>
+            <div class="patrol-progress-track">
+                <div class="patrol-progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+            <div style="text-align:right;font-size:12px;color:#999;margin-top:4px;">时长 <span id="timer">00:00</span></div>
+        </div>
+
+        <div class="patrol-search" style="position:relative;">
+            <span style="position:absolute;left:26px;top:50%;transform:translateY(-50%);color:#999;font-size:13px;">🔍</span>
+            <input type="text" id="itemSearch" placeholder="按点检项名称搜索" oninput="filterItems()">
+        </div>
+
+        <main class="app-content patrol-categories" id="categoriesContainer">
+            <!-- 动态渲染 -->
+        </main>
+
+        <div class="fixed-bottom-placeholder"></div>
+        <div class="fixed-bottom-btn">
+            <button onclick="confirmSubmit()">提交巡店结果</button>
+        </div>
+    </div>
+
+    <!-- 预置位底部弹出菜单 -->
+    <div class="bottom-sheet-overlay" id="presetOverlay" onclick="closePresetSheet()">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <span class="sheet-title">选择预置位</span>
+                <span class="sheet-close" onclick="closePresetSheet()">✕</span>
+            </div>
+            <div class="sheet-body" id="presetList">
+                <!-- 动态渲染 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 问题标注弹窗 -->
+    <div class="issue-modal-overlay" id="issueOverlay">
+        <div class="issue-modal">
+            <div class="issue-header">
+                <span class="issue-title">问题标注</span>
+                <span class="issue-close" onclick="closeIssueModal()">✕</span>
+            </div>
+            <div class="issue-body">
+                <textarea id="issueDesc" placeholder="请输入问题描述..."></textarea>
+            </div>
+            <div class="issue-footer">
+                <button class="btn-cancel" onclick="closeIssueModal()">取消</button>
+                <button class="btn-save" onclick="saveIssue()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提交确认弹窗 -->
+    <div class="modal-overlay" id="submitModal" onclick="closeSubmitModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title">确认提交</span>
+                <span class="modal-close" onclick="closeSubmitModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="submit-stats" id="submitStats"></div>
+                <p style="color:#999;font-size:13px;margin-top:12px;">提交后可在巡店记录中为不合格项创建工单</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeSubmitModal()">继续巡店</button>
+                <button class="btn btn-primary" onclick="doSubmit()">确认提交</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 减分弹窗 -->
+    <div class="deduct-modal-overlay" id="deductOverlay">
+        <div class="deduct-modal">
+            <div class="deduct-header">
+                <span class="deduct-title">减分</span>
+                <span class="deduct-close" onclick="closeDeductModal()">✕</span>
+            </div>
+            <div class="deduct-body">
+                <div class="deduct-info">满分 <span class="full-score" id="deductFullScore">0</span> 分，请选择扣分</div>
+                <div class="score-options" id="deductOptions"></div>
+                <textarea id="deductReason" placeholder="请填写减分原因（必填）"></textarea>
+            </div>
+            <div class="deduct-footer">
+                <button class="btn-cancel" onclick="closeDeductModal()">取消</button>
+                <button class="btn-save" onclick="saveDeduct()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script>
+        const store = MockData.stores[0];
+        const template = MockData.inspectionTemplates[0];
+        let results = {};
+        let timerInterval;
+        let seconds = 0;
+        let currentItemId = null;
+        let isPlaying = true;
+        let isSoundOn = true;
+
+        function init() {
+            document.getElementById('headerStoreName').textContent = store ? store.name : '远程巡店';
+            document.getElementById('progressTotal').textContent = template.itemCount;
+            document.getElementById('totalScore').textContent = template.totalScore;
+            renderCategories();
+            renderPresets();
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+                const s = String(seconds % 60).padStart(2, '0');
+                document.getElementById('timer').textContent = m + ':' + s;
+            }, 1000);
+        }
+
+        function renderPresets() {
+            const list = document.getElementById('presetList');
+            if (!store || !store.devices || !store.devices[0] || !store.devices[0].presetPositions) {
+                list.innerHTML = '<div class="sheet-item">暂无预置位</div>';
+                return;
+            }
+            const presets = store.devices[0].presetPositions;
+            let html = '';
+            presets.forEach((p, idx) => {
+                html += `<div class="sheet-item" onclick="switchPreset('${p.name}')">
+                    <div class="preset-num">${idx + 1}</div>
+                    <span>${p.name}</span>
+                </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoriesContainer');
+            const keyword = document.getElementById('itemSearch') ? document.getElementById('itemSearch').value.trim().toLowerCase() : '';
+            let html = '';
+            template.categories.forEach(cat => {
+                const items = cat.items.filter(i => i.name.toLowerCase().includes(keyword));
+                if (keyword && items.length === 0) return;
+                const catTotal = cat.items.length;
+                const catDone = cat.items.filter(i => results[i.id]).length;
+                html += `<div class="patrol-category-app">
+                    <div class="patrol-category-header-app">
+                        <div class="cat-name">${cat.icon || ''} ${cat.name}</div>
+                        <div class="cat-progress">${catDone}/${catTotal}</div>
+                    </div>`;
+                (keyword ? items : cat.items).forEach(item => {
+                    const res = results[item.id];
+                    html += `<div class="patrol-item-app">
+                        <div class="item-header">
+                            <div class="item-name">${item.name}${item.lastUnqualified ? '<span class="last-unq">上次不合格</span>' : ''}</div>
+                            <div class="item-score">${item.score}分</div>
+                        </div>
+                        <div class="item-standard">${item.standard}</div>
+                        <div class="item-actions">
+                            <button class="action-btn minus ${res && res.status==='minus'?'active':''}" onclick="openDeduct('${item.id}')">减分</button>
+                            <button class="action-btn pass ${res && res.status==='qualified'?'active':''}" onclick="setResult('${item.id}','qualified')">合格</button>
+                            <button class="action-btn fail ${res && res.status==='unqualified'?'active':''}" onclick="openIssue('${item.id}')">不合格</button>
+                            <button class="action-btn na ${res && res.status==='not_applicable'?'active':''}" onclick="setResult('${item.id}','not_applicable')">不适用</button>
+                            <button class="photo-btn" onclick="takePhoto('${item.id}')">📷</button>
+                        </div>
+                        ${res && res.photo ? `<div class="item-photo-area"><img src="${res.photo}"><div class="photo-desc">${res.remark || ''}</div></div>` : ''}
+                    </div>`;
+                });
+                html += `</div>`;
+            });
+            container.innerHTML = html || '<div class="empty-state"><div class="icon">🔍</div><div class="text">无匹配点检项</div></div>';
+            updateProgress();
+        }
+
+        function setResult(itemId, status) {
+            const item = template.categories.flatMap(c => c.items).find(i => i.id === itemId);
+            let score = 0;
+            if (status === 'qualified') score = item.score;
+            else if (status === 'not_applicable') score = 0;
+            const existing = results[itemId] || {};
+            results[itemId] = { ...existing, status, score, remark: existing.remark || '', photo: existing.photo || '' };
+            renderCategories();
+        }
+
+        // 减分弹窗相关
+        let deductItemId = null;
+        let selectedDeductScore = 0;
+
+        function openDeduct(itemId) {
+            deductItemId = itemId;
+            selectedDeductScore = 0;
+            const item = template.categories.flatMap(c => c.items).find(i => i.id === itemId);
+            document.getElementById('deductFullScore').textContent = item.score;
+            document.getElementById('deductReason').value = results[itemId]?.remark || '';
+            // 生成扣分选项（1到满分，步长1）
+            const optionsHtml = [];
+            for (let i = 1; i <= item.score; i++) {
+                optionsHtml.push(`<div class="score-opt" onclick="selectDeductScore(${i}, this)">-${i}分</div>`);
+            }
+            document.getElementById('deductOptions').innerHTML = optionsHtml.join('');
+            document.getElementById('deductOverlay').classList.add('active');
+        }
+
+        function selectDeductScore(score, el) {
+            selectedDeductScore = score;
+            document.querySelectorAll('#deductOptions .score-opt').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function closeDeductModal() {
+            document.getElementById('deductOverlay').classList.remove('active');
+            deductItemId = null;
+            selectedDeductScore = 0;
+        }
+
+        function saveDeduct() {
+            if (!deductItemId) return;
+            if (selectedDeductScore === 0) { showToast('请选择扣分'); return; }
+            const reason = document.getElementById('deductReason').value.trim();
+            if (!reason) { showToast('请填写减分原因'); return; }
+            const item = template.categories.flatMap(c => c.items).find(i => i.id === deductItemId);
+            const finalScore = Math.max(0, item.score - selectedDeductScore);
+            const existing = results[deductItemId] || {};
+            results[deductItemId] = { ...existing, status: 'minus', score: finalScore, remark: reason, deductScore: selectedDeductScore, photo: existing.photo || '' };
+            closeDeductModal();
+            renderCategories();
+        }
+
+        function openIssue(itemId) {
+            currentItemId = itemId;
+            document.getElementById('issueDesc').value = results[itemId]?.remark || '';
+            document.getElementById('issueOverlay').classList.add('active');
+        }
+
+        function closeIssueModal() {
+            document.getElementById('issueOverlay').classList.remove('active');
+            currentItemId = null;
+        }
+
+        function saveIssue() {
+            if (!currentItemId) return;
+            const desc = document.getElementById('issueDesc').value.trim();
+            const item = template.categories.flatMap(c => c.items).find(i => i.id === currentItemId);
+            const existing = results[currentItemId] || {};
+            results[currentItemId] = { ...existing, status: 'unqualified', score: 0, remark: desc || '不合格', photo: existing.photo || '' };
+            closeIssueModal();
+            renderCategories();
+        }
+
+        function takePhoto(itemId) {
+            const demoImg = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiPueUqOaIt+WkjeWKoOiHquWumuS5ie+8jOS9nOWbvjwvdGV4dD48L3N2Zz4=';
+            const existing = results[itemId] || {};
+            results[itemId] = { ...existing, photo: demoImg };
+            renderCategories();
+            showToast('照片已保存');
+        }
+
+        function updateProgress() {
+            const allItems = template.categories.flatMap(c => c.items);
+            const done = Object.keys(results).length;
+            const qualified = Object.values(results).filter(r => r.status === 'qualified').length;
+            const minus = Object.values(results).filter(r => r.status === 'minus').length;
+            const unqualified = Object.values(results).filter(r => r.status === 'unqualified').length;
+            const na = Object.values(results).filter(r => r.status === 'not_applicable').length;
+            const score = Object.values(results).reduce((sum, r) => sum + r.score, 0);
+            document.getElementById('progressCurrent').textContent = done;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('minusCount').textContent = minus;
+            document.getElementById('naCount').textContent = na;
+            document.getElementById('unqCount').textContent = unqualified;
+            document.getElementById('qCount').textContent = qualified;
+            const pct = allItems.length ? (done / allItems.length) * 100 : 0;
+            document.getElementById('progressFill').style.width = pct + '%';
+        }
+
+        function filterItems() {
+            renderCategories();
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            document.getElementById('playBtn').textContent = isPlaying ? '⏸' : '▶';
+            document.getElementById('videoStatus').textContent = isPlaying ? '实时视频画面' : '视频已暂停';
+        }
+
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            document.getElementById('soundBtn').textContent = isSoundOn ? '🔊' : '🔇';
+        }
+
+        function openPresetSheet() {
+            document.getElementById('presetOverlay').classList.add('active');
+        }
+
+        function closePresetSheet() {
+            document.getElementById('presetOverlay').classList.remove('active');
+        }
+
+        function switchPreset(name) {
+            showToast('已切换至：' + name);
+            closePresetSheet();
+        }
+
+        /* ===== 提交确认 ===== */
+
+        function confirmSubmit() {
+            const done = Object.keys(results).length;
+            if (done === 0) {
+                showToast('请先检查至少一项');
+                return;
+            }
+            renderSubmitStats();
+            document.getElementById('submitModal').classList.add('active');
+        }
+
+        function renderSubmitStats() {
+            const allItems = template.categories.flatMap(c => c.items);
+            const doneItems = Object.keys(results);
+            const qualified = Object.values(results).filter(r => r.status === 'qualified').length;
+            const unqualified = Object.values(results).filter(r => r.status === 'unqualified').length;
+            const na = Object.values(results).filter(r => r.status === 'not_applicable').length;
+            const score = Object.values(results).reduce((sum, r) => sum + r.score, 0);
+            const totalScore = doneItems.reduce((sum, id) => {
+                const item = allItems.find(i => i.id === id);
+                return sum + (item ? item.score : 0);
+            }, 0);
+            const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+            const s = String(seconds % 60).padStart(2, '0');
+
+            document.getElementById('submitStats').innerHTML = `
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                    <span>已检查 ${doneItems.length}/${allItems.length} 项</span>
+                    <span>耗时 ${m}:${s}</span>
+                </div>
+                <div style="display:flex;justify-content:space-around;">
+                    <div style="text-align:center;">
+                        <div style="font-size:24px;font-weight:600;color:#52c41a;">${qualified}</div>
+                        <div style="font-size:12px;color:#999;">合格</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="font-size:24px;font-weight:600;color:#ff4d4f;">${unqualified}</div>
+                        <div style="font-size:12px;color:#999;">不合格</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="font-size:24px;font-weight:600;color:#999;">${na}</div>
+                        <div style="font-size:12px;color:#999;">不适用</div>
+                    </div>
+                </div>
+                <div style="text-align:center;margin-top:12px;">
+                    <span style="font-size:18px;font-weight:600;color:#ff6b35;">得分 ${score}/${totalScore}</span>
+                </div>
+            `;
+        }
+
+        function closeSubmitModal(e) {
+            if (e && e.target !== e.currentTarget && !e.target.classList.contains('modal-close') && e.target.tagName !== 'BUTTON') return;
+            document.getElementById('submitModal').classList.remove('active');
+        }
+
+        function doSubmit() {
+            const recordId = 'r' + Date.now();
+            const allItems = template.categories.flatMap(c => c.items);
+            const doneItems = Object.keys(results);
+            const qualified = Object.values(results).filter(r => r.status === 'qualified').length;
+            const unqualified = Object.values(results).filter(r => r.status === 'unqualified').length;
+            const na = Object.values(results).filter(r => r.status === 'not_applicable').length;
+            const score = Object.values(results).reduce((sum, r) => sum + r.score, 0);
+            const totalScore = doneItems.reduce((sum, id) => {
+                const item = allItems.find(i => i.id === id);
+                return sum + (item ? item.score : 0);
+            }, 0);
+            const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+            const s = String(seconds % 60).padStart(2, '0');
+
+            // 生成分类得分数据
+            const categoryScores = template.categories.map(cat => {
+                const catItems = cat.items || [];
+                const catDoneItems = catItems.filter(it => results[it.id]);
+                const catScore = catDoneItems.reduce((sum, it) => sum + (results[it.id]?.score || 0), 0);
+                const catTotalScore = catDoneItems.reduce((sum, it) => sum + it.score, 0);
+                return {
+                    name: cat.name,
+                    score: catScore,
+                    totalScore: catTotalScore,
+                    percent: catTotalScore > 0 ? Math.round(catScore / catTotalScore * 100) : 0
+                };
+            });
+
+            // 生成点检项结果数据
+            const itemResults = allItems.map(item => {
+                const r = results[item.id];
+                if (r) {
+                    return {
+                        itemId: item.id,
+                        name: item.name,
+                        standard: item.standard || '',
+                        status: r.status,
+                        score: r.score,
+                        photo: r.photo || '',
+                        remark: r.remark || '',
+                        workOrderId: r.workOrderId || null
+                    };
+                }
+                return {
+                    itemId: item.id,
+                    name: item.name,
+                    standard: item.standard || '',
+                    status: 'qualified',
+                    score: item.score,
+                    photo: '',
+                    remark: '',
+                    workOrderId: null
+                };
+            });
+
+            const recordData = {
+                id: recordId,
+                recordId: recordId,
+                type: 'remote',
+                storeId: store ? store.id : '',
+                storeName: store ? store.name : '',
+                inspectorId: MockData.currentUser.id,
+                inspectorName: MockData.currentUser.name,
+                score: score,
+                totalScore: totalScore,
+                duration: m + ':' + s,
+                qualifiedCount: qualified,
+                unqualifiedCount: unqualified,
+                notApplicableCount: na,
+                checkedCount: doneItems.length,
+                totalCount: allItems.length,
+                categoryScores: categoryScores,
+                itemResults: itemResults,
+                summary: '',
+                createdOrderIds: []
+            };
+
+            let records = JSON.parse(localStorage.getItem('inspectionRecords') || 'null') || [...MockData.inspectionRecords];
+            records.unshift(recordData);
+            localStorage.setItem('inspectionRecords', JSON.stringify(records));
+
+            localStorage.setItem('lastPatrolResult', JSON.stringify(recordData));
+            closeSubmitModal();
+            window.location.href = 'patrol-success.html';
+        }
+
+        function goTo(page) {
+            window.location.href = page;
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.8); color: #fff; padding: 12px 24px;
+                border-radius: 8px; font-size: 14px; z-index: 10000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        init();
+    </script>
+</body>
+</html>

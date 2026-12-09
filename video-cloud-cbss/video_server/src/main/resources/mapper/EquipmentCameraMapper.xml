@@ -1,0 +1,841 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.EquipmentCameraMapper">
+
+    <update id="updateStatus">
+        <foreach collection="list" item="item" index="index" separator=";">
+            UPDATE equipment_camera
+            SET
+            online = #{item.status}
+            WHERE
+            channel_id = #{item.channelId}
+            and
+            device_id =#{item.deviceId}
+            and
+            delete_status = 0
+        </foreach>
+    </update>
+
+    <update id="batchUpdateAudioEnabled">
+        UPDATE equipment_camera
+        SET audio_enabled = CASE
+        <foreach collection="list" item="item" separator=" ">
+            WHEN device_id = #{item.deviceId} AND channel_id = #{item.channelId}
+            THEN #{item.audioEnabled}
+        </foreach>
+        END
+        WHERE delete_status = 0
+          AND (device_id, channel_id) IN
+        <foreach collection="list" item="item" separator="," open="(" close=")">
+            (#{item.deviceId}, #{item.channelId})
+        </foreach>
+    </update>
+
+    <select id="getDeviceCountByAreaCode" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT device_id) AS unique_device_count
+        FROM equipment_camera
+        WHERE device_id LIKE CONCAT(#{areaCode}, '%')
+    </select>
+
+    <select id="getEquipmentByDeviceId" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT *
+        FROM equipment_camera
+        WHERE device_id = #{deviceId}
+          and delete_status = 0
+            limit 1
+    </select>
+
+    <select id="getEquipmentByDeviceIdChannlId" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT *
+        FROM equipment_camera
+        WHERE device_id = #{deviceId}
+          and channel_id = #{channelId}
+          and delete_status = 0
+            limit 1
+    </select>
+
+    <select id="getEquipmentByMacChannlId" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT *
+        FROM equipment_camera
+        WHERE mac_address = #{mac}
+          and channel_id = #{channelId}
+          and delete_status = 0
+            limit 1
+    </select>
+
+    <select id="getEquipmentByChannlId" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT *
+        FROM equipment_camera
+        WHERE channel_id = #{channelId}
+          and delete_status = 0
+            limit 1
+    </select>
+
+    <select id="getLastChannelNum" resultType="java.lang.Integer">
+        select ifnull(max(channel_sort), 0)
+        from equipment_camera
+        where device_id = #{deviceId}
+    </select>
+
+    <select id="getMaxLocalPortByUserId" resultType="java.lang.Integer">
+        SELECT IFNULL(MAX(CAST(local_port AS UNSIGNED)), 0) AS max_port
+        FROM equipment_camera
+        WHERE user_id = #{userId}
+          AND delete_status = 0
+          AND local_port IS NOT NULL
+          AND local_port != ''
+          AND local_port REGEXP '^[0-9]+$'
+    </select>
+
+    <select id="videoList" resultType="com.unicom.video_server.vo.EquipmentCameraVO">
+        SELECT
+        id, name, online,audio_enabled,keepalive_time,resource_id,channel_id,device_id,reg_status,snapshot,snapshot_time,share_status
+        FROM equipment_camera ve
+        where ve.delete_status = 0
+        <if test=" userId != null and userId != 0 ">
+            and user_id = #{userId}
+        </if>
+        <if test=" name != null ">
+            and ve.name like CONCAT('%',#{name},'%')
+        </if>
+        ORDER BY ve.create_time
+    </select>
+
+    <select id="videoPage" resultType="com.unicom.video_server.vo.EquipmentCameraVO">
+        SELECT
+        ve.id, ve.name, ve.online,ve.audio_enabled,ve.keepalive_time,ve.resource_id,ve.channel_id,ve.device_id,ve.share_status,
+        rpt.cloud_record_days,
+        ras.name scene
+        FROM equipment_camera ve
+        left join
+        resource_package rp on rp.id = ve.resource_id
+        left JOIN resource_package_type rpt on rp.resource_type_id = rpt.id
+        left JOIN resource_scene ras on (ras.id = rpt.scene_id and ras.delete_status = 0)
+        where rp.delete_status =0
+        and rpt.delete_status = 0
+        and ve.delete_status = 0
+        <if test=" userId != null and userId != 0 ">
+            and ve.user_id = #{userId}
+        </if>
+        <if test=" name != null ">
+            and ve.name like CONCAT('%',#{name},'%')
+        </if>
+        ORDER BY ve.create_time
+    </select>
+
+
+    <select id="getDeviceListByUserId" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT *
+        FROM equipment_camera
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="getExistDeviceCountInCurUser" resultType="java.lang.Integer">
+        SELECT count(1) as existDeviceCount
+        FROM equipment_camera
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="isChannelIdExisted" resultType="java.lang.Boolean">
+        SELECT
+            COUNT(1)
+        FROM
+            equipment_camera
+        WHERE
+            channel_id = #{channelId}
+        AND
+            delete_status = 0
+    </select>
+
+    <select id="isDeviceIdExisted" resultType="java.lang.Boolean">
+        SELECT
+            COUNT(1)
+        FROM
+            equipment_camera
+        WHERE
+            device_id = #{deviceId}
+          AND
+            delete_status = 0
+    </select>
+
+    <select id="getDeviceInfoByMacAddress" resultType="com.unicom.video_server.vo.EquipmentCameraInfoVO">
+        SELECT
+            ec.share_status,
+            ec.name,
+            ec.device_id,
+            ec.online,
+            ec.audio_enabled,
+            ec.resource_id,
+            ec.keepalive_time,
+            rpt.cloud_record_days as cloudRecordSaveDays,
+            ras.name as algorithmSceneName
+        from equipment_camera ec
+                 LEFT JOIN resource_package rp
+                           on ec.resource_id = rp.id
+                 LEFT JOIN resource_package_type rpt
+                           on rp.resource_type_id = rpt.id
+                 LEFT JOIN resource_scene ras
+                           on rpt.scene_id = ras.id
+        where
+            ec.mac_address = #{macAddress}
+    </select>
+
+    <select id="getDevice" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT *
+        FROM equipment_camera
+        WHERE
+            device_id = #{deviceId}
+          AND
+            channel_id = #{channelId}
+          AND
+            delete_status = 0
+    </select>
+
+    <select id="getDeviceInfo" resultType="com.unicom.video_server.vo.EquipmentCameraInfoVO">
+        SELECT ec.id,
+               ec.share_status,
+               ec.name,
+               ec.device_id,
+               ec.mac_address,
+               CASE
+                   WHEN ec.online = 2 AND ec.reg_status = 1 THEN 4
+                   ELSE ec.online
+                   END AS online,
+               ec.audio_enabled,
+               ec.resource_id,
+               ec.keepalive_time,
+               rpt.cloud_record_days as cloudRecordSaveDays,
+               ras.name              as algorithmSceneName,
+               ec.channel_id,
+               ec.channel_sort,
+               ec.is_meituan,
+               ec.credit_code,
+               ec.taobao_credit_code,
+               ec.device_desc,
+               rp.mei_tuan,
+               ec.bind_time,
+               ec.access_method,
+               CASE
+                   WHEN ras.id = 2 THEN TRUE
+                   ELSE FALSE
+                   END as push_mclz,
+               ec.push_status,
+               ec.reminder
+        from equipment_camera ec
+                 LEFT JOIN resource_package rp
+                           on ec.resource_id = rp.id
+                 LEFT JOIN resource_package_type rpt
+                           on rp.resource_type_id = rpt.id
+                 LEFT JOIN resource_scene ras
+                           on rpt.scene_id = ras.id
+        where ec.id = #{videoId}
+          and ec.delete_status = 0
+    </select>
+
+
+    <select id="queryVideoEquipmentCount" resultType="com.unicom.video_server.vo.DeviceCountVO">
+        SELECT ifnull(COUNT(1), 0) as count,
+               ifnull(COUNT(case when online = 1 then 1 end), 0)  as onlineCount
+        FROM equipment_camera ec
+            LEFT JOIN sys_user su ON ec.user_id = su.id
+        where ec.delete_status = 0 and ec.platform_id = 1 AND su.delete_status = 0
+    </select>
+
+    <select id="queryVideoEquipmentCountByRegion" resultType="com.unicom.video_server.vo.DeviceCountVO">
+        SELECT ifnull(COUNT(1), 0)                                                       AS count,
+               ifnull(COUNT(case when ec.online = 1 then 1 end), 0)                      AS onlineCount
+        FROM equipment_camera ec
+                 LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE ec.delete_status = 0
+          AND ec.platform_id = 1
+          AND su.delete_status = 0
+          <if test="!isCountyAccount">
+              AND LEFT(ec.area_code, 4) = LEFT(#{regionId}, 4)
+          </if>
+          <if test="isCountyAccount">
+              AND ec.area_code = #{regionId}
+          </if>
+    </select>
+
+    <resultMap id="pageDeviceTrans" type="com.unicom.video_server.vo.PageDeviceVO">
+        <result property="shareStatus" column="share_status"/>
+        <result property="meituanPushStatus" column="is_meituan"/>
+        <result property="taobaoPushStatus" column="is_taobao"/>
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="deviceId" column="device_id"/>
+        <result property="serialNumber" column="serial_number"/>
+        <result property="name" column="name"/>
+        <result property="regionId" column="region_id"/>
+        <result property="username" column="username"/>
+        <result property="enterpriseName" column="enterprise_name"/>
+        <result property="online" column="online"/>
+        <result property="audioEnabled" column="audio_enabled"/>
+        <result property="resource" column="resource"/>
+        <result property="createTime" column="create_time"/>
+        <collection property="deviceDept" column="{regionId = region_id}" select="getFullPath" ofType="string"/>
+    </resultMap>
+
+    <!-- 企业名称仅取当前已推送市监局设备的成功推送记录，缺失时返回空。 -->
+    <sql id="deviceEnterpriseName">
+        CASE WHEN ec.push_status = 1 THEN
+            (SELECT dpt.enterprise_name
+             FROM mclz_device_push_task_trace dpt
+             WHERE dpt.equipment_camera_id = ec.id
+               AND dpt.task_status = 2
+               AND dpt.enterprise_name IS NOT NULL
+               AND dpt.enterprise_name &lt;&gt; ''
+             ORDER BY dpt.id DESC
+             LIMIT 1)
+        END AS enterprise_name,
+    </sql>
+    <sql id="deviceProductFilter">
+        <choose>
+            <when test="resourceTypeIds != null and resourceTypeIds.size() > 0">
+                AND (
+                    EXISTS (SELECT 1 FROM resource_package cloud
+                            JOIN resource_package_type product ON product.id = cloud.resource_type_id AND product.delete_status = 0
+                            WHERE cloud.id = ec.resource_id AND cloud.delete_status = 0 AND cloud.resource_type = 1
+                              AND cloud.resource_type_id IN
+                              <foreach collection="resourceTypeIds" item="typeId" open="(" separator="," close=")">#{typeId}</foreach>)
+                    OR EXISTS (SELECT 1 FROM device_resource dr
+                               JOIN resource_package bound ON bound.id = dr.resource_id AND bound.delete_status = 0
+                               JOIN resource_package_type product ON product.id = bound.resource_type_id AND product.delete_status = 0
+                               WHERE dr.equipment_id = ec.id AND dr.delete_status = 0 AND bound.resource_type IN (2, 3)
+                                 AND (dr.resource_type_id = bound.resource_type_id OR (bound.resource_type = 3 AND dr.resource_type_id IS NULL))
+                                 AND bound.resource_type_id IN
+                                 <foreach collection="resourceTypeIds" item="typeId" open="(" separator="," close=")">#{typeId}</foreach>)
+                )
+            </when>
+            <otherwise>
+                <if test="resource != null and resource != ''">
+                    AND CONCAT(rpt.cloud_record_days,'天云存储', IF(ras.name IS NOT NULL and ras.delete_status = 0, CONCAT('，', ras.name), '')) LIKE CONCAT('%',#{resource},'%')
+                </if>
+            </otherwise>
+        </choose>
+    </sql>
+    <sql id="deviceAuthorizedRegion">
+        <if test="regionId != null and regionId != '' and !isCountyAccount">
+            AND ec.area_code LIKE CONCAT(#{regionId}, '%')
+            AND su.region_id LIKE CONCAT(#{regionId}, '%')
+        </if>
+        <if test="regionId != null and regionId != '' and isCountyAccount">
+            AND ec.area_code = #{regionId} AND su.region_id = #{regionId}
+        </if>
+    </sql>
+
+    <sql id="deviceListColumnsAndJoins">
+            ec.share_status,
+            <include refid="deviceEnterpriseName"/>
+            ec.id,
+            ec.device_id,
+            ec.channel_id,
+            ec.mac_address,
+            (SELECT MAX(coi2.serial_number) FROM cbss_order_info coi2 WHERE coi2.user_id_cbss = rp.user_id_cbss) AS serial_number,
+            ec.user_id,
+            ec.name,
+            ec.area_code as region_id,
+            su.username ,
+            CASE
+                WHEN ec.online = 2 AND ec.reg_status = 1 THEN 4
+                ELSE ec.online
+            END AS online,
+            ec.audio_enabled,
+            CONCAT(rpt.cloud_record_days,'天云存储', IF(ras.name IS NOT NULL and ras.delete_status = 0, CONCAT('，', ras.name)  , '') ) as resource ,
+            ec.create_time,
+            ec.is_taobao,
+            ec.is_meituan,
+            ec.push_status as mclz_push_status,
+            CASE
+            WHEN rp.id IS NOT NULL AND rp.resource_type = 1
+                AND EXISTS (SELECT 1 FROM resource_package rp2 WHERE rp2.user_id = ec.user_id AND rp2.resource_type = 3 AND rp2.delete_status = 0)
+            THEN TRUE
+            ELSE FALSE
+            END as push_mclz
+            FROM equipment_camera ec
+            LEFT JOIN sys_user su  ON ec.user_id = su.id
+            LEFT JOIN resource_package rp on (rp.id = ec.resource_id and rp.delete_status = 0 )
+            LEFT JOIN resource_package_type rpt on rp.resource_type_id = rpt.id
+            LEFT JOIN resource_scene ras on ras.id = rpt.scene_id
+    </sql>
+
+    <select id="listDeviceByIds" resultMap="pageDeviceTrans">
+        SELECT
+        <include refid="deviceListColumnsAndJoins"/>
+        WHERE ec.delete_status = 0
+        <choose>
+            <when test="deviceIds != null and deviceIds.size() > 0">
+                AND ec.id IN
+                <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">#{deviceId}</foreach>
+            </when>
+            <otherwise>AND 1 = 0</otherwise>
+        </choose>
+    </select>
+
+    <select id="pageDevice" resultMap="pageDeviceTrans">
+        SELECT
+        <include refid="deviceListColumnsAndJoins"/>
+        <where>
+            ec.delete_status = 0 and su.delete_status = 0 and ec.platform_id = 1
+            <include refid="deviceAuthorizedRegion"/>
+            <if test="deviceId!= null and deviceId != '' ">
+                and ec.device_id like CONCAT('%',#{deviceId},'%')
+            </if>
+            <if test="channelId!= null and channelId != '' ">
+                and ec.channel_id like CONCAT('%',#{channelId},'%')
+            </if>
+            <if test="macAddress!= null and macAddress != '' ">
+                and ec.mac_address like CONCAT('%',#{macAddress},'%')
+            </if>
+
+            <if test="serialNumber!= null and serialNumber != '' ">
+                and (SELECT MAX(coi2.serial_number) FROM cbss_order_info coi2 WHERE coi2.user_id_cbss = rp.user_id_cbss) like CONCAT('%',#{serialNumber},'%')
+            </if>
+
+            <if test="username != null and username !=''">
+                and su.username like CONCAT('%',#{username},'%')
+            </if>
+
+            <if test="online != null ">
+                and ec.online = #{online}
+            </if>
+            <include refid="deviceProductFilter"/>
+            <if test="regionIds!= null and regionIds.size() > 0 ">
+                and ec.area_code in
+                <foreach item="regionId" collection="regionIds" open="(" separator="," close=")">
+                    #{regionId}
+                </foreach>
+            </if>
+            <if test="userId != null">
+                and su.id = #{userId}
+            </if>
+
+        </where>
+        order by ec.create_time desc, ec.id desc
+    </select>
+
+    <select id="listDeviceForExport" resultType="com.unicom.video_server.vo.PageDeviceVO">
+        SELECT DISTINCT
+            ec.share_status,
+            <include refid="deviceEnterpriseName"/>
+            ec.id,
+            ec.device_id,
+            ec.channel_id AS channelId,
+            ec.mac_address AS macAddress,
+            (SELECT MAX(coi2.serial_number) FROM cbss_order_info coi2 WHERE coi2.user_id_cbss = rp.user_id_cbss) AS serialNumber,
+            ec.user_id,
+            ec.name,
+            ec.area_code as region_id,
+            AES_DECRYPT(
+            FROM_BASE64(su.username),
+            UNHEX(HEX(#{aesKey}))) as username,
+            CASE
+                WHEN ec.online = 2 AND ec.reg_status = 1 THEN 4
+                ELSE ec.online
+            END AS online,
+            CONCAT(rpt.cloud_record_days,'天云存储', IF(ras.name IS NOT NULL and ras.delete_status = 0, CONCAT('，', ras.name)  , '') ) as resource ,
+            ec.create_time,
+            ec.is_taobao as taobao_push_status,
+            ec.is_meituan as meituan_push_status,
+            ec.push_status as mclz_push_status,
+            CASE
+            WHEN rp.id IS NOT NULL AND rp.resource_type = 1
+                AND EXISTS (SELECT 1 FROM resource_package rp2 WHERE rp2.user_id = ec.user_id AND rp2.resource_type = 3 AND rp2.delete_status = 0)
+            THEN TRUE
+            ELSE FALSE
+            END as push_mclz,
+            dpm.lic_no as lic_no,
+            ec.credit_code as credit_code,
+            ec.taobao_credit_code as taobao_credit_code
+            FROM equipment_camera ec
+            LEFT JOIN sys_user su  ON ec.user_id = su.id
+            LEFT JOIN resource_package rp on (rp.id = ec.resource_id and rp.delete_status = 0 )
+            LEFT JOIN resource_package_type rpt on rp.resource_type_id = rpt.id
+            LEFT JOIN resource_scene ras on ras.id = rpt.scene_id
+            LEFT JOIN mclz_device_push_mapping dpm on (dpm.internal_device_id = ec.id and dpm.platform_type = '00' and dpm.is_deleted = 0)
+        <where>
+            ec.delete_status = 0 and su.delete_status = 0 and ec.platform_id = 1
+            <include refid="deviceAuthorizedRegion"/>
+            <if test="deviceId!= null and deviceId != '' ">
+                and ec.device_id like CONCAT('%',#{deviceId},'%')
+            </if>
+            <if test="channelId!= null and channelId != '' ">
+                and ec.channel_id like CONCAT('%',#{channelId},'%')
+            </if>
+            <if test="macAddress!= null and macAddress != '' ">
+                and ec.mac_address like CONCAT('%',#{macAddress},'%')
+            </if>
+            <if test="serialNumber!= null and serialNumber != '' ">
+                and (SELECT MAX(coi2.serial_number) FROM cbss_order_info coi2 WHERE coi2.user_id_cbss = rp.user_id_cbss) like CONCAT('%',#{serialNumber},'%')
+            </if>
+            <if test="username != null and username !=''">
+                and su.username like CONCAT('%',#{username},'%')
+            </if>
+            <if test="online != null ">
+                and ec.online = #{online}
+            </if>
+            <include refid="deviceProductFilter"/>
+            <if test="regionIds!= null and regionIds.size() > 0 ">
+                and ec.area_code in
+                <foreach item="regionId" collection="regionIds" open="(" separator="," close=")">
+                    #{regionId}
+                </foreach>
+            </if>
+            <if test="userId != null">
+                and su.id = #{userId}
+            </if>
+        </where>
+        order by ec.create_time desc, ec.id desc
+    </select>
+
+    <select id="getFullPath" resultType="java.lang.String">
+        WITH RECURSIVE organization_path AS (SELECT id, ext_name, pid
+                                             FROM sys_region
+                                             WHERE id = #{regionId} and delete_status = 0
+                                             UNION ALL
+                                             SELECT o.id, o.ext_name, o.pid
+                                             FROM organization_path op
+                                                      JOIN sys_region o ON op.pid = o.id
+                                             WHERE o.deep != 0 and delete_status = 0 )
+        SELECT group_concat(ext_name order by id separator '-') name
+        FROM organization_path;
+    </select>
+
+    <select id="isDeviceNameExisted" resultType="java.lang.Boolean">
+        SELECT
+            COUNT(1)
+        FROM
+            equipment_camera
+        WHERE
+            name = #{name}
+        AND
+            delete_status = 0
+        AND
+            user_id = #{userId}
+        <if test="videoId != null and videoId !=''">
+            AND id != #{videoId}
+        </if>
+    </select>
+
+    <select id="getAlgorithmCodesByResourceId" resultType="java.lang.String">
+        SELECT DISTINCT a.algorithm_code
+        FROM resource_package rp
+                 JOIN resource_package_type rpt ON rp.resource_type_id = rpt.id
+                 JOIN resource_scene_algorithm rsa ON rpt.scene_id = rsa.scene_id
+                 JOIN ai_algorithm a ON rsa.algorithm_id = a.id
+        WHERE rp.id = #{resourceId}
+        AND rp.delete_status = 0
+    </select>
+
+    <select id="getByMacAddress" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT *
+        FROM equipment_camera
+        WHERE mac_address = #{macAddress} and delete_status = 0 limit 1
+    </select>
+
+    <select id="getGB28181Device" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT id, mac_address, device_id, channel_id, local_port, platform_id, reg_status, video_format, video_angle
+        FROM equipment_camera
+        WHERE mac_address = #{macAddress} and delete_status = 0 limit 1
+    </select>
+
+    <select id="getActivationDevice" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT id, mac_address, device_id, channel_id, platform_id, is_activation, activation_pssword
+        FROM equipment_camera
+        WHERE mac_address = #{macAddress} and delete_status = 0 limit 1
+    </select>
+
+    <select id="getByMac" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT *
+        FROM equipment_camera
+        WHERE mac_address = #{macAddress} and delete_status = 0 limit 1
+    </select>
+
+    <select id="getResourceInfo" resultType="com.unicom.video_server.dto.ResourceInfoDTO">
+        SELECT
+            rpt.cloud_record_days as cloudRecordSaveDays,
+            ras.name as algorithmSceneName
+        from resource_package rp
+                 LEFT JOIN resource_package_type rpt
+                           on rp.resource_type_id = rpt.id
+                 LEFT JOIN resource_scene ras
+                           on rpt.scene_id = ras.id
+        where
+            rp.id = #{resourceId}
+          and
+            rp.delete_status = 0
+    </select>
+
+    <select id="getTodayEnd" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        select ec.*
+        from equipment_camera ec
+                 left join resource_package rp on ec.resource_id = rp.id
+        where end_date = date_sub(curdate() , interval 1 day)
+    </select>
+    <select id="getByMacAndPlatform" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        select *
+        from equipment_camera
+        where mac_address = #{macAddress}
+        ORDER BY create_time DESC
+            LIMIT 1;
+    </select>
+
+    <select id="listByMacHistory" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT id, name, mac_address, delete_status, access_method, activation_pssword, create_time, update_time,
+               platform_id, device_id, channel_id, online, user_id, resource_id
+        FROM equipment_camera
+        WHERE mac_address = #{macAddress}
+        ORDER BY create_time ASC, id ASC
+    </select>
+
+    <update id="updateDeleteStatusByIds">
+        <foreach collection="list" item="item" index="index" separator=";">
+            UPDATE equipment_camera
+            SET
+            delete_status = #{deleteStatus}
+            WHERE
+            id = #{item.id}
+        </foreach>
+    </update>
+    <update id="updateInfoById">
+        update equipment_camera
+        <set>
+            <if test="existEntity.deleteStatus != null">
+                delete_status = #{existEntity.deleteStatus},
+            </if>
+            <if test="existEntity.channelId != null">
+                channel_id = #{existEntity.channelId},
+            </if>
+            <if test="existEntity.deviceId != null">
+                device_id = #{existEntity.deviceId},
+            </if>
+            <if test="existEntity.online != null">
+                online = #{existEntity.online},
+            </if>
+            update_time = current_timestamp
+        </set>
+        WHERE id = #{existEntity.id}
+    </update>
+
+    <select id="getNvrDeviceIdsByUserId" resultType="com.unicom.video_server.dto.NvrDeviceInfoDTO">
+        SELECT DISTINCT
+            device_id as deviceId,
+            area_code as areaCode,
+            industry_code as hyCode
+        FROM equipment_camera
+        WHERE user_id = #{userId}
+          AND delete_status = 0
+          AND UPPER(type) = 'NVR'
+        ORDER BY device_id
+    </select>
+
+
+    <!-- 批量更新：id 与 Mapper 接口方法名一致，不可写错 -->
+    <update id="batchUpdateHistoryAndClearResourceId">
+        UPDATE equipment_camera
+        SET
+        <!-- 1. 字段间赋值：将 resource_id 赋值给 history_resource_id（无单引号，直接写字段名，解决1366错误） -->
+        history_resource_id = resource_id,
+        <!-- 2. 将 resource_id 置空（直接写 NULL，无需占位符，MyBatis 不转义） -->
+        resource_id = NULL
+        <!-- 3. 批量 ID 条件：使用 <foreach> 遍历 ids 列表，拼接 IN (...) -->
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id} <!-- 预编译占位符，防止 SQL 注入，自动适配 Long 类型 -->
+        </foreach>
+    </update>
+    <select id="getPlatformChannelIdByChannelId"  resultType="java.lang.String">
+        SELECT
+            mp.platform_channel_id
+        FROM
+            equipment_camera ec
+                left join mclz_device_push_mapping mp on
+                ec.id = mp.internal_device_id
+        WHERE
+            ec.channel_id = #{channelId}
+          and ec.delete_status = 0
+          and mp.is_deleted = 0
+            LIMIT 1
+    </select>
+
+    <select id="unbindEquipments"  resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT * FROM equipment_camera ec
+        WHERE
+            ec.delete_status =0
+          and ec.resource_id is null
+          and ec.platform_id = 1
+          and ec.online in (0,1)
+          and ec.user_id = #{userId}
+    </select>
+
+    <select id="historyEquipments"  resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT * FROM equipment_camera ec
+        WHERE
+            ec.delete_status =0
+          and ec.resource_id is null
+          and ec.platform_id = 1
+          and ec.online in (0,1)
+          and ec.history_resource_id is null
+          and ec.user_id = #{userId}
+    </select>
+
+     <select id="getDevicePushStatusByResourceId" resultType="java.util.Map">
+        SELECT
+            COALESCE(dpm.push_status, 0) as push_status,
+            COUNT(*) as device_count
+        FROM equipment_camera ec
+                 LEFT JOIN mclz_device_push_mapping dpm ON ec.id = dpm.internal_device_id
+        WHERE (ec.resource_id = #{resourceId} or ec.history_resource_id = #{resourceId})
+          AND ec.delete_status = 0
+        GROUP BY COALESCE(dpm.push_status, 0)
+        ORDER BY push_status
+    </select>
+
+    <!-- 平台推送资源包：设备来自 device_resource -->
+    <select id="getDevicePushStatusByResourceIdFromDeviceResource" resultType="java.util.Map">
+        SELECT
+            COALESCE(dpm.push_status, 0) as push_status,
+            COUNT(*) as device_count
+        FROM device_resource dr
+                 JOIN equipment_camera ec ON ec.id = dr.equipment_id AND ec.delete_status = 0
+                 LEFT JOIN mclz_device_push_mapping dpm ON ec.id = dpm.internal_device_id
+        WHERE dr.resource_id = #{resourceId}
+          AND dr.resource_type_id IS NULL
+          AND dr.delete_status = 0
+        GROUP BY COALESCE(dpm.push_status, 0)
+        ORDER BY push_status
+    </select>
+
+    <select id="queryDeviceStatus" resultType="com.unicom.video_server.vo.DeviceStatusVO">
+        SELECT
+            CASE WHEN adc.id IS NOT NULL THEN TRUE ELSE FALSE END AS aiEnabled,
+            ec.device_id AS deviceId,
+            ec.channel_id AS channelId,
+            dpm.platform_channel_id AS mappingId,
+            dpm.lic_no AS licNo,
+            DATE_FORMAT(dpm.push_time, '%Y-%m-%d %H:%i:%s') AS pushTime,
+            AES_DECRYPT(FROM_BASE64(su.username), UNHEX(HEX(#{aesKey}))) AS pushUser,
+            ec.name AS pushName,
+            ec.online AS onlineStatus,
+            dpt.enterprise_name AS enterpriseName,
+            ec.push_status AS pushStatus,
+            su.region_id AS regionCode
+        FROM equipment_camera ec
+        LEFT JOIN mclz_device_push_mapping dpm
+            ON dpm.internal_device_id = ec.id AND dpm.is_deleted = 0
+        LEFT JOIN (
+        SELECT equipment_id, id,
+        ROW_NUMBER() OVER (PARTITION BY equipment_id ORDER BY id DESC) AS rn
+        FROM ai_device_config
+        WHERE is_started = 1 AND delete_status = 0
+        ) adc ON adc.equipment_id = ec.id AND adc.rn = 1
+        LEFT JOIN sys_user su
+            ON su.id = ec.user_id AND su.delete_status = 0
+        LEFT JOIN (
+            SELECT equipment_camera_id, enterprise_name
+            FROM (
+                SELECT *, ROW_NUMBER() OVER (
+                    PARTITION BY equipment_camera_id ORDER BY id DESC
+                ) AS row_rank
+                FROM mclz_device_push_task_trace
+                WHERE task_status = 2
+            ) temp WHERE temp.row_rank = 1
+        ) dpt ON dpt.equipment_camera_id = ec.id
+        WHERE ec.delete_status = 0 and ec.online in(0,1) and ec.platform_id = 1 and dpm.lic_no is not  null
+        AND ec.online IN (1, 0)
+        AND ec.platform_id = 1
+        AND ec.resource_id IS NOT NULL
+        AND EXISTS (
+        SELECT 1 FROM resource_package rp
+        WHERE rp.user_id = ec.user_id
+        AND rp.delete_status = 0
+        AND rp.resource_type = 3
+        )
+        <if test="aiEnabled != null">
+            <if test="aiEnabled == true">
+                AND adc.id IS NOT NULL
+            </if>
+            <if test="aiEnabled == false">
+                AND adc.id IS NULL
+            </if>
+        </if>
+        <if test="pushTimeStart != null and pushTimeStart != ''">
+            AND dpm.push_time &gt;= #{pushTimeStart}
+        </if>
+        <if test="pushTimeEnd != null and pushTimeEnd != ''">
+            AND dpm.push_time &lt;= #{pushTimeEnd}
+        </if>
+        <if test="deviceOrChannelId != null and deviceOrChannelId != ''">
+            AND (ec.device_id = #{deviceOrChannelId} OR ec.channel_id = #{deviceOrChannelId})
+        </if>
+        <if test="licNo != null and licNo != ''">
+            AND dpm.lic_no = #{licNo}
+        </if>
+        <if test="areaCode != null and areaCode != ''">
+            AND su.region_id LIKE CONCAT(#{areaCode}, '%')
+        </if>
+        <if test="areaName != null and areaName != ''">
+            AND su.region_id IN (
+                SELECT id FROM sys_region WHERE ext_name LIKE CONCAT('%', #{areaName}, '%') AND delete_status = 0
+            )
+        </if>
+        ORDER BY dpm.push_time DESC
+    </select>
+
+    <!-- 查询用户所在用户组关联的设备ID列表（用于预警权限范围判定） -->
+    <select id="listEquipmentIdsByUserId" resultType="java.lang.Long">
+        SELECT DISTINCT ec.id
+        FROM user_group_relation ugr
+        LEFT JOIN group_info gi ON ugr.group_id = gi.id
+        LEFT JOIN group_camera_relation gcr ON gi.id = gcr.group_id
+        LEFT JOIN equipment_camera ec ON ec.channel_id = gcr.camera_id
+        WHERE ugr.user_id = #{userId}
+          AND ugr.delete_status = 0
+          AND gi.delete_status = 0
+          AND gcr.delete_status = 0
+          AND ec.delete_status = 0
+          AND ec.id IS NOT NULL
+    </select>
+
+    <!-- 查询需要参与云存同步对比的本地设备 -->
+    <select id="selectCloudSyncCandidates" resultType="java.util.Map">
+        SELECT
+            ec.id AS equipment_id,
+            ec.device_id,
+            ec.channel_id,
+            ec.is_sync_cloud,
+            rpt.cloud_record_days
+        FROM equipment_camera ec
+        JOIN resource_package rp
+            ON ec.resource_id = rp.id
+            AND rp.delete_status = 0
+            AND rp.resource_type = 1
+        LEFT JOIN resource_package_type rpt
+            ON rp.resource_type_id = rpt.id
+            AND rpt.delete_status = 0
+        WHERE ec.delete_status = 0
+          AND ec.online IN (1, 0)
+          AND rpt.cloud_record_days != 0
+          AND CURDATE() &lt; rp.end_date
+    </select>
+
+    <!-- 批量将设备的 is_sync_cloud 置为 0 -->
+    <update id="batchUpdateIsSyncCloudFalse">
+        UPDATE equipment_camera
+        SET is_sync_cloud = 0
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 查询未绑定云存资源包的设备（platform_id=1，含已删除设备），用于清理中台残留云存 -->
+    <select id="selectUnboundCloudDevices" resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT id, device_id, channel_id
+        FROM equipment_camera
+        WHERE platform_id = 1
+          AND resource_id IS NULL
+    </select>
+</mapper>

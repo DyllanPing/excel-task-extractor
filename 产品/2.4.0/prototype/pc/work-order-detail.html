@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 - 工单详情</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/pc.css?v=20261110">
+    <style>
+        .wo-head-card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);padding:20px 24px;margin-bottom:16px}
+        .wo-title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        .wo-no{font-size:18px;font-weight:600;color:var(--text)}
+        .wo-title-row .spacer{flex:1}
+        .wo-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px;margin-top:18px;padding-top:16px;border-top:1px solid #f2f4f7}
+        .wo-meta .k{font-size:12px;color:var(--text-3);margin-bottom:4px}
+        .wo-meta .v{font-size:13px;color:var(--text)}
+        .wo-actions{display:flex;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #f2f4f7;flex-wrap:wrap}
+        .wo-card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);padding:20px 24px;margin-bottom:16px}
+        .wo-card h3{margin:0 0 16px;font-size:15px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+        .wo-card h3 .src-tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:6px;background:#fff2f0;color:#c2413a}
+        .alarm-box{display:flex;gap:18px;align-items:flex-start}
+        .alarm-img{width:200px;height:118px;border-radius:10px;background:linear-gradient(135deg,#dfe6ef,#c9d4e2);display:flex;align-items:center;justify-content:center;color:#7d8ba1;font-size:12px;flex-shrink:0;position:relative;overflow:hidden}
+        .alarm-img .badge{position:absolute;left:8px;top:8px;background:rgba(194,65,58,.92);color:#fff;font-size:11px;padding:1px 7px;border-radius:5px}
+        .alarm-info{flex:1;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+        .alarm-info .k{font-size:12px;color:var(--text-3);margin-bottom:3px}
+        .alarm-info .v{font-size:13px;color:var(--text)}
+        .alarm-info .v b{color:#c2413a;font-weight:600}
+        .merge-tip{margin-top:16px;padding:10px 14px;border-radius:9px;background:#f1f6ff;border:1px solid #dbe7ff;font-size:13px;color:#3d5fc4;line-height:1.6}
+        .desc-text{font-size:13px;color:var(--text-2);line-height:1.8}
+        .req-box{margin-top:12px;padding:12px 14px;border-radius:9px;background:#fafbfc;border:1px solid #eef0f4;font-size:13px;color:var(--text-2);line-height:1.7}
+        .req-box .tag{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:6px;background:#eef2ff;color:#3d5fc4;font-size:12px}
+        .timeline{position:relative;padding-left:22px}
+        .timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:#eef0f4}
+        .tl-item{position:relative;padding-bottom:18px}
+        .tl-item:last-child{padding-bottom:0}
+        .tl-item::before{content:"";position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #c9d4e2}
+        .tl-item.on::before{border-color:var(--blue);background:var(--blue)}
+        .tl-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .tl-actor{font-size:13px;font-weight:600;color:var(--text)}
+        .tl-act{font-size:12px;padding:1px 8px;border-radius:6px;background:#edf2ff;color:#2d68f6}
+        .tl-time{font-size:12px;color:var(--text-3)}
+        .tl-desc{margin-top:5px;font-size:12px;color:var(--text-2);line-height:1.6}
+        .readonly-tip{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:9px;background:#fff7e6;border:1px solid #ffe7ba;font-size:12px;color:#8a5a00;margin-top:16px}
+        .modal-body .form-row{display:block}
+    </style>
+</head>
+<body data-top="patrol" data-side="workorders">
+    <div class="app">
+        <div id="appTopbar"></div>
+        <div class="body">
+            <div id="appSidebar"></div>
+            <div class="main">
+                <div class="content">
+                    <div class="page active">
+                        <div class="page-head">
+                            <h2>工单详情</h2>
+                            <span class="page-sub">巡店管家 · 工单处理与流转记录</span>
+                            <button class="back" style="display:inline-block" onclick="history.back()">← 返回列表</button>
+                        </div>
+
+                        <div class="wo-head-card">
+                            <div class="wo-title-row">
+                                <span class="wo-no" id="woNo">WO20251204000156</span>
+                                <span class="tag tag-warning" id="woStatus">处理中</span>
+                                <span class="tag tag-danger" id="woSourceTag">来源：告警转单</span>
+                                <span class="spacer"></span>
+                                <span style="font-size:12px;color:var(--text-3)" id="woRemain">剩余处理时限 36 小时</span>
+                            </div>
+                            <div class="wo-meta">
+                                <div><div class="k">所属门店</div><div class="v" id="woStore">长沙果多美（五一广场店）</div></div>
+                                <div><div class="k">所属企业</div><div class="v" id="woEnt">长沙果多美商贸有限公司</div></div>
+                                <div><div class="k">严重程度</div><div class="v" id="woLevel"><span class="tag tag-warning">一般</span></div></div>
+                                <div><div class="k">问题分类</div><div class="v" id="woCat">设备设施</div></div>
+                                <div><div class="k">承接人</div><div class="v" id="woOwner">王芳（门店员工）</div></div>
+                                <div><div class="k">创建人</div><div class="v">系统自动建单</div></div>
+                                <div><div class="k">创建时间</div><div class="v" id="woTime">2025-12-04 08:12</div></div>
+                                <div><div class="k">处理时限</div><div class="v" id="woHours">48 小时</div></div>
+                            </div>
+                            <div class="wo-actions" id="woActions"></div>
+                            <div class="readonly-tip" id="readonlyTip" style="display:none;">
+                                <span>ⓘ</span><span>PC 端仅支持查看工单信息，指派、改派、审核、驳回等操作请在移动端工单详情处理。</span>
+                            </div>
+                        </div>
+
+                        <div class="wo-card" id="alarmCard">
+                            <h3>来源告警<span class="src-tag">AI 告警</span></h3>
+                            <div class="alarm-box">
+                                <div class="alarm-img"><span class="badge">AI 抓拍</span>告警抓拍图</div>
+                                <div class="alarm-info">
+                                    <div><div class="k">算法名称</div><div class="v"><b>未佩戴口罩识别</b></div></div>
+                                    <div><div class="k">告警等级</div><div class="v">重要</div></div>
+                                    <div><div class="k">告警设备</div><div class="v">入口收银区-01（CAM-1024）</div></div>
+                                    <div><div class="k">告警时间</div><div class="v">2025-12-04 08:05:22</div></div>
+                                    <div><div class="k">告警ID</div><div class="v">AL20251204080522103</div></div>
+                                    <div><div class="k">处理状态</div><div class="v"><span class="tag tag-primary">已转单</span></div></div>
+                                </div>
+                            </div>
+                            <div class="merge-tip">同设备同算法 30 分钟窗口内共 3 条告警，已合并至本工单（AL20251204080522103、AL20251204081222418、AL20251204081933107）。</div>
+                        </div>
+
+                        <div class="wo-card">
+                            <h3>问题描述</h3>
+                            <div class="desc-text" id="woDesc">AI 识别到入口收银区人员未按规范佩戴口罩，连续 3 次抓拍确认。请门店核实并整改，完成后拍照回传。</div>
+                            <div class="req-box" id="woReq"><span class="tag">整改要求</span>收银台人员规范佩戴口罩，完成现场整改并上传整改后照片。</div>
+                        </div>
+
+                        <div class="wo-card">
+                            <h3>处理记录</h3>
+                            <div class="timeline">
+                                <div class="tl-item on">
+                                    <div class="tl-head"><span class="tl-actor">系统</span><span class="tl-act">自动建单</span><span class="tl-time">2025-12-04 08:12</span></div>
+                                    <div class="tl-desc">告警触发自动建单，指派至门店默认负责人王芳；来源：告警转单。</div>
+                                </div>
+                                <div class="tl-item">
+                                    <div class="tl-head"><span class="tl-actor">王芳</span><span class="tl-act">开始处理</span><span class="tl-time">2025-12-04 08:30</span></div>
+                                    <div class="tl-desc">已确认告警，安排收银台现场整改。</div>
+                                </div>
+                                <div class="tl-item">
+                                    <div class="tl-head"><span class="tl-actor">王芳</span><span class="tl-act">提交整改</span><span class="tl-time">2025-12-04 09:05</span></div>
+                                    <div class="tl-desc">已上传整改照片 2 张，申请审核。</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/site.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/shell.js"></script>
+    <script>
+        function getParam(name) {
+            var match = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search);
+            return match ? decodeURIComponent(match[1]) : '';
+        }
+
+        /* 环节 → 状态样式；PC 端仅查看，写操作统一在 APP 工单详情完成 */
+        var STATUS_UI = {
+            '待指派': { cls: 'tag-warning' },
+            '待处理': { cls: 'tag-default' },
+            '处理中': { cls: 'tag-default' },
+            '待审核': { cls: 'tag-primary' },
+            '已驳回': { cls: 'tag-danger' },
+            '已关闭': { cls: 'tag-success' }
+        };
+
+        (function init() {
+            var no = getParam('no');
+            if (no) document.getElementById('woNo').textContent = no;
+
+            /* 从列表带入工单信息，避免详情与列表不一致 */
+            var order = null;
+            try { order = JSON.parse(sessionStorage.getItem('vbw-wo-' + no)); } catch (e) {}
+            if (order) {
+                document.getElementById('woStore').textContent = order.store;
+                document.getElementById('woEnt').textContent = order.ent;
+                document.getElementById('woCat').textContent = order.cat;
+                document.getElementById('woOwner').textContent = order.owner === '—' ? '未指派' : order.owner + '（门店员工）';
+                document.getElementById('woTime').textContent = order.time;
+                document.getElementById('woHours').textContent = order.hours;
+                document.getElementById('woLevel').innerHTML = '<span class="tag ' +
+                    (order.level === '严重' ? 'tag-danger' : order.level === '轻微' ? 'tag-default' : 'tag-warning') +
+                    '">' + order.level + '</span>';
+                var srcEl = document.getElementById('woSourceTag');
+                srcEl.textContent = '来源：' + order.source;
+                srcEl.className = 'tag ' + (order.source === '告警' ? 'tag-danger' : order.source === '巡店' ? 'tag-primary' : 'tag-default');
+                var remain = order.hours;
+                if (order.status === '已关闭') remain = '工单已关闭';
+                else if (order.timeout) remain = '已超时 · ' + order.hours.replace('超时 ', '');
+                else if (order.hours === '已提交') remain = '整改已提交，等待审核';
+                else remain = '剩余处理时限 ' + order.hours;
+                document.getElementById('woRemain').textContent = remain;
+                if (order.source !== '告警') {
+                    document.getElementById('alarmCard').style.display = 'none';
+                    document.getElementById('woDesc').textContent = '来源：' + order.source + '；问题分类：' + order.cat + '。请门店核实并整改，完成后拍照回传。';
+                    document.getElementById('woReq').innerHTML = '<span class="tag">整改要求</span>按「' + order.cat + '」标准完成现场整改并上传整改后照片。';
+                }
+            }
+
+            var status = getParam('status') || '处理中';
+            var ui = STATUS_UI[status] || STATUS_UI['处理中'];
+            var statusEl = document.getElementById('woStatus');
+            statusEl.className = 'tag ' + ui.cls;
+            statusEl.textContent = status;
+
+            /* PC 端统一只读：不展示指派 / 改派 / 审核 / 驳回按钮 */
+            document.getElementById('woActions').style.display = 'none';
+            document.getElementById('readonlyTip').style.display = 'flex';
+        })();
+    </script>
+</body>
+</html>

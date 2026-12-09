@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.GroupCameraRelationMapper">
+
+    <!--
+      说明：
+      - group_camera_relation.camera_id 通过 equipment_camera.channel_id 进行关联
+      - equipment_camera.id 会映射到返回 DTO 的 ecId（作为接口 videoId 过滤字段）
+      - delete_status = 0 用于过滤逻辑删除数据
+    -->
+
+
+    <select id="getListByGroupId" resultType="com.unicom.video_server.dto.GroupCameraDTO">
+        select
+            gc.*,
+            ec.name ,
+            ec.online,
+            ec.id as ec_id,
+            ec.reg_status,
+            ec.snapshot,
+            ec.channel_id,
+            ec.device_id,
+            ec.snapshot_time,
+            ec.ssid,
+            ec.psword,
+            CASE
+                WHEN ec.is_activation = 0 THEN NULL
+                ELSE ec.activation_pssword
+                END AS activation_pssword,
+            ec.is_activation,
+            ec.network_type
+        from
+            group_camera_relation gc
+                left join equipment_camera ec on
+                gc.camera_id = ec.channel_id
+        WHERE
+            gc.group_id = #{groupId}
+          and gc.delete_status = 0
+          and ec.delete_status = 0
+    </select>
+
+    <!--
+      按分组查询已绑定摄像机，并可选按 videoId 过滤。
+      - videoId 语义：equipment_camera.id（对应返回 DTO 的 ecId）。
+      - 当 videoId 为空时，不追加过滤条件，保持与 getListByGroupId 一致的查询范围。
+    -->
+    <select id="getListByGroupIdFiltered" resultType="com.unicom.video_server.dto.GroupCameraDTO">
+        select
+            gc.*,
+            ec.name ,
+            ec.online,
+            ec.id as ec_id,
+            ec.reg_status,
+            ec.snapshot,
+            ec.channel_id,
+            ec.device_id,
+            ec.resource_id,
+            ec.snapshot_time,
+            ec.ssid,
+            ec.psword,
+            CASE
+                WHEN ec.is_activation = 0 THEN NULL
+                ELSE ec.activation_pssword
+                END AS activation_pssword,
+            ec.is_activation,
+            ec.network_type
+        from
+            group_camera_relation gc
+                left join equipment_camera ec on
+                gc.camera_id = ec.channel_id
+        WHERE
+            gc.group_id = #{groupId}
+        <if test="videoId != null">
+            <!-- 只返回指定设备主键对应的数据 -->
+            and ec.id = #{videoId}
+        </if>
+          and gc.delete_status = 0
+          and ec.delete_status = 0
+    </select>
+
+
+    <select id="pollingList" resultType="java.lang.String">
+        select
+            ec.id as cameraId
+        from
+            group_camera_relation gc
+                left join equipment_camera ec on
+                gc.camera_id = ec.channel_id
+        WHERE
+            gc.group_id = #{groupId}
+
+        <if test="polling != null">
+            and polling =#{polling}
+        </if>
+          and gc.delete_status = 0
+          and ec.delete_status = 0
+    </select>
+
+    <select id="getByChannelId" resultType="com.unicom.video_server.dto.GroupCameraDTO">
+        select
+            gc.id,
+            gc.group_id,
+            gc.camera_id,
+            gc.bind_time,
+            gc.delete_status,
+            ec.name,
+            ec.online,
+            ec.id as ec_id,
+            ec.reg_status,
+            ec.snapshot,
+            ec.channel_id,
+            ec.device_id,
+            ec.snapshot_time,
+            ec.ssid,
+            ec.psword,
+            CASE
+                WHEN ec.is_activation = 0 THEN NULL
+                ELSE ec.activation_pssword
+                END AS activation_pssword,
+            ec.is_activation,
+            ec.network_type
+        from
+            equipment_camera ec
+                left join group_camera_relation gc on
+                gc.camera_id = ec.channel_id
+                and gc.delete_status = 0
+        WHERE
+            ec.channel_id = #{channelId}
+          and ec.delete_status = 0
+        limit 1
+    </select>
+</mapper>

@@ -1,0 +1,407 @@
+﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 现场巡店执行</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+</head>
+<body class="p-onsite-patrol" data-title="" data-back-call="confirmExit" data-center="headerCenter" data-right-text="提交" data-right-call="confirmSubmit" data-right-style="min-width: 32px; color: var(--blue); cursor: pointer;">
+    <div id="app">
+        <header class="app-header"></header>
+        <div style="display:none"><div class="header-center" id="headerCenter">
+                <div class="industry" id="industryName">零食行业</div>
+                <div class="inspector" id="inspectorName">巡检员：孙长慧</div>
+            </div></div>
+
+        <div class="patrol-progress-bar">
+            <div class="patrol-progress-top">
+                <div class="progress-score">得分：<span id="currentScore">0</span>分</div>
+                <div class="progress-counts">
+                    <span>进度：<span id="progressCount">0/0</span></span>
+                    <span>减分：<span id="minusCount">0</span></span>
+                    <span>不适用：<span id="naCount">0</span></span>
+                    <span class="unq">不合格：<span id="unqCount">0</span></span>
+                    <span class="q">合格：<span id="qCount">0</span></span>
+                </div>
+            </div>
+            <div class="patrol-progress-track">
+                <div class="patrol-progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+            <div style="text-align:right;font-size:12px;color:var(--text-3);margin-top:4px;">时长 <span id="duration">00:00</span></div>
+        </div>
+
+        <div class="patrol-search" style="position: relative;">
+            <span class="search-icon ic" data-ic="search" data-sz="16" data-sw="2" style="position: absolute; left: 28px; top: 50%; transform: translateY(-50%);"></span>
+            <input type="text" id="itemSearch" placeholder="搜索点检项" oninput="filterItems()">
+        </div>
+
+        <main class="app-content">
+            <div class="patrol-categories" id="patrolCategories"></div>
+            <div class="fixed-bottom-placeholder"></div>
+        </main>
+
+        <div class="fixed-bottom-btn">
+            <button onclick="confirmSubmit()">提交巡店结果</button>
+        </div>
+    </div>
+
+    <!-- 底部弹出菜单 -->
+    <div class="bottom-sheet-overlay" id="bottomSheetOverlay" onclick="closeBottomSheet(event)">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <div class="sheet-title">上传图片</div>
+                <div class="sheet-close" onclick="closeBottomSheet()">×</div>
+            </div>
+            <div class="sheet-body">
+                <div class="sheet-item" onclick="selectImageSource('temp')">从临时图库</div>
+                <div class="sheet-item" onclick="selectImageSource('album')">去相册</div>
+                <div class="sheet-item" onclick="selectImageSource('camera')">拍照</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 减分弹窗 -->
+    <div class="deduct-modal-overlay" id="deductOverlay">
+        <div class="deduct-modal">
+            <div class="deduct-header">
+                <span class="deduct-title">减分</span>
+                <span class="deduct-close" onclick="closeDeductModal()">✕</span>
+            </div>
+            <div class="deduct-body">
+                <div class="deduct-info">自动扣分 <span class="deduct-score" id="deductScore">0</span> 分（当前项分值的一半）</div>
+                <textarea id="deductReason" placeholder="请填写减分原因">未达到合格标准</textarea>
+            </div>
+            <div class="deduct-footer">
+                <button class="btn-cancel" onclick="closeDeductModal()">取消</button>
+                <button class="btn-save" onclick="saveDeduct()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 不合格标注弹窗 -->
+    <div class="unq-modal-overlay" id="unqOverlay">
+        <div class="unq-modal">
+            <div class="unq-header">
+                <span class="unq-title">不合格标注</span>
+                <span class="unq-close" onclick="closeUnqualifiedModal()">✕</span>
+            </div>
+            <div class="unq-body">
+                <textarea id="unqualifiedRemark" placeholder="请填写不合格原因（必填）"></textarea>
+            </div>
+            <div class="unq-footer">
+                <button class="btn-cancel" onclick="closeUnqualifiedModal()">取消</button>
+                <button class="btn-save" onclick="saveUnqualified()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 退出确认 -->
+    <div class="modal-overlay" id="exitModal" onclick="closeExitModal(event)">
+        <div class="modal modal-sm" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title">确认退出</span>
+                <span class="modal-close" onclick="closeExitModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <p>是否退出当前巡店？未提交的巡店数据将丢失。</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeExitModal()">继续巡店</button>
+                <button class="btn btn-danger" onclick="exitDirectly()">直接退出</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js?v=20261119"></script>
+<script src="../js/mock-data.js"></script>
+    <script>
+        let template = null;
+        let itemStatus = {};
+        let itemPhotos = {};
+        let itemRemarks = {};
+        let itemDeductScores = {}; // 记录每个项的扣分值
+        // 当前现场巡店门店（由「拍照签到」页写入），用于巡店归属与不适用项记忆
+        let onsiteStoreId = '';
+        let onsiteStoreName = '';
+        let startTime = Date.now();
+        let timer = null;
+        let currentItemId = null;
+        let deductItemId = null;
+
+
+        function init() {
+            template = MockData.inspectionTemplates[0];
+            // 门店取自「拍照签到」页写入的巡店上下文，缺省回退到首个可见门店
+            let signed = {};
+            try { signed = JSON.parse(localStorage.getItem('currentOnsitePatrol') || '{}') || {}; } catch (e) { signed = {}; }
+            const fallbackStore = MockData.stores[0] || {};
+            onsiteStoreId = signed.storeId || fallbackStore.id || '';
+            onsiteStoreName = signed.storeName || fallbackStore.name || '';
+            // INV-07：顶部显示行业名称 + 巡检员姓名（不得改成门店名，见 产品/CONTEXT.md）
+            document.getElementById('industryName').textContent = template.industry || '零食行业';
+            document.getElementById('inspectorName').textContent = '巡检员：' + (MockData.currentUser?.name || '孙长慧');
+
+            template.categories.forEach(cat => {
+                cat.items.forEach(item => {
+                    itemStatus[item.id] = '';
+                    itemPhotos[item.id] = [];
+                    itemRemarks[item.id] = '';
+                    itemDeductScores[item.id] = 0;
+                });
+            });
+
+            restoreLastNotApplicable();
+            renderCategories();
+            startTimer();
+        }
+
+        // 不适用项记忆：现场巡店无摄像头维度，按门店记忆
+        function naStorageKey() {
+            return 'patrol_na_' + (onsiteStoreId || 'default') + '_onsite';
+        }
+        function saveNotApplicable() {
+            const naItems = Object.keys(itemStatus).filter(k => itemStatus[k] === 'not_applicable');
+            try { localStorage.setItem(naStorageKey(), JSON.stringify(naItems)); } catch (e) {}
+        }
+        function restoreLastNotApplicable() {
+            let naItems = [];
+            try { naItems = JSON.parse(localStorage.getItem(naStorageKey()) || '[]'); } catch (e) {}
+            const allItems = template.categories.flatMap(c => c.items);
+            naItems.forEach(itemId => {
+                if (allItems.some(i => i.id === itemId)) itemStatus[itemId] = 'not_applicable';
+            });
+        }
+
+        function renderCategories(filterKeyword) {
+            const container = document.getElementById('patrolCategories');
+            let html = '';
+            let totalItems = 0;
+            let doneItems = 0;
+            let unqItems = 0;
+            let qItems = 0;
+            let minusItems = 0;
+            let naItems = 0;
+            let totalScore = 0;
+            let currentScore = 0;
+
+            template.categories.forEach(cat => {
+                let itemsHtml = '';
+                let catDone = 0;
+                let catTotal = 0;
+
+                cat.items.forEach(item => {
+                    if (filterKeyword && !item.name.includes(filterKeyword) && !item.standard.includes(filterKeyword)) return;
+                    catTotal++;
+                    totalItems++;
+                    totalScore += item.score;
+                    const status = itemStatus[item.id];
+                    if (status) {
+                        catDone++;
+                        doneItems++;
+                        if (status === 'unqualified') unqItems++;
+                        if (status === 'qualified') { qItems++; currentScore += item.score; }
+                        if (status === 'minus') { minusItems++; currentScore += Math.max(0, item.score - (itemDeductScores[item.id] || 0)); }
+                        if (status === 'not_applicable') naItems++;
+                    }
+
+                    const statusClass = status === 'qualified' ? 'pass' : status === 'unqualified' ? 'fail' : status === 'minus' ? 'minus' : status === 'not_applicable' ? 'na' : '';
+                    const photos = itemPhotos[item.id] || [];
+                    const remark = itemRemarks[item.id] || '';
+                    const showRemark = remark && (status === 'unqualified' || status === 'minus');
+
+                    itemsHtml += `
+                        <div class="patrol-item-app">
+                            <div class="item-header">
+                                <div class="item-name">${item.name}${item.lastUnqualified ? '<span class="last-unq">上次不合格</span>' : ''}</div>
+                                <div class="item-score">${item.score}分</div>
+                            </div>
+                            <div class="item-standard">${item.standard}</div>
+                            <div class="item-actions">
+                                <div class="action-btn minus ${status === 'minus' ? 'minus' : ''}" onclick="openDeduct('${item.id}')">减分</div>
+                                <div class="action-btn pass ${status === 'qualified' ? 'pass' : ''}" onclick="setItemStatus('${item.id}', 'qualified')">合格</div>
+                                <div class="action-btn fail ${status === 'unqualified' ? 'fail' : ''}" onclick="handleUnqualified('${item.id}')">不合格</div>
+                                <div class="action-btn na ${status === 'not_applicable' ? 'na' : ''}" onclick="setItemStatus('${item.id}', 'not_applicable')">不适用</div>
+                                <div class="camera-btn ${photos.length > 0 ? 'active' : ''}" onclick="openCamera('${item.id}')">${Icon('camera', 20, 1.8)}</div>
+                            </div>
+                            ${photos.length > 0 ? `<div class="item-photos">${photos.map(p => `<img src="${p}" alt="">`).join('')}</div>` : ''}
+                            ${showRemark ? `<div class="item-remark" title="${remark.replace(/"/g, '&quot;')}">${status === 'unqualified' ? '不合格原因：' : '减分原因：'}${remark.length > 60 ? remark.slice(0, 60) + '...' : remark}</div>` : ''}
+                        </div>
+                    `;
+                });
+
+                if (catTotal === 0 && filterKeyword) return;
+
+                html += `
+                    <div class="patrol-category-app">
+                        <div class="patrol-category-header-app">
+                            <div class="cat-name"><span class="ic" style="color:var(--blue);margin-right:4px;vertical-align:-2px;">${Icon(cat.icon || 'clipboard', 16, 1.8)}</span>${cat.name}</div>
+                            <div class="cat-progress">${catDone}/${catTotal}</div>
+                        </div>
+                        ${itemsHtml}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html || '<div class="empty-state"><div class="icon">' + Icon('inbox', 30, 1.6) + '</div><div class="text">无匹配点检项</div></div>';
+
+            document.getElementById('currentScore').textContent = currentScore;
+            document.getElementById('progressCount').textContent = `${doneItems}/${totalItems}`;
+            document.getElementById('minusCount').textContent = minusItems;
+            document.getElementById('naCount').textContent = naItems;
+            document.getElementById('unqCount').textContent = unqItems;
+            document.getElementById('qCount').textContent = qItems;
+            document.getElementById('progressFill').style.width = totalItems > 0 ? `${(doneItems / totalItems) * 100}%` : '0%';
+        }
+
+        function filterItems() {
+            const keyword = document.getElementById('itemSearch').value.trim();
+            renderCategories(keyword);
+        }
+
+        function setItemStatus(itemId, status) {
+            itemStatus[itemId] = status;
+            saveNotApplicable();
+            renderCategories(document.getElementById('itemSearch').value.trim());
+        }
+
+        // 减分弹窗
+        function openDeduct(itemId) {
+            deductItemId = itemId;
+            const item = template.categories.flatMap(c => c.items).find(i => i.id === itemId);
+            const deductScore = Math.floor(item.score / 2);
+            document.getElementById('deductScore').textContent = deductScore;
+            document.getElementById('deductReason').value = '未达到合格标准';
+            document.getElementById('deductOverlay').classList.add('active');
+        }
+
+        function closeDeductModal() {
+            document.getElementById('deductOverlay').classList.remove('active');
+            deductItemId = null;
+        }
+
+        function saveDeduct() {
+            if (!deductItemId) return;
+            const reason = document.getElementById('deductReason').value.trim();
+            if (!reason) { UI.toast('请填写减分原因'); return; }
+            const item = template.categories.flatMap(c => c.items).find(i => i.id === deductItemId);
+            const deductScore = Math.floor(item.score / 2);
+            itemStatus[deductItemId] = 'minus';
+            itemDeductScores[deductItemId] = deductScore;
+            itemRemarks[deductItemId] = reason;
+            closeDeductModal();
+            renderCategories(document.getElementById('itemSearch').value.trim());
+        }
+
+        function handleUnqualified(itemId) {
+            currentItemId = itemId;
+            openUnqualifiedModal(itemId);
+        }
+
+        function openCamera(itemId) {
+            currentItemId = itemId;
+            document.getElementById('bottomSheetOverlay').classList.add('active');
+        }
+
+        function closeBottomSheet(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('bottomSheetOverlay').classList.remove('active');
+        }
+
+        function openUnqualifiedModal(itemId) {
+            currentItemId = itemId;
+            document.getElementById('unqualifiedRemark').value = itemRemarks[itemId] || '';
+            document.getElementById('unqOverlay').classList.add('active');
+        }
+
+        function closeUnqualifiedModal() {
+            document.getElementById('unqOverlay').classList.remove('active');
+        }
+
+        function saveUnqualified() {
+            if (!currentItemId) return;
+            const remark = document.getElementById('unqualifiedRemark').value.trim();
+            if (!remark) { UI.toast('请填写不合格原因'); return; }
+            itemStatus[currentItemId] = 'unqualified';
+            itemRemarks[currentItemId] = remark;
+            closeUnqualifiedModal();
+            renderCategories(document.getElementById('itemSearch').value.trim());
+        }
+
+        function selectImageSource(source) {
+            closeBottomSheet();
+            if (!currentItemId) return;
+            const demoImg = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiPueUqOaIt+WkjeWKoOiHquWumuS5ie+8jOS9nOWbvjwvdGV4dD48L3N2Zz4=';
+            if (!itemPhotos[currentItemId]) itemPhotos[currentItemId] = [];
+            itemPhotos[currentItemId].push(demoImg);
+            renderCategories(document.getElementById('itemSearch').value.trim());
+            UI.toast('图片已添加');
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                const diff = Math.floor((Date.now() - startTime) / 1000);
+                const m = String(Math.floor(diff / 60)).padStart(2, '0');
+                const s = String(diff % 60).padStart(2, '0');
+                document.getElementById('duration').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function confirmExit() {
+            document.getElementById('exitModal').classList.add('active');
+        }
+
+        function closeExitModal(e) {
+            if (e && e.target !== e.currentTarget && !e.target.classList.contains('modal-close') && e.target.tagName !== 'BUTTON') return;
+            document.getElementById('exitModal').classList.remove('active');
+        }
+
+        function exitDirectly() {
+            clearInterval(timer);
+            localStorage.removeItem('currentOnsitePatrol');
+            localStorage.removeItem('onsitePatrolResult');
+            window.location.href = 'inspection-home.html';
+        }
+
+        /* ===== 提交确认 ===== */
+
+        function confirmSubmit() {
+            const done = Object.keys(itemStatus).filter(id => itemStatus[id]).length;
+            if (done === 0) {
+                UI.toast('请先检查至少一项');
+                return;
+            }
+            const allItems = template.categories.flatMap(c => c.items);
+            saveNotApplicable();
+            const diff = Math.floor((Date.now() - startTime) / 1000);
+            const m = String(Math.floor(diff / 60)).padStart(2, '0');
+            const s = String(diff % 60).padStart(2, '0');
+
+            const patrolData = {
+                itemStatus: itemStatus,
+                itemPhotos: itemPhotos,
+                itemRemarks: itemRemarks,
+                itemDeductScores: itemDeductScores,
+                allItems: allItems,
+                storeId: onsiteStoreId,
+                storeName: onsiteStoreName,
+                // 时长统一「X分X秒」，与远程巡店/巡店记录解析口径一致
+                duration: `${parseInt(m, 10)}分${parseInt(s, 10)}秒`,
+                startTimeMs: startTime,
+                endTimeMs: Date.now()
+            };
+            localStorage.setItem('currentOnsitePatrol', JSON.stringify(patrolData));
+            window.location.href = 'onsite-submit.html';
+        }
+
+        
+        init();
+    </script>
+</body>
+</html>

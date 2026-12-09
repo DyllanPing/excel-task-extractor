@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 现场巡店执行</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        .app-header .header-center { flex: 1; text-align: center; font-size: 14px; }
+        .app-header .header-center .industry { font-size: 16px; font-weight: 600; }
+        .app-header .header-center .inspector { font-size: 12px; color: #999; }
+        .patrol-search { padding: 10px 16px; background: #fff; border-bottom: 1px solid #f0f0f0; }
+        .patrol-search input { width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #e8e8e8; border-radius: 20px; font-size: 14px; background: #f5f5f5; }
+        .patrol-search .search-icon { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); color: #999; }
+        .item-actions .camera-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #d9d9d9; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #666; cursor: pointer; }
+        .item-actions .camera-btn.active { border-color: #ff6b35; color: #ff6b35; }
+        .item-actions .action-btn.na { background: #f5f5f5; border-color: #d9d9d9; color: #999; }
+        .item-actions .action-btn.na.na { background: #f5f5f5; border-color: #d9d9d9; color: #999; font-weight: 600; }
+        .item-photos { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+        .item-photos img { width: 80px; height: 60px; object-fit: cover; border-radius: 4px; }
+        /* 减分弹窗样式 */
+        .deduct-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .deduct-modal-overlay.active { display: flex; }
+        .deduct-modal { background: #fff; border-radius: 12px; width: 100%; max-width: 380px; overflow: hidden; }
+        .deduct-modal .deduct-header { padding: 16px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+        .deduct-modal .deduct-header .deduct-title { font-size: 16px; font-weight: 600; }
+        .deduct-modal .deduct-header .deduct-close { font-size: 20px; color: #999; cursor: pointer; }
+        .deduct-modal .deduct-body { padding: 16px; }
+        .deduct-modal .deduct-body .deduct-info { font-size: 14px; color: #333; margin-bottom: 16px; }
+        .deduct-modal .deduct-body .deduct-info .full-score { color: #ff6b35; font-weight: 600; }
+        .deduct-modal .deduct-body .score-options { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .deduct-modal .deduct-body .score-options .score-opt { min-width: 56px; height: 36px; border-radius: 18px; border: 1px solid #d9d9d9; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; transition: all 0.2s; background: #fff; }
+        .deduct-modal .deduct-body .score-options .score-opt.selected { background: #fffbe6; border-color: #faad14; color: #faad14; font-weight: 600; }
+        .deduct-modal .deduct-body textarea { width: 100%; min-height: 80px; padding: 10px; border: 1px solid #e8e8e8; border-radius: 8px; font-size: 14px; resize: vertical; }
+        .deduct-modal .deduct-footer { padding: 12px 16px; border-top: 1px solid #f0f0f0; display: flex; gap: 12px; }
+        .deduct-modal .deduct-footer button { flex: 1; height: 40px; border-radius: 20px; font-size: 14px; border: none; }
+        .deduct-modal .deduct-footer .btn-save { background: linear-gradient(90deg, #ff6b35, #ff8c5a); color: #fff; }
+        .deduct-modal .deduct-footer .btn-cancel { background: #f5f5f5; color: #666; }
+        /* 不合格标注弹窗 */
+        .unq-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .unq-modal-overlay.active { display: flex; }
+        .unq-modal { background: #fff; border-radius: 12px; width: 100%; max-width: 380px; overflow: hidden; }
+        .unq-modal .unq-header { padding: 16px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+        .unq-modal .unq-header .unq-title { font-size: 16px; font-weight: 600; }
+        .unq-modal .unq-header .unq-close { font-size: 20px; color: #999; cursor: pointer; }
+        .unq-modal .unq-body { padding: 16px; }
+        .unq-modal .unq-body textarea { width: 100%; min-height: 80px; padding: 10px; border: 1px solid #e8e8e8; border-radius: 8px; font-size: 14px; resize: vertical; }
+        .unq-modal .unq-footer { padding: 12px 16px; border-top: 1px solid #f0f0f0; display: flex; gap: 12px; }
+        .unq-modal .unq-footer button { flex: 1; height: 40px; border-radius: 20px; font-size: 14px; border: none; }
+        .unq-modal .unq-footer .btn-save { background: linear-gradient(90deg, #ff6b35, #ff8c5a); color: #fff; }
+        .unq-modal .unq-footer .btn-cancel { background: #f5f5f5; color: #666; }
+        .patrol-item-app .item-remark { margin-top: 8px; font-size: 12px; color: #666; padding: 8px 10px; background: #fafafa; border-left: 3px solid #ff6b35; border-radius: 4px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="app-header">
+            <div class="header-left" style="min-width: 32px;">
+                <div class="back-btn" onclick="confirmExit()">←</div>
+            </div>
+            <div class="header-center">
+                <div class="industry" id="industryName">零食行业</div>
+                <div class="inspector" id="inspectorName">巡检员：孙长慧</div>
+            </div>
+            <div class="header-right" style="min-width: 32px; color: #ff6b35; cursor: pointer;" onclick="confirmSubmit()">提交</div>
+        </header>
+
+        <div class="patrol-progress-bar">
+            <div class="patrol-progress-top">
+                <div class="progress-score">得分：<span id="currentScore">0</span>分</div>
+                <div class="progress-counts">
+                    <span>进度：<span id="progressCount">0/0</span></span>
+                    <span>减分：<span id="minusCount">0</span></span>
+                    <span>不适用：<span id="naCount">0</span></span>
+                    <span class="unq">不合格：<span id="unqCount">0</span></span>
+                    <span class="q">合格：<span id="qCount">0</span></span>
+                </div>
+            </div>
+            <div class="patrol-progress-track">
+                <div class="patrol-progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+            <div style="text-align:right;font-size:12px;color:#999;margin-top:4px;">时长 <span id="duration">00:00</span></div>
+        </div>
+
+        <div class="patrol-search" style="position: relative;">
+            <span class="search-icon" style="position: absolute; left: 28px; top: 50%; transform: translateY(-50%);">🔍</span>
+            <input type="text" id="itemSearch" placeholder="搜索点检项" oninput="filterItems()">
+        </div>
+
+        <main class="app-content">
+            <div class="patrol-categories" id="patrolCategories"></div>
+            <div class="fixed-bottom-placeholder"></div>
+        </main>
+
+        <div class="fixed-bottom-btn">
+            <button onclick="confirmSubmit()">提交巡店结果</button>
+        </div>
+    </div>
+
+    <!-- 底部弹出菜单 -->
+    <div class="bottom-sheet-overlay" id="bottomSheetOverlay" onclick="closeBottomSheet(event)">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <div class="sheet-title">上传图片</div>
+                <div class="sheet-close" onclick="closeBottomSheet()">×</div>
+            </div>
+            <div class="sheet-body">
+                <div class="sheet-item" onclick="selectImageSource('temp')">从临时图库</div>
+                <div class="sheet-item" onclick="selectImageSource('album')">去相册</div>
+                <div class="sheet-item" onclick="selectImageSource('camera')">拍照</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 减分弹窗 -->
+    <div class="deduct-modal-overlay" id="deductOverlay">
+        <div class="deduct-modal">
+            <div class="deduct-header">
+                <span class="deduct-title">减分</span>
+                <span class="deduct-close" onclick="closeDeductModal()">✕</span>
+            </div>
+            <div class="deduct-body">
+                <div class="deduct-info">满分 <span class="full-score" id="deductFullScore">0</span> 分，请选择扣分</div>
+                <div class="score-options" id="deductOptions"></div>
+                <textarea id="deductReason" placeholder="请填写减分原因（必填）"></textarea>
+            </div>
+            <div class="deduct-footer">
+                <button class="btn-cancel" onclick="closeDeductModal()">取消</button>
+                <button class="btn-save" onclick="saveDeduct()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 不合格标注弹窗 -->
+    <div class="unq-modal-overlay" id="unqOverlay">
+        <div class="unq-modal">
+            <div class="unq-header">
+                <span class="unq-title">不合格标注</span>
+                <span class="unq-close" onclick="closeUnqualifiedModal()">✕</span>
+            </div>
+            <div class="unq-body">
+                <textarea id="unqualifiedRemark" placeholder="请填写不合格原因（必填）"></textarea>
+            </div>
+            <div class="unq-footer">
+                <button class="btn-cancel" onclick="closeUnqualifiedModal()">取消</button>
+                <button class="btn-save" onclick="saveUnqualified()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 退出确认 -->
+    <div class="modal-overlay" id="exitModal" onclick="closeExitModal(event)">
+        <div class="modal modal-sm" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title">确认退出</span>
+                <span class="modal-close" onclick="closeExitModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <p>是否退出当前巡店？未提交的巡店数据将丢失。</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeExitModal()">继续巡店</button>
+                <button class="btn btn-danger" onclick="exitDirectly()">直接退出</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script>
+        let template = null;
+        let itemStatus = {};
+        let itemPhotos = {};
+        let itemRemarks = {};
+        let itemDeductScores = {}; // 记录每个项的扣分值
+        let startTime = Date.now();
+        let timer = null;
+        let currentItemId = null;
+        let deductItemId = null;
+        let selectedDeductScore = 0;
+
+
+        function init() {
+            template = MockData.inspectionTemplates[0];
+            document.getElementById('industryName').textContent = template.industry || '零食行业';
+            document.getElementById('inspectorName').textContent = '巡检员：' + (MockData.currentUser?.name || '孙长慧');
+
+            template.categories.forEach(cat => {
+                cat.items.forEach(item => {
+                    itemStatus[item.id] = '';
+                    itemPhotos[item.id] = [];
+                    itemRemarks[item.id] = '';
+                    itemDeductScores[item.id] = 0;
+                });
+            });
+
+            renderCategories();
+            startTimer();
+        }
+
+        function renderCategories(filterKeyword) {
+            const container = document.getElementById('patrolCategories');
+            let html = '';
+            let totalItems = 0;
+            let doneItems = 0;
+            let unqItems = 0;
+            let qItems = 0;
+            let minusItems = 0;
+            let naItems = 0;
+            let totalScore = 0;
+            let currentScore = 0;
+
+            template.categories.forEach(cat => {
+                let itemsHtml = '';
+                let catDone = 0;
+                let catTotal = 0;
+
+                cat.items.forEach(item => {
+                    if (filterKeyword && !item.name.includes(filterKeyword) && !item.standard.includes(filterKeyword)) return;
+                    catTotal++;
+                    totalItems++;
+                    totalScore += item.score;
+                    const status = itemStatus[item.id];
+                    if (status) {
+                        catDone++;
+                        doneItems++;
+                        if (status === 'unqualified') unqItems++;
+                        if (status === 'qualified') { qItems++; currentScore += item.score; }
+                        if (status === 'minus') { minusItems++; currentScore += Math.max(0, item.score - (itemDeductScores[item.id] || 0)); }
+                        if (status === 'not_applicable') naItems++;
+                    }
+
+                    const statusClass = status === 'qualified' ? 'pass' : status === 'unqualified' ? 'fail' : status === 'minus' ? 'minus' : status === 'not_applicable' ? 'na' : '';
+                    const photos = itemPhotos[item.id] || [];
+                    const remark = itemRemarks[item.id] || '';
+                    const showRemark = remark && (status === 'unqualified' || status === 'minus');
+
+                    itemsHtml += `
+                        <div class="patrol-item-app">
+                            <div class="item-header">
+                                <div class="item-name">${item.name}${item.lastUnqualified ? '<span class="last-unq">上次不合格</span>' : ''}</div>
+                                <div class="item-score">${item.score}分</div>
+                            </div>
+                            <div class="item-standard">${item.standard}</div>
+                            <div class="item-actions">
+                                <div class="action-btn minus ${status === 'minus' ? 'minus' : ''}" onclick="openDeduct('${item.id}')">减分</div>
+                                <div class="action-btn pass ${status === 'qualified' ? 'pass' : ''}" onclick="setItemStatus('${item.id}', 'qualified')">合格</div>
+                                <div class="action-btn fail ${status === 'unqualified' ? 'fail' : ''}" onclick="handleUnqualified('${item.id}')">不合格</div>
+                                <div class="action-btn na ${status === 'not_applicable' ? 'na' : ''}" onclick="setItemStatus('${item.id}', 'not_applicable')">不适用</div>
+                                <div class="camera-btn ${photos.length > 0 ? 'active' : ''}" onclick="openCamera('${item.id}')">📷</div>
+                            </div>
+                            ${photos.length > 0 ? `<div class="item-photos">${photos.map(p => `<img src="${p}" alt="">`).join('')}</div>` : ''}
+                            ${showRemark ? `<div class="item-remark" title="${remark.replace(/"/g, '&quot;')}">${status === 'unqualified' ? '不合格原因：' : '减分原因：'}${remark.length > 60 ? remark.slice(0, 60) + '...' : remark}</div>` : ''}
+                        </div>
+                    `;
+                });
+
+                if (catTotal === 0 && filterKeyword) return;
+
+                html += `
+                    <div class="patrol-category-app">
+                        <div class="patrol-category-header-app">
+                            <div class="cat-name">${cat.icon || ''} ${cat.name}</div>
+                            <div class="cat-progress">${catDone}/${catTotal}</div>
+                        </div>
+                        ${itemsHtml}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html || '<div class="empty-state"><div class="icon">📭</div><div class="text">无匹配点检项</div></div>';
+
+            document.getElementById('currentScore').textContent = currentScore;
+            document.getElementById('progressCount').textContent = `${doneItems}/${totalItems}`;
+            document.getElementById('minusCount').textContent = minusItems;
+            document.getElementById('naCount').textContent = naItems;
+            document.getElementById('unqCount').textContent = unqItems;
+            document.getElementById('qCount').textContent = qItems;
+            document.getElementById('progressFill').style.width = totalItems > 0 ? `${(doneItems / totalItems) * 100}%` : '0%';
+        }
+
+        function filterItems() {
+            const keyword = document.getElementById('itemSearch').value.trim();
+            renderCategories(keyword);
+        }
+
+        function setItemStatus(itemId, status) {
+            itemStatus[itemId] = status;
+            renderCategories(document.getElementById('itemSearch').value.trim());
+        }
+
+        // 减分弹窗
+        function openDeduct(itemId) {
+            deductItemId = itemId;
+            selectedDeductScore = 0;
+            const item = template.categories.flatMap(c => c.items).find(i => i.id === itemId);
+            document.getElementById('deductFullScore').textContent = item.score;
+            document.getElementById('deductReason').value = itemRemarks[itemId] || '';
+            const optionsHtml = [];
+            for (let i = 1; i <= item.score; i++) {
+                optionsHtml.push(`<div class="score-opt" onclick="selectDeductScore(${i}, this)">-${i}分</div>`);
+            }
+            document.getElementById('deductOptions').innerHTML = optionsHtml.join('');
+            document.getElementById('deductOverlay').classList.add('active');
+        }
+
+        function selectDeductScore(score, el) {
+            selectedDeductScore = score;
+            document.querySelectorAll('#deductOptions .score-opt').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function closeDeductModal() {
+            document.getElementById('deductOverlay').classList.remove('active');
+            deductItemId = null;
+            selectedDeductScore = 0;
+        }
+
+        function saveDeduct() {
+            if (!deductItemId) return;
+            if (selectedDeductScore === 0) { showToast('请选择扣分'); return; }
+            const reason = document.getElementById('deductReason').value.trim();
+            if (!reason) { showToast('请填写减分原因'); return; }
+            itemStatus[deductItemId] = 'minus';
+            itemDeductScores[deductItemId] = selectedDeductScore;
+            itemRemarks[deductItemId] = reason;
+            closeDeductModal();
+            renderCategories(document.getElementById('itemSearch').value.trim());
+        }
+
+        function handleUnqualified(itemId) {
+            currentItemId = itemId;
+            openUnqualifiedModal(itemId);
+        }
+
+        function openCamera(itemId) {
+            currentItemId = itemId;
+            document.getElementById('bottomSheetOverlay').classList.add('active');
+        }
+
+        function closeBottomSheet(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('bottomSheetOverlay').classList.remove('active');
+        }
+
+        function openUnqualifiedModal(itemId) {
+            currentItemId = itemId;
+            document.getElementById('unqualifiedRemark').value = itemRemarks[itemId] || '';
+            document.getElementById('unqOverlay').classList.add('active');
+        }
+
+        function closeUnqualifiedModal() {
+            document.getElementById('unqOverlay').classList.remove('active');
+        }
+
+        function saveUnqualified() {
+            if (!currentItemId) return;
+            const remark = document.getElementById('unqualifiedRemark').value.trim();
+            if (!remark) { showToast('请填写不合格原因'); return; }
+            itemStatus[currentItemId] = 'unqualified';
+            itemRemarks[currentItemId] = remark;
+            closeUnqualifiedModal();
+            renderCategories(document.getElementById('itemSearch').value.trim());
+        }
+
+        function selectImageSource(source) {
+            closeBottomSheet();
+            if (!currentItemId) return;
+            const demoImg = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiPueUqOaIt+WkjeWKoOiHquWumuS5ie+8jOS9nOWbvjwvdGV4dD48L3N2Zz4=';
+            if (!itemPhotos[currentItemId]) itemPhotos[currentItemId] = [];
+            itemPhotos[currentItemId].push(demoImg);
+            renderCategories(document.getElementById('itemSearch').value.trim());
+            showToast('图片已添加');
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                const diff = Math.floor((Date.now() - startTime) / 1000);
+                const m = String(Math.floor(diff / 60)).padStart(2, '0');
+                const s = String(diff % 60).padStart(2, '0');
+                document.getElementById('duration').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function confirmExit() {
+            document.getElementById('exitModal').classList.add('active');
+        }
+
+        function closeExitModal(e) {
+            if (e && e.target !== e.currentTarget && !e.target.classList.contains('modal-close') && e.target.tagName !== 'BUTTON') return;
+            document.getElementById('exitModal').classList.remove('active');
+        }
+
+        function exitDirectly() {
+            clearInterval(timer);
+            localStorage.removeItem('currentOnsitePatrol');
+            localStorage.removeItem('onsitePatrolResult');
+            window.location.href = 'inspection-home.html';
+        }
+
+        /* ===== 提交确认 ===== */
+
+        function confirmSubmit() {
+            const done = Object.keys(itemStatus).filter(id => itemStatus[id]).length;
+            if (done === 0) {
+                showToast('请先检查至少一项');
+                return;
+            }
+            const allItems = template.categories.flatMap(c => c.items);
+            const diff = Math.floor((Date.now() - startTime) / 1000);
+            const m = String(Math.floor(diff / 60)).padStart(2, '0');
+            const s = String(diff % 60).padStart(2, '0');
+
+            const patrolData = {
+                itemStatus: itemStatus,
+                itemPhotos: itemPhotos,
+                itemRemarks: itemRemarks,
+                itemDeductScores: itemDeductScores,
+                allItems: allItems,
+                storeId: MockData.stores[0]?.id || '',
+                storeName: MockData.stores[0]?.name || '',
+                duration: `${m}:${s}`,
+                startTime: startTime
+            };
+            localStorage.setItem('currentOnsitePatrol', JSON.stringify(patrolData));
+            window.location.href = 'onsite-submit.html';
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: #fff;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 14px;
+                z-index: 10000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        init();
+    </script>
+</body>
+</html>

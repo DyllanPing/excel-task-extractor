@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 · APP 原型</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <style>
+        /* ============================================================
+           演示资产：APP 完整手机模拟（勿删 / 勿弱化）
+           机身 390×844、38px 圆角、三层外阴影、桌面底色 #dcdfe4。
+           这部分是原型演示的一部分，历史上多次在样式精简中被误删，
+           调整前请核对下方 --phone-* 参数并与截图回归对照。
+           ============================================================ */
+        :root {
+            --phone-w: 390px;
+            --phone-h: 844px;
+            --phone-radius: 38px;
+            --phone-frame: #17191e;
+            --phone-frame-edge: #33363d;
+            --phone-shadow: 0 28px 64px rgba(0, 0, 0, .34);
+            --phone-desk: #dcdfe4;
+            --phone-screen-bg: #f5f7f9;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; overflow: hidden; }
+        body {
+            display: flex; align-items: center; justify-content: center;
+            background: var(--phone-desk);
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .stage { position: relative; width: var(--phone-w); height: var(--phone-h); transform: scale(var(--s, 1)); transform-origin: center center; }
+        .phone {
+            position: absolute; inset: 0; border-radius: var(--phone-radius); overflow: hidden;
+            background: var(--phone-screen-bg);
+            box-shadow: 0 0 0 8px var(--phone-frame), 0 0 0 9.5px var(--phone-frame-edge), var(--phone-shadow);
+        }
+        .screen {
+            position: relative; width: 100%; height: 100%; border-radius: var(--phone-radius);
+            overflow: hidden; background: var(--phone-screen-bg);
+        }
+        .screen iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--phone-screen-bg); }
+        .meta {
+            position: fixed; left: 20px; top: 18px; font-size: 12px; color: rgba(13, 13, 13, .45);
+            background: rgba(255, 255, 255, .55); padding: 4px 10px; border-radius: 999px;
+        }
+        .meta a { color: rgba(13, 13, 13, .62); text-decoration: none; }
+        .meta a:hover { color: #0d0d0d; }
+        /* 窄屏/矮屏：去掉机身，铺满整个视口 */
+        @media (max-width: 480px), (max-height: 620px) {
+            .stage { width: 100vw; height: 100vh; transform: none; }
+            .phone { border-radius: 0; box-shadow: none; }
+            .screen { border-radius: 0; }
+            .meta { display: none; }
+        }
+        @media (max-width: 760px) { .meta { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="stage">
+        <div class="phone">
+            <div class="screen"><iframe id="appFrame" title="APP 原型"></iframe></div>
+        </div>
+    </div>
+    <div class="meta"><a href="../browse.html">← 返回原型入口</a></div>
+    <script>
+        (function () {
+            var raw = new URLSearchParams(location.search).get("src") || "profile.html";
+            if (!/^[A-Za-z0-9._-]+\.html(\?[^#]*)?$/.test(raw)) raw = "profile.html";
+            document.getElementById("appFrame").src = raw + (raw.indexOf("?") >= 0 ? "&" : "?") + "__frame=1";
+
+            // 机身含 8px 外圈与投影，留足四周留白，保证不贴边、不裁切
+            // 尺寸从 --phone-* 读取，保持与样式同源
+            function fit() {
+                var cs = getComputedStyle(document.documentElement);
+                var W = parseFloat(cs.getPropertyValue("--phone-w")) || 390;
+                var H = parseFloat(cs.getPropertyValue("--phone-h")) || 844;
+                var s = Math.min(1, (innerHeight - 88) / H, (innerWidth - 88) / W);
+                document.documentElement.style.setProperty("--s", s.toFixed(3));
+            }
+            fit();
+            addEventListener("resize", fit);
+        })();
+    </script>
+</body>
+</html>
+

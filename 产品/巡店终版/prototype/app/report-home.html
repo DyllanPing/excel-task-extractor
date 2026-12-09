@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 经营报表</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+</head>
+<body class="p-report-home" data-title="经营报表" data-back="history" data-back-fallback="inspection-home.html">
+    <div id="app">
+        <header class="app-header"></header>
+
+        <div class="home-head">
+            <div class="home-banner" onclick="pickStore()">
+                <div class="hb-ic" id="bannerIcon"></div>
+                <div style="min-width:0;flex:1">
+                    <div class="hb-name" id="homeStore">--</div>
+                    <div class="hb-today" id="homeToday">--</div>
+                </div>
+                <div class="hb-switch">切换店铺<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+            </div>
+            <div class="home-seg">
+                <div class="home-seg-item on" id="segOverview" onclick="setMode('overview')">总览</div>
+                <div class="home-seg-item" id="segDirectory" onclick="setMode('directory')">报表目录</div>
+            </div>
+        </div>
+
+        <main class="app-content">
+            <div class="wrap" id="viewOverview" style="padding-top:0">
+                <div class="score-card">
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:10px">经营评分 · AI 自动统计</div>
+                    <div class="score-top">
+                        <div>
+                            <div><span class="score-num" id="homeScore">--</span><span class="score-unit">分</span></div>
+                            <div class="score-stars" id="homeStars"></div>
+                            <div class="score-pct" id="homePct"></div>
+                        </div>
+                    </div>
+                    <div class="score-kpis" id="homeKpis"></div>
+                </div>
+
+                <div id="homeAI"></div>
+
+                <div class="rt-wrap">
+                    <div class="rt-title">实时动态<span class="live-badge"><i></i>LIVE</span></div>
+                    <div class="rt-cards">
+                        <div class="rt-card">
+                            <div class="rt-ring" id="rtRing"></div>
+                            <div class="rt-label">当前在店</div>
+                            <div class="rt-num"><b id="rtInStore">--</b><span>人</span></div>
+                            <div class="rt-sub" id="rtTrend"></div>
+                        </div>
+                        <div class="rt-card">
+                            <div class="rt-ic orange" id="rtIcQueue"></div>
+                            <div class="rt-label">当前排队</div>
+                            <div class="rt-num"><b id="rtQueue">--</b><span>人</span></div>
+                            <div class="rt-sub" id="rtWait"></div>
+                        </div>
+                        <div class="rt-card">
+                            <div class="rt-ic teal" id="rtIcHour"></div>
+                            <div class="rt-label">近1小时进入</div>
+                            <div class="rt-num"><b id="rtHour">--</b><span>人</span></div>
+                            <div class="rt-sub">今日累计 <b id="rtTotal">--</b></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:14px 12px">
+                    <div class="card-head" style="margin-bottom:4px"><span class="title">报表入口</span><span class="note">点击进入详情</span></div>
+                    <div class="quick-grid" id="homeQuick"></div>
+                </div>
+                <div class="footer-note"><span data-site-version></span> 数据统计 · 以实际对接为准</div>
+            </div>
+
+            <div class="wrap" id="viewDirectory" style="display:none;padding-top:0"></div>
+        </main>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/site.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/store-picker.js"></script>
+    <script src="../js/report-data.js"></script>
+    <script src="../js/charts.js"></script>
+    <script>
+        var S = ReportData, U = S.U;
+        var QP = new URLSearchParams(location.search);
+        var STORE = S.STORES[QP.get("store")] ? QP.get("store") : "wangjing", DATE = S.DEFAULT_DATE;
+        var sum = S.getSummary(STORE, DATE);
+
+        /* 跳转到报表页时带上当前店铺，保持选择一致 */
+        function withStore(h) { return h + (h.indexOf("?") > -1 ? "&" : "?") + "store=" + STORE; }
+
+        function pickStore() {
+            StorePicker.open({
+                current: STORE,
+                onPick: function (k) {
+                    STORE = k;
+                    sum = S.getSummary(STORE, DATE);
+                    renderOverview();
+                    renderDirectory();
+                }
+            });
+        }
+
+        /* 报表目录统一取自 js/site.js */
+        var APP_REPORTS = Site.APP_REPORTS;
+        var PERIODS = APP_REPORTS.periods;
+        var OTHERS = APP_REPORTS.others;
+        var REPORTS = APP_REPORTS.quick;
+        var DIRECTORY = APP_REPORTS.all;
+
+        function el(id) { return document.getElementById(id); }
+
+        function badge(v, ref) {
+            if (v >= ref + 6) return ["good", "优于基准"];
+            if (v >= ref) return ["good", "达标"];
+            if (v >= ref - 6) return ["warn", "接近基准"];
+            return ["bad", "需关注"];
+        }
+
+        function reportCard(r) {
+            return '<div class="report-card" onclick="location.href=\'' + withStore(r.h) + '\'">' +
+                '<div style="display:flex;align-items:center;gap:10px">' +
+                '<div class="report-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">' + r.ic + '</svg></div>' +
+                '<div style="flex:1;min-width:0"><div class="report-name">' + r.n + '</div><div class="report-sub">' + r.s + '</div></div>' +
+                '<div class="report-arrow">›</div></div></div>';
+        }
+
+        var AI_DONE = {}, AI_RUNNING = {};
+        function aiKey() { return STORE + "|" + DATE; }
+        function dayOf() { return S.getDay(STORE, DATE); }
+
+        function svgRing(pct) {
+            var c = 2 * Math.PI * 24, dash = (c * pct / 100).toFixed(2);
+            return '<svg viewBox="0 0 60 60">' +
+                '<circle cx="30" cy="30" r="24" fill="none" stroke="#eef0f3" stroke-width="8"/>' +
+                '<circle cx="30" cy="30" r="24" fill="none" stroke="#436FFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + dash + ' ' + c + '" stroke-dashoffset="' + (c * 0.25).toFixed(2) + '" transform="rotate(-90 30 30)"/>' +
+                '</svg>';
+        }
+
+        /* 总览 AI 今日总结：未生成 / 分析中 / 已生成 三态 */
+        function overviewSum(d) {
+            var key = aiKey(), done = !!AI_DONE[key], running = !!AI_RUNNING[key];
+            var st = S.STORES[STORE] || {};
+            var enter = d.enter || 0, dedup = d.dedup || 0;
+            var rate = d.rate != null ? d.rate : (enter ? dedup / enter * 100 : 0);
+            var stay = d.stayAvg || 0;
+            var head = '<div class="ov-from"><div class="ov-avatar">智</div>' +
+                '<div><div class="ov-name">AI 助手</div><span class="ov-tag">今日总结</span></div></div>';
+
+            if (!done && !running) {
+                return '<div class="ov-sum">' + head +
+                    '<div class="ov-undone"><div class="ov-undone-text">点击生成 AI 今日总结<br>自动分析客流/进店率/停留时长</div>' +
+                    '<button class="ov-btn" onclick="runAI()">生成总结</button></div></div>';
+            }
+            if (running) {
+                return '<div class="ov-sum">' + head +
+                    '<div class="ov-loading"><div class="ov-spin"></div><span>正在分析 ' + (st.short || "门店") + ' 今日数据…</span></div></div>';
+            }
+
+            var lead = "<b>" + (st.short || "该门店") + "</b> 今日进店客流 <b>" + U.num(enter) + "</b> 人，进店率 <b>" + rate.toFixed(1) + "%</b>，平均停留 <b>" + stay.toFixed(0) + " 分钟</b>。";
+            var good = [], bad = [];
+            if (rate >= 70) good.push({ k: "进店率", v: rate.toFixed(1) + "%" }); else bad.push({ k: "进店率", v: rate.toFixed(1) + "%" });
+            if (stay >= 3) good.push({ k: "平均停留", v: stay.toFixed(0) + "min" }); else bad.push({ k: "平均停留", v: stay.toFixed(0) + "min" });
+            if (dedup > enter * 0.6) good.push({ k: "去重客流", v: U.num(dedup) }); else bad.push({ k: "去重客流", v: U.num(dedup) });
+            if (good.length < 2) good.push({ k: "高峰时段", v: "分布正常" });
+            if (bad.length < 2) bad.push({ k: "排队时长", v: "正常" });
+
+            var cell = function (x) { return '<div class="ov-cl"><span>' + x.k + '</span><b>' + x.v + '</b></div>'; };
+            var adv = rate < 70
+                ? '<b>建议</b>优化门头引流：进店率低于基准 70%，可在入口增加新品尝鲜立牌。'
+                : stay < 3
+                    ? '<b>建议</b>延长顾客停留：停留时长偏短，可在休息区增加充电插座与座位。'
+                    : '<b>建议</b>保持当前节奏：今日各项指标表现均衡，建议关注高峰时段的排队情况。';
+
+            return '<div class="ov-sum">' + head +
+                '<div class="ov-lead">' + lead + '</div>' +
+                '<div class="ov-cols">' +
+                '<div class="ov-col"><div class="ov-ch"><div class="ov-cb">↑</div>优势</div>' + good.slice(0, 3).map(cell).join("") + '</div>' +
+                '<div class="ov-col bad"><div class="ov-ch"><div class="ov-cb">!</div>需关注</div>' + bad.slice(0, 3).map(cell).join("") + '</div>' +
+                '</div><div class="ov-adv">' + adv + '</div></div>';
+        }
+
+        function runAI() {
+            var key = aiKey();
+            if (AI_RUNNING[key]) return;
+            if (AI_DONE[key]) { UI.toast("简报已生成，可查看下方结论"); return; }
+            AI_RUNNING[key] = true;
+            renderOverview();
+            setTimeout(function () {
+                AI_RUNNING[key] = false;
+                AI_DONE[key] = true;
+                renderOverview();
+                var t = el("homeAI");
+                if (t) t.scrollIntoView({ behavior: "smooth", block: "center" });
+                UI.toast("AI 分析完成");
+            }, 450);
+        }
+
+        function renderOverview() {
+            var d = dayOf();
+            el('bannerIcon').innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+            el('homeStore').textContent = sum.storeName + " · 经营报表";
+            el('homeToday').textContent = (d.isHoliday ? "今日 · 节假日" : (d.weekday === "周六" || d.weekday === "周日" ? "今日 · 周末" : "今日 · 工作日")) + " · " + DATE;
+            el('homeScore').textContent = sum.total;
+            var lv = Math.round(sum.total / 20);
+            el('homeStars').textContent = "★".repeat(lv) + "☆".repeat(5 - lv);
+            el('homePct').textContent = "同商圈 " + (S.STORE_KEYS.indexOf(STORE) + 1) + "/3 排名领先，综合得分高于预期目标";
+
+            var descs = [
+                "商圈均值 " + Math.round((d.scores.traffic + 7) / 1.1) + " 分",
+                "峰值 " + d.queuePeak + " 人 · 平均 " + d.waitMin + "min",
+                "今日 " + d.envEvents.length + " 项环境事件",
+                "到店进店率 " + d.rate.toFixed(1) + "%"
+            ];
+            el('homeKpis').innerHTML = sum.kpis.map(function (k, i) {
+                var b = badge(k.v, k.ref);
+                return '<div class="score-kpi"><div class="sk-label">' + k.n + '</div>' +
+                    '<div class="sk-val">' + k.v + '<span>' + k.u + '</span><span class="sk-badge ' + b[0] + '">' + b[1] + '</span></div>' +
+                    '<div class="sk-desc">' + descs[i] + '</div></div>';
+            }).join("");
+
+            el('homeAI').innerHTML = overviewSum(d);
+
+            var nowIdx = Math.min(6, d.hours.length - 1);
+            var inStore = U.clamp(Math.round(d.hours[nowIdx] * 0.45), 3, d.capacity);
+            var ringPct = U.clamp(inStore / Math.max(1, d.capacity) * 100, 0, 100);
+            el('rtRing').innerHTML = svgRing(ringPct) + "<b>" + inStore + "</b>";
+            el('rtInStore').textContent = U.num(inStore);
+            var chH = U.pctOf(d.hours[nowIdx], d.hours[Math.max(0, nowIdx - 1)] || 0);
+            el('rtTrend').textContent = "较上一时段 " + (chH >= 0 ? "+" : "") + chH.toFixed(0) + "%";
+
+            el('rtIcQueue').innerHTML = S.ICONS.clock18;
+            el('rtIcHour').innerHTML = S.ICONS.trend18;
+            el('rtQueue').textContent = Math.min(5, d.queuePeak);
+            el('rtWait').textContent = d.waitMin + "min 平均等待";
+            el('rtHour').textContent = d.hours[nowIdx];
+            el('rtTotal').textContent = U.num(d.enter);
+
+            el('homeQuick').innerHTML = REPORTS.map(function (r) {
+                return '<div class="quick-item" onclick="location.href=\'' + withStore(r.h) + '\'">' +
+                    '<div class="q-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + r.ic + '</svg></div>' +
+                    '<div class="q-name">' + r.n + '</div></div>';
+            }).join("");
+        }
+
+        function renderDirectory() {
+            el('viewDirectory').innerHTML = '<div class="card-head" style="margin:8px 0 10px"><div class="title">全部报表</div>' +
+                '<div class="note">' + sum.storeName + ' · 共 ' + DIRECTORY.length + ' 类</div></div>' +
+                '<div class="report-grid">' + DIRECTORY.map(reportCard).join("") + '</div>' +
+                '<div class="footer-note">V' + Site.VERSION + ' 数据统计 · 以实际对接为准</div>';
+        }
+
+        function setMode(mode) {
+            var isDir = mode === "directory";
+            el("viewOverview").style.display = isDir ? "none" : "block";
+            el("viewDirectory").style.display = isDir ? "block" : "none";
+            el("segOverview").classList.toggle("on", !isDir);
+            el("segDirectory").classList.toggle("on", isDir);
+        }
+
+        renderOverview();
+        renderDirectory();
+    </script>
+</body>
+</html>

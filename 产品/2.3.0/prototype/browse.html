@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 V2.3.0 原型入口</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f1a34 0%, #16264a 55%, #1d3b73 100%);
+        }
+        .entry { text-align: center; padding: 40px; }
+        .entry-logo {
+            width: 64px; height: 64px; margin: 0 auto 20px;
+            border-radius: 20px; background: var(--blue);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; color: #fff; font-weight: 700;
+        }
+        .entry-title { font-size: 28px; color: #fff; font-weight: 700; letter-spacing: 1px; }
+        .entry-subtitle { margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.55); }
+        .entry-buttons { display: flex; gap: 24px; justify-content: center; margin-top: 44px; }
+        .entry-btn {
+            width: 200px; height: 190px; border-radius: 18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.14);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #fff; text-decoration: none;
+            transition: background .25s, border-color .25s, transform .25s;
+        }
+        .entry-btn:hover { background: rgba(45,104,246,0.22); border-color: var(--blue); transform: translateY(-6px); }
+        .entry-btn .icon { font-size: 48px; margin-bottom: 14px; }
+        .entry-btn .label { font-size: 18px; font-weight: 600; }
+        .entry-btn .desc { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,0.5); }
+        .entry-links { margin-top: 28px; font-size: 13px; color: rgba(255,255,255,0.45); display: flex; gap: 20px; justify-content: center; }
+        .entry-links a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .entry-links a:hover { color: #fff; }
+        .entry-version { margin-top: 30px; font-size: 12px; color: rgba(255,255,255,0.35); }
+    </style>
+</head>
+<body>
+    <div class="entry">
+        <div class="entry-logo">AI</div>
+        <div class="entry-title">AI商企视界 <span data-site-version></span></div>
+        <div class="entry-subtitle">智能巡店管理系统 · 原型演示</div>
+        <div class="entry-buttons">
+            <a class="entry-btn" href="pc/report-overview.html">
+                <div class="icon">🖥️</div>
+                <div class="label">PC 端</div>
+                <div class="desc">巡店管家 / 经营报表 / 视频设备</div>
+            </a>
+            <a class="entry-btn" href="app/index.html">
+                <div class="icon">📱</div>
+                <div class="label">APP 端</div>
+                <div class="desc">巡检流程 / 巡店报表</div>
+            </a>
+        </div>
+        <div class="entry-links">
+            <a href="../../2.3.1/demo/V2.3.1演示-PC.html" target="_blank">PC 汇报演示稿（V2.3.1）</a>
+            <a href="../../2.3.1/demo/V2.3.1演示-APP.html" target="_blank">APP 汇报演示稿（V2.3.1）</a>
+        </div>
+        <div class="entry-version">AI商企视界 · 原型演示</div>
+    </div>
+    <script src="js/site.js"></script>
+</body>
+</html>

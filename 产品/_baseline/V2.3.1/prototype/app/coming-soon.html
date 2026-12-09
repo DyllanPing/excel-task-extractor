@@ -1,0 +1,56 @@
+﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 功能说明</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+    <style>
+        /* 原型范围外的统一空态：所有未覆盖入口都落到本页 */
+        .cs-wrap {
+            min-height: calc(100vh - 44px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 0 32px 72px; text-align: center;
+        }
+        .cs-ic {
+            width: 72px; height: 72px; border-radius: 24px; margin-bottom: 18px;
+            background: #eef2ff; color: #2d68f6;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cs-name { font-size: 17px; font-weight: 600; color: #0d0d0d; }
+        .cs-desc { margin-top: 10px; font-size: 13px; line-height: 1.75; color: #8a8f99; }
+        .cs-btn {
+            margin-top: 26px; height: 42px; padding: 0 28px; border-radius: 21px;
+            background: #2d68f6; color: #fff; font-size: 14px; font-weight: 500;
+            display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+        }
+    </style>
+</head>
+<body class="p-coming-soon" data-title="功能说明" data-back="history" data-back-fallback="profile.html">
+    <div id="app">
+        <header class="app-header"></header>
+        <div class="cs-wrap">
+            <div class="cs-ic">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3 2"/>
+                </svg>
+            </div>
+            <div class="cs-name" id="csName">该模块</div>
+            <div class="cs-desc">该功能在当前版本暂未开放<br>已列入后续版本规划</div>
+            <a class="cs-btn" href="profile.html">返回「我的」</a>
+        </div>
+    </div>
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js?v=20261119"></script>
+    <script>
+        (function () {
+            var name = new URLSearchParams(location.search).get("name");
+            if (name) document.getElementById("csName").textContent = name;
+        })();
+    </script>
+</body>
+</html>

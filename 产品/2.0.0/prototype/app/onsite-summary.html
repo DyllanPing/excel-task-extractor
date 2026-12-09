@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 现场巡店总结</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+    <div id="app">
+        <header class="app-header">
+            <div class="header-left">
+                <div class="back-btn" onclick="goTo('onsite-patrol.html')">←</div>
+                <div class="header-title">巡店总结</div>
+            </div>
+            <div class="header-right">
+                <div class="user-avatar">李</div>
+            </div>
+        </header>
+        <main class="app-content">
+            <div class="summary-card">
+                <div class="summary-info">
+                    <div class="summary-item">
+                        <div class="summary-label">门店</div>
+                        <div class="summary-value">北京三里屯门店</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">时间</div>
+                        <div class="summary-value">2026-07-08 10:30~11:15</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">时长</div>
+                        <div class="summary-value">45分钟</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">巡检员</div>
+                        <div class="summary-value">李四</div>
+                    </div>
+                </div>
+            </div>
+            <div class="score-card">
+                <div class="score-display">
+                    <div class="score-value">85</div>
+                    <div class="score-label">综合得分</div>
+                </div>
+                <div class="score-details">
+                    <div class="score-detail">
+                        <div class="detail-value">85</div>
+                        <div class="detail-label">店面环境</div>
+                    </div>
+                    <div class="score-detail">
+                        <div class="detail-value">73</div>
+                        <div class="detail-label">商品陈列</div>
+                    </div>
+                    <div class="score-detail">
+                        <div class="detail-value">90</div>
+                        <div class="detail-label">员工服务</div>
+                    </div>
+                    <div class="score-detail">
+                        <div class="detail-value">90</div>
+                        <div class="detail-label">安全管理</div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title">问题清单</div>
+                    <div style="color: #f56c6c;">2个问题</div>
+                </div>
+                <div class="issue-list">
+                    <div class="issue-card" onclick="openCreateOrder()">
+                        <img src="https://picsum.photos/300/169" class="issue-image">
+                        <div class="issue-card-info">
+                            <div class="issue-card-meta">
+                                <span class="tag tag-info">陈列</span>
+                                <span class="tag tag-warning">一般</span>
+                            </div>
+                            <div class="issue-card-desc">货架第二层商品摆放杂乱</div>
+                            <div class="issue-card-time">发现地点：货架区</div>
+                        </div>
+                    </div>
+                    <div class="issue-card" onclick="openCreateOrder()">
+                        <img src="https://picsum.photos/300/169?random=2" class="issue-image">
+                        <div class="issue-card-info">
+                            <div class="issue-card-meta">
+                                <span class="tag tag-info">陈列</span>
+                                <span class="tag tag-info">轻微</span>
+                            </div>
+                            <div class="issue-card-desc">部分商品价格标签缺失</div>
+                            <div class="issue-card-time">发现地点：货架区</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title">巡店照片</div>
+                    <div>8张</div>
+                </div>
+                <div class="app-photo-grid">
+                    <div class="app-photo-item"><img src="https://picsum.photos/150/150"></div>
+                    <div class="app-photo-item"><img src="https://picsum.photos/150/150?random=2"></div>
+                    <div class="app-photo-item"><img src="https://picsum.photos/150/150?random=3"></div>
+                    <div class="app-photo-item"><img src="https://picsum.photos/150/150?random=4"></div>
+                    <div class="app-photo-item"><img src="https://picsum.photos/150/150?random=5"></div>
+                    <div class="app-photo-item"><img src="https://picsum.photos/150/150?random=6"></div>
+                    <div class="app-photo-item"><img src="https://picsum.photos/150/150?random=7"></div>
+                    <div class="app-photo-item"><img src="https://picsum.photos/150/150?random=8"></div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-title">巡店备注</div>
+                <textarea placeholder="请输入巡店备注..." rows="3"></textarea>
+            </div>
+            <div style="padding: 20px;">
+                <button class="btn btn-success" style="width: 100%;" onclick="submitOnsiteSummary()">提交巡店总结</button>
+            </div>
+        </main>
+        <nav class="tab-nav">
+            <div class="tab-item" onclick="goTo('index.html')">
+                <div class="tab-icon">🏠</div>
+                <div class="tab-label">首页</div>
+            </div>
+            <div class="tab-item active" onclick="goTo('inspection-home.html')">
+                <div class="tab-icon">🔍</div>
+                <div class="tab-label">巡店</div>
+            </div>
+            <div class="tab-item" onclick="goTo('order-list.html')">
+                <div class="tab-icon">📋</div>
+                <div class="tab-label">工单</div>
+            </div>
+            <div class="tab-item" onclick="goTo('history-list.html')">
+                <div class="tab-icon">📊</div>
+                <div class="tab-label">历史</div>
+            </div>
+        </nav>
+    </div>
+    <script>
+        function goTo(page) {
+            window.location.href = page;
+        }
+        
+        function openCreateOrder() {
+            window.location.href = 'order-create.html';
+        }
+        
+        function submitOnsiteSummary() {
+            showToast('巡店总结已提交');
+            setTimeout(() => {
+                window.location.href = 'history-detail.html?id=IR20260708002';
+            }, 1500);
+        }
+        
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: #fff;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 14px;
+                z-index: 10000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 - 工单管理</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/pc.css?v=20261110">
+    <style>
+        .filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+        .filter-row select,.filter-row input{width:150px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--text);background:#fff;font-family:inherit;outline:none;box-sizing:border-box}
+        .filter-row input{width:180px}
+        .filter-row select:focus,.filter-row input:focus{border-color:#c6dcff}
+        .wo-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:16px}
+        .wo-stat{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04);cursor:pointer;border:1px solid transparent}
+        .wo-stat:hover{border-color:#dbe7ff}
+        .wo-stat .n{font-size:23px;font-weight:700;line-height:1;color:var(--text)}
+        .wo-stat .l{font-size:12px;color:var(--text-3);margin-top:7px}
+        .wo-stat.warn .n{color:#d46b08}
+        .wo-stat.danger .n{color:#c2413a}
+        .wo-stat.ok .n{color:#12a06b}
+        .row-act .lnk{font-size:13px;color:var(--blue);cursor:pointer;white-space:nowrap}
+        .timeout{font-size:11px;color:#c2413a;margin-left:6px}
+        .pager{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:14px 20px;font-size:12px;color:var(--text-3)}
+        .pager .pg{min-width:28px;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text-2);cursor:pointer;font-family:inherit}
+        .pager .pg.on{border-color:var(--blue);color:var(--blue);background:var(--brand-soft)}
+    </style>
+</head>
+<body data-top="patrol" data-side="workorders">
+    <div class="app">
+        <div id="appTopbar"></div>
+        <div class="body">
+            <div id="appSidebar"></div>
+            <div class="main">
+                <div class="content">
+                    <div class="page active">
+                        <div class="page-head">
+                            <h2>工单管理</h2>
+                            <span class="page-sub">巡店管家 · 巡店、告警、手工三类来源工单统一跟踪</span>
+                        </div>
+
+                        <div class="wo-stats">
+                            <div class="wo-stat warn" onclick="quickFilter('待指派')"><div class="n">3</div><div class="l">待指派</div></div>
+                            <div class="wo-stat" onclick="quickFilter('待处理')"><div class="n">8</div><div class="l">待处理</div></div>
+                            <div class="wo-stat" onclick="quickFilter('处理中')"><div class="n">12</div><div class="l">处理中</div></div>
+                            <div class="wo-stat" onclick="quickFilter('待审核')"><div class="n">5</div><div class="l">待审核</div></div>
+                            <div class="wo-stat ok" onclick="quickFilter('已关闭')"><div class="n">86</div><div class="l">已关闭</div></div>
+                        </div>
+
+                        <div class="box box-flush">
+                            <div class="box-head" style="display:block;">
+                                <div class="filter-row">
+                                    <select id="fStatus">
+                                        <option>全部状态</option>
+                                        <option>待指派</option>
+                                        <option>待处理</option>
+                                        <option>处理中</option>
+                                        <option>待审核</option>
+                                        <option>已驳回</option>
+                                        <option>已关闭</option>
+                                    </select>
+                                    <select id="fSource">
+                                        <option>全部来源</option>
+                                        <option>巡店</option>
+                                        <option>告警</option>
+                                        <option>手工</option>
+                                    </select>
+                                    <input type="text" id="fStore" placeholder="门店 / 工单号">
+                                    <input type="date" id="fDate" value="2025-12-04">
+                                    <button class="btn primary sm" onclick="renderTable()">查询</button>
+                                    <button class="btn sm" onclick="resetFilter()">重置</button>
+                                </div>
+                            </div>
+                            <div class="box-body" style="padding:0;">
+                                <table class="env-table">
+                                    <thead>
+                                        <tr>
+                                            <th>工单号</th>
+                                            <th>门店</th>
+                                            <th>企业</th>
+                                            <th>来源</th>
+                                            <th>分类</th>
+                                            <th>严重程度</th>
+                                            <th>承接人</th>
+                                            <th>状态</th>
+                                            <th>时限</th>
+                                            <th>是否超时</th>
+                                            <th>创建时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="orderBody"></tbody>
+                                </table>
+                                <div class="pager">
+                                    <span>共 <b id="totalNum">0</b> 条</span>
+                                    <button class="pg">‹</button>
+                                    <button class="pg on">1</button>
+                                    <button class="pg">2</button>
+                                    <button class="pg">›</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/site.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/shell.js"></script>
+    <script>
+        var orders = [
+            { no: 'WO20251204000156', store: '长沙果多美（五一广场店）', ent: '长沙果多美商贸有限公司', source: '告警', cat: '设备设施', level: '一般', owner: '王芳', status: '处理中', hours: '36h', timeout: false, time: '2025-12-04 08:12' },
+            { no: 'WO20251204000155', store: '武汉好又多（光谷店）', ent: '武汉好又多连锁超市', source: '巡店', cat: '环境卫生', level: '严重', owner: '李梅', status: '待审核', hours: '已提交', timeout: false, time: '2025-12-04 08:05' },
+            { no: 'WO20251204000154', store: '南昌旺旺（红谷滩店）', ent: '南昌旺旺食品有限公司', source: '告警', cat: '设备设施', level: '严重', owner: '—', status: '待指派', hours: '48h', timeout: false, time: '2025-12-04 07:48' },
+            { no: 'WO20251203000121', store: '郑州家园（金水店）', ent: '郑州家园便利连锁', source: '手工', cat: '门店形象', level: '一般', owner: '赵磊', status: '待处理', hours: '超时 3h', timeout: true, time: '2025-12-03 16:20' },
+            { no: 'WO20251203000118', store: '开心每一天（岳麓店）', ent: '开心每一天商业管理', source: '巡店', cat: '商品陈列', level: '轻微', owner: '周敏', status: '已关闭', hours: '—', timeout: false, time: '2025-12-03 14:02' },
+            { no: 'WO20251203000109', store: '长沙果多美（梅溪湖店）', ent: '长沙果多美商贸有限公司', source: '告警', cat: '设备设施', level: '一般', owner: '吴静', status: '处理中', hours: '超时 6h', timeout: true, time: '2025-12-03 09:31' }
+        ];
+
+        function sourceTag(s) {
+            if (s === '告警') return '<span class="tag tag-danger">告警</span>';
+            if (s === '巡店') return '<span class="tag tag-primary">巡店</span>';
+            return '<span class="tag tag-default">手工</span>';
+        }
+
+        function statusTag(s) {
+            if (s === '待指派') return '<span class="tag tag-warning">待指派</span>';
+            if (s === '待处理' || s === '处理中') return '<span class="tag tag-default">' + s + '</span>';
+            if (s === '已关闭') return '<span class="tag tag-success">已关闭</span>';
+            if (s === '待审核') return '<span class="tag tag-primary">待审核</span>';
+            if (s === '已驳回') return '<span class="tag tag-danger">已驳回</span>';
+            return '<span class="tag tag-default">' + s + '</span>';
+        }
+
+        function timeoutTag(o) {
+            return o.timeout ? '<span class="tag tag-danger">超时</span>' : '<span class="tag tag-default">否</span>';
+        }
+
+        function levelTag(l) {
+            if (l === '严重') return '<span class="tag tag-danger">严重</span>';
+            if (l === '轻微') return '<span class="tag tag-default">轻微</span>';
+            return '<span class="tag tag-warning">一般</span>';
+        }
+
+        /* 平台 / 总部按企业查看时，顶部状态统计同步切换口径；全部企业为合计值 */
+        var ENT_STATS = {
+            '长沙果多美商贸有限公司': [1, 3, 5, 2, 30],
+            '武汉好又多连锁超市': [1, 2, 3, 1, 20],
+            '南昌旺旺食品有限公司': [1, 1, 2, 1, 15],
+            '郑州家园便利连锁': [0, 1, 1, 1, 11],
+            '开心每一天商业管理': [0, 1, 1, 0, 10]
+        };
+        var ALL_STATS = [3, 8, 12, 5, 86];
+
+        function updateStats() {
+            var s;
+            if (window.__woEntName && ENT_STATS[window.__woEntName]) {
+                s = ENT_STATS[window.__woEntName];
+            } else if (window.__woScope) {
+                /* 总部“全部企业”= 已关联企业合计 */
+                s = [0, 0, 0, 0, 0];
+                window.__woScope.forEach(function (n) {
+                    var v = ENT_STATS[n];
+                    if (!v) return;
+                    for (var i = 0; i < 5; i++) s[i] += v[i];
+                });
+            } else {
+                s = ALL_STATS;
+            }
+            var els = document.querySelectorAll('.wo-stats .wo-stat .n');
+            for (var i = 0; i < els.length && i < s.length; i++) els[i].textContent = s[i];
+        }
+
+        function renderTable() {
+            updateStats();
+            var status = document.getElementById('fStatus').value;
+            var source = document.getElementById('fSource').value;
+            var kw = (document.getElementById('fStore').value || '').trim();
+            var ent = window.__woEnt || 'all';
+            var entName = window.__woEntName || '';
+            var scope = window.__woScope;
+            var list = orders.filter(function (o) {
+                if (ent === 'all') {
+                    if (scope && scope.indexOf(o.ent) === -1) return false;
+                } else if (o.ent !== entName) {
+                    return false;
+                }
+                if (status && status !== '全部状态' && o.status !== status) return false;
+                if (source && source !== '全部来源' && o.source !== source) return false;
+                if (kw && (o.store + o.no).indexOf(kw) === -1) return false;
+                return true;
+            });
+            document.getElementById('totalNum').textContent = list.length;
+            document.getElementById('orderBody').innerHTML = list.map(function (o) {
+                return '<tr>' +
+                    '<td>' + o.no + '</td>' +
+                    '<td>' + o.store + '</td>' +
+                    '<td>' + o.ent + '</td>' +
+                    '<td>' + sourceTag(o.source) + '</td>' +
+                    '<td>' + o.cat + '</td>' +
+                    '<td>' + levelTag(o.level) + '</td>' +
+                    '<td>' + o.owner + '</td>' +
+                    '<td>' + statusTag(o.status) + '</td>' +
+                    '<td>' + o.hours + '</td>' +
+                    '<td>' + timeoutTag(o) + '</td>' +
+                    '<td>' + o.time + '</td>' +
+                    '<td><div class="row-act"><span class="lnk" onclick="detail(\'' + o.no + '\')">查看</span></div></td>' +
+                '</tr>';
+            }).join('');
+        }
+
+        function quickFilter(status) {
+            document.getElementById('fStatus').value = status;
+            renderTable();
+        }
+
+        function resetFilter() {
+            document.getElementById('fStatus').selectedIndex = 0;
+            document.getElementById('fSource').selectedIndex = 0;
+            document.getElementById('fStore').value = '';
+            renderTable();
+        }
+
+        function detail(no) {
+            var o = orders.filter(function (x) { return x.no === no; })[0];
+            if (!o) return;
+            try { sessionStorage.setItem('vbw-wo-' + no, JSON.stringify(o)); } catch (e) {}
+            location.href = 'work-order-detail.html?no=' + encodeURIComponent(no) + '&status=' + encodeURIComponent(o.status);
+        }
+
+        renderTable();
+    </script>
+</body>
+</html>

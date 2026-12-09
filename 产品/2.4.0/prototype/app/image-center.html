@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 图片中心</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+</head>
+<body class="p-image-center" data-title="图片中心" data-back="history" data-back-fallback="inspection-home.html">
+    <div id="app">
+        <header class="app-header"></header>
+
+        <div class="img-tabs" id="imgTabs"></div>
+
+        <main class="img-content">
+            <div class="img-grid" id="imgGrid"></div>
+            <div class="img-footer" id="imgFooter" style="display:none">没有更多了</div>
+        </main>
+
+        <div class="img-preview" id="previewMask" onclick="closePreview()">
+            <div class="preview-close" onclick="closePreview()">&#10005;</div>
+            <img id="previewImg" src="" alt="">
+            <div class="preview-info" id="previewInfo"></div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/mock-data.js"></script>
+    <script>
+        var TABS = [
+            { label: '全部', value: 'all' },
+            { label: '签到', value: 'sign_in' },
+            { label: '签退', value: 'sign_out' },
+            { label: '问题', value: 'problem' },
+            { label: '整改', value: 'rectification' }
+        ];
+        var activeType = 'all';
+        var currentList = [];
+
+        function formatDate(value) {
+            if (!value) return '';
+            var text = String(value);
+            return text.length >= 10 ? text.slice(0, 10) : text;
+        }
+
+        function getFilteredList() {
+            var images = MockData.images || [];
+            if (activeType === 'all') return images.slice();
+            return images.filter(function (item) {
+                return item.photoType === activeType;
+            });
+        }
+
+        function renderTabs() {
+            var wrap = document.getElementById('imgTabs');
+            wrap.innerHTML = TABS.map(function (tab) {
+                return '<div class="tab' + (tab.value === activeType ? ' active' : '') +
+                    '" onclick="switchTab(\'' + tab.value + '\')">' + tab.label + '</div>';
+            }).join('');
+        }
+
+        function switchTab(value) {
+            if (activeType === value) return;
+            activeType = value;
+            renderTabs();
+            renderImages();
+        }
+
+        function renderImages() {
+            currentList = getFilteredList();
+            var grid = document.getElementById('imgGrid');
+            var footer = document.getElementById('imgFooter');
+
+            if (!currentList.length) {
+                grid.innerHTML = '<div class="img-empty">暂无相关图片</div>';
+                footer.style.display = 'none';
+                return;
+            }
+
+            grid.innerHTML = currentList.map(function (item, index) {
+                var cameraName = item.equipmentName || '未关联';
+                var cameraClass = item.equipmentName ? '' : ' img-card__camera-name--empty';
+                var title = item.storeName + ' ' + formatDate(item.time) +
+                    ' ' + (item.source === 'record' ? '巡店记录' : '点检项');
+                var media = item.url
+                    ? '<img src="' + item.url + '" alt="">'
+                    : '<div class="img-card__placeholder">' + (item.description || '暂无图片') + '</div>';
+
+                return '<div class="img-card" onclick="openPreview(' + index + ')">' +
+                    media +
+                    '<div class="img-card__detail" onclick="viewDetail(event,' + index + ')">巡店详情</div>' +
+                    '<div class="img-card__mask">' +
+                    '  <div class="img-card__camera">' + Icon('camera', 12, 2) +
+                    '    <span class="img-card__camera-name' + cameraClass + '">' + cameraName + '</span>' +
+                    '  </div>' +
+                    '  <div class="img-card__title">' + title + '</div>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+
+            footer.style.display = 'block';
+        }
+
+        function openPreview(index) {
+            var item = currentList[index];
+            if (!item || !item.url) return;
+            document.getElementById('previewImg').src = item.url;
+            document.getElementById('previewInfo').textContent =
+                item.storeName + ' · ' + (item.equipmentName || '未关联') +
+                ' · ' + formatDate(item.time) +
+                ' · ' + (item.source === 'record' ? '巡店记录' : '点检项');
+            document.getElementById('previewMask').classList.add('active');
+        }
+
+        function closePreview() {
+            document.getElementById('previewMask').classList.remove('active');
+        }
+
+        function viewDetail(event, index) {
+            if (event) event.stopPropagation();
+            var item = currentList[index];
+            if (!item || !item.recordId) {
+                UI.toast('暂无巡店记录', 'warn');
+                return;
+            }
+            location.href = 'history-detail.html?store=' + encodeURIComponent(item.storeKey || 's1') +
+                '&session=' + encodeURIComponent(item.session || '4');
+        }
+
+        renderTabs();
+        renderImages();
+    </script>
+</body>
+</html>

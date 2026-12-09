@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-themes="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI商企视界 · 能力建设汇报 v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../product-presentation/_shared/animations/animations.css">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0b1220;
+    --brand:#ff6b35;--brand-l:#ff8c5a;
+    --d1:#0b1220;--d2:#0f172a;--d3:#1e293b;--d4:#334155;
+    --w1:#f8fafc;--w2:#cbd5e1;--w3:#94a3b8;--w4:#64748b;
+    --good:#52c41a;--bad:#ff4d4f;--warn:#faad14;--blue:#2196f3;
+    --fs-xs:12px;--fs-sm:14px;--fs-body:16px;
+    --line:rgba(255,255,255,.10);
+    --ease:cubic-bezier(.4,0,.2,1);
+  }
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--w1);
+    font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6;letter-spacing:-.01em}
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(1180px 660px at 88% -14%, rgba(255,107,53,.22), transparent 62%),
+      radial-gradient(1040px 600px at 2% 110%, rgba(33,150,243,.22), transparent 64%),
+      radial-gradient(1200px 720px at 46% 44%, rgba(156,39,176,.10), transparent 74%),
+      linear-gradient(162deg,#070c1a 0%,#0b1220 46%,#0d1528 100%)}
+  body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+    background-size:58px 58px;
+    -webkit-mask-image:radial-gradient(135% 100% at 50% 118%,#000 4%,transparent 62%);
+    mask-image:radial-gradient(135% 100% at 50% 118%,#000 4%,transparent 62%)}
+
+  .tech-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .tech-bg i{position:absolute;display:block;background-repeat:no-repeat;background-size:cover;background-position:center;
+    filter:saturate(.72) contrast(1.06) brightness(.86);will-change:transform}
+  .tb1{right:-14%;top:-18%;width:84%;height:84%;background-image:url('assets/tech-dc-rows.jpg');
+    -webkit-mask-image:radial-gradient(58% 58% at 74% 26%,#000 0%,rgba(0,0,0,.55) 46%,transparent 78%);
+    mask-image:radial-gradient(58% 58% at 74% 26%,#000 0%,rgba(0,0,0,.55) 46%,transparent 78%);
+    opacity:.20;animation:tbDriftA 46s ease-in-out infinite alternate}
+  .tb2{left:-16%;bottom:-20%;width:76%;height:80%;background-image:url('assets/tech-rack-dark.jpg');
+    -webkit-mask-image:radial-gradient(56% 56% at 26% 74%,#000 0%,rgba(0,0,0,.5) 46%,transparent 78%);
+    mask-image:radial-gradient(56% 56% at 26% 74%,#000 0%,rgba(0,0,0,.5) 46%,transparent 78%);
+    opacity:.18;animation:tbDriftB 56s ease-in-out infinite alternate}
+  @keyframes tbDriftA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2.6%,2.2%,0) scale(1.08)}}
+  @keyframes tbDriftB{from{transform:translate3d(0,0,0) scale(1.06)}to{transform:translate3d(2.2%,-2%,0) scale(1)}}
+  @media (prefers-reduced-motion:reduce){.tech-bg i{animation:none}}
+  .slide::after{content:'';position:absolute;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-size:cover;background-position:center;
+    filter:saturate(.7) contrast(1.06) brightness(.85);opacity:.13;
+    -webkit-mask-image:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.6) 52%,transparent 82%);
+    mask-image:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.6) 52%,transparent 82%)}
+  .slide:nth-child(1)::after{background-image:url('assets/tech-bokeh.jpg');right:-6%;bottom:-16%;width:46%;height:74%}
+  .slide:nth-child(2)::after{background-image:url('assets/tech-fiber.jpg');left:-8%;bottom:-18%;width:42%;height:66%}
+  .slide:nth-child(3)::after{background-image:url('assets/tech-aisle.jpg');right:-6%;top:-14%;width:44%;height:70%}
+  .slide:nth-child(4)::after{background-image:url('assets/tech-fiber2.jpg');right:-8%;bottom:-18%;width:40%;height:62%}
+  aside.notes{display:none!important}
+
+  deck-stage{display:block;position:relative;width:100vw;height:100vh;overflow:hidden;background:transparent;z-index:1}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    padding:96px 96px 58px;box-sizing:border-box;opacity:0;pointer-events:none;
+    transition:opacity .5s var(--ease),transform .5s var(--ease);transform:translateX(28px);overflow:hidden}
+  .slide.active{opacity:1;pointer-events:auto;transform:translateX(0);z-index:2}
+  .slide.prev{transform:translateX(-28px)}
+  .wrap{max-width:1560px;margin:0 auto;width:100%}
+  .progress-bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06);z-index:20}
+  .progress-bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),#ffb38a);transition:width .35s var(--ease)}
+
+  .topnav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 48px;background:linear-gradient(180deg,rgba(7,12,26,.55) 0%,rgba(7,12,26,.16) 62%,transparent 100%)}
+  .nav-logo{font-size:15px;font-weight:800;letter-spacing:.04em}
+  .nav-logo span{color:var(--brand)}
+  .nav-links{display:flex;gap:6px;position:relative}
+  .nav-links a{position:relative;font-size:13px;color:var(--w3);font-weight:500;padding:8px 13px;
+    cursor:pointer;transition:color .25s;white-space:nowrap}
+  .nav-links a:hover{color:var(--brand-l)}
+  .nav-links a.on{color:var(--w1);font-weight:700}
+  .nav-ind{position:absolute;left:0;bottom:0;height:2px;width:0;
+    background:linear-gradient(90deg,transparent,var(--brand),transparent);
+    transition:transform .35s var(--ease),width .35s var(--ease);pointer-events:none}
+  .deck-footer{position:absolute;bottom:30px;left:96px;right:96px;display:flex;justify-content:space-between;
+    font-size:12px;color:var(--w4);z-index:10;pointer-events:none}
+  .slide-number::before{content:attr(data-current)}
+  .slide-number::after{content:" / " attr(data-total)}
+
+  .eyebrow{font-size:17px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--brand)}
+  .h1{font-size:clamp(48px,6.4vw,104px);font-weight:900;letter-spacing:-.035em;line-height:1.04;margin:22px 0 0}
+  .h2{font-size:clamp(32px,3.1vw,56px);font-weight:900;letter-spacing:-.025em;line-height:1.12;margin:16px 0 0}
+  .h3{font-size:26px;font-weight:900;letter-spacing:-.015em}
+  .lede{font-size:22px;color:var(--w2);line-height:1.5;margin-top:20px;max-width:62ch}
+  .sub{font-size:14.5px;color:var(--w3);line-height:1.6;margin-top:12px}
+  .hl{color:var(--brand)}
+  .dim{color:var(--w3)}
+
+  .pill-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:42px}
+  .pill{font-size:15px;font-weight:600;padding:9px 20px;border-radius:6px;border:1px solid var(--line);
+    background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--w2)}
+  .pill.accent{border-color:rgba(255,107,53,.38);background:linear-gradient(135deg,rgba(255,107,53,.24),rgba(255,107,53,.04));color:var(--brand-l)}
+  .pill.green{border-color:rgba(82,196,26,.36);background:linear-gradient(135deg,rgba(82,196,26,.18),rgba(82,196,26,.03));color:#8ee06a}
+  .pill.blue{border-color:rgba(33,150,243,.36);background:linear-gradient(135deg,rgba(33,150,243,.18),rgba(33,150,243,.03));color:#7cc4ff}
+
+  .note-strip{margin-top:22px;padding:16px 22px;border-radius:6px;border:1px solid var(--line);font-size:15px;color:var(--w3);
+    background:linear-gradient(90deg,rgba(255,107,53,.11),rgba(255,255,255,.02) 42%,rgba(255,255,255,.012))}
+  .note-strip b{color:var(--w1)}
+  .note-strip.blue{background:linear-gradient(90deg,rgba(33,150,243,.13),rgba(255,255,255,.02) 42%,rgba(255,255,255,.012));border-color:rgba(33,150,243,.30)}
+
+  /* 覆盖度矩阵 */
+  .matrix-wrap{margin-top:14px;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+  .matrix{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+  .matrix th,.matrix td{padding:4px 10px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);border-right:1px solid rgba(255,255,255,.04)}
+  .matrix th:last-child,.matrix td:last-child{border-right:none}
+  .matrix thead th{font-size:12px;font-weight:700;color:var(--w3);padding:10px 10px;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+  .matrix td.cat,.matrix th.cat{text-align:left;color:var(--w1);font-weight:700;white-space:nowrap;padding:4px 10px 4px 18px;background:rgba(255,255,255,.022);width:272px}
+  .matrix .cat-n{display:block;font-size:13.5px;line-height:1.3}
+  .matrix .cat-fn{display:block;font-size:10.5px;font-weight:500;color:var(--w4);line-height:1.25;margin-top:2px;letter-spacing:.01em}
+  .matrix tr.total .cat-n{color:var(--brand-l)}
+  .matrix td{font-variant-numeric:tabular-nums;font-weight:700;color:var(--w1)}
+  .matrix .us{background:rgba(33,150,243,.10)!important;box-shadow:inset 2px 0 0 var(--blue),inset -2px 0 0 var(--blue)}
+  .matrix thead th.us{color:#7cc4ff}
+  .matrix tr:last-child td{border-bottom:none}
+  .matrix tr.total td{background:linear-gradient(90deg,rgba(255,107,53,.16),rgba(255,107,53,.06));color:var(--brand-l);font-weight:800;border-top:1px solid rgba(255,107,53,.3)}
+  .matrix tr.total td.us{background:rgba(33,150,243,.12)!important;color:#7cc4ff}
+  .legend{display:flex;align-items:gap;gap:10px;margin-top:8px;font-size:var(--fs-xs);color:var(--w4)}
+  .legend .scale{width:190px;height:6px;border-radius:2px;background:linear-gradient(90deg,rgba(255,107,53,.05),rgba(255,107,53,.65))}
+
+  /* 落地主线 */
+  .roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+  .rm-col{position:relative;padding:20px;border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;overflow:hidden;
+    background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 62%)}
+  .rm-col::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent)}
+  .rm-col .rm-tag{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--w4);margin-bottom:10px;text-transform:uppercase}
+  .rm-col h4{font-size:17px;font-weight:900;margin-bottom:13px;letter-spacing:-.01em;line-height:1.3}
+  .rm-col ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .rm-col li{font-size:14.5px;color:var(--w2);padding-left:16px;position:relative;line-height:1.45}
+  .rm-col li::before{content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--w4)}
+  .rm-col.now{border-color:rgba(255,107,53,.46);background:radial-gradient(300px 190px at 6% -12%,rgba(255,107,53,.22),transparent 74%),linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 62%)}
+  .rm-col.now::before{background:linear-gradient(90deg,rgba(255,107,53,.95),transparent 82%)}
+  .rm-col.now .rm-tag{color:var(--brand)}
+  .rm-col.now li::before{background:var(--brand)}
+  .rm-col.done{border-color:rgba(82,196,26,.44);background:radial-gradient(300px 190px at 6% -12%,rgba(82,196,26,.20),transparent 74%),linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 62%)}
+  .rm-col.done::before{background:linear-gradient(90deg,rgba(82,196,26,.9),transparent 82%)}
+  .rm-col.done .rm-tag{color:#8ee06a}
+  .rm-col.done li::before{background:#8ee06a}
+  .rm-col.wall{border-color:rgba(33,150,243,.30)}
+  .rm-col.wall::before{background:linear-gradient(90deg,rgba(33,150,243,.72),transparent 82%)}
+  .rm-col.wall .rm-tag{color:#7cc4ff}
+  .rm-col.wall li::before{background:rgba(33,150,243,.72)}
+  .rm-note{margin-top:auto;padding-top:14px;font-size:12px;color:var(--w4);line-height:1.5}
+  .rm-col.done{grid-column:span 1}
+  /* 落地页：第一列（巡店深化）收窄 */
+  .roadmap.land{grid-template-columns:.78fr 1.12fr 1.14fr 1.06fr;align-items:stretch}
+  .roadmap.land .rm-col li{font-size:14px}
+  .mini-pills{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+  .mini-pills span{font-size:11.5px;font-weight:700;color:var(--brand-l);padding:4px 10px;border-radius:4px;
+    border:1px solid rgba(255,107,53,.34);background:rgba(255,107,53,.10);line-height:1.4}
+  .grp-lab{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--w4);margin:13px 0 2px;text-transform:uppercase}
+  .rm-col.now .grp-lab{color:rgba(255,140,90,.85)}
+  .rm-col.wall .grp-lab{color:rgba(124,196,255,.8)}
+
+  /* 流程节点 */
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:36px}
+  .pipe{position:relative;padding:30px 24px 26px;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+    display:flex;flex-direction:column;min-height:214px;
+    background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 62%)}
+  .pipe::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent)}
+  .pipe::after{content:'';position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.05),transparent 68%);pointer-events:none}
+  .pipe .p-step{font-size:12.5px;font-weight:800;letter-spacing:.18em;color:var(--w4);margin-bottom:15px}
+  .pipe .p-t{font-size:23px;font-weight:900;margin-bottom:12px;letter-spacing:-.015em}
+  .pipe .p-d{font-size:16px;color:var(--w2);line-height:1.55}
+  .pipe .p-tag{margin-top:auto;display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:800;
+    padding:6px 13px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--w3)}
+  .pipe.ok{border-color:rgba(82,196,26,.46);box-shadow:0 22px 52px -30px rgba(82,196,26,.95);background:radial-gradient(260px 175px at 6% -14%,rgba(82,196,26,.28),transparent 74%),linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 62%)}
+  .pipe.ok::before{background:linear-gradient(90deg,rgba(82,196,26,.9),transparent 84%)}
+  .pipe.ok .p-tag{background:rgba(82,196,26,.14);color:#8ee06a}
+  .pipe.illegal{border-color:rgba(255,77,79,.42);background:radial-gradient(260px 175px at 6% -14%,rgba(255,77,79,.24),transparent 74%),linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 62%)}
+  .pipe.illegal::before{background:linear-gradient(90deg,rgba(255,77,79,.9),transparent 84%)}
+  .pipe.illegal .p-tag{background:rgba(255,77,79,.15);color:#ff8b8d}
+  .pipe.hard{border-color:rgba(33,150,243,.44);background-image:
+      repeating-linear-gradient(135deg,rgba(33,150,243,.06) 0 1px,transparent 1px 10px),
+      radial-gradient(280px 190px at 8% -16%,rgba(33,150,243,.26),transparent 74%),
+      linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 62%)}
+  .pipe.hard::before{height:2px;background:linear-gradient(90deg,rgba(33,150,243,.95),rgba(33,150,243,.12) 88%)}
+  .pipe.hard::after{background:radial-gradient(circle,rgba(33,150,243,.14),transparent 70%)}
+  .pipe.hard .p-step{color:#7cc4ff}
+  .pipe.hard .p-tag{background:rgba(33,150,243,.15);color:#7cc4ff}
+
+  .concl{margin-top:14px;padding:20px 26px;border:1px solid rgba(255,107,53,.3);border-radius:6px;font-size:19px;font-weight:600;position:relative;
+    background:linear-gradient(100deg,rgba(255,107,53,.17),rgba(255,107,53,.03) 56%,rgba(255,255,255,.015));
+    box-shadow:inset 0 1px 0 rgba(255,107,53,.4)}
+  .concl b{color:var(--brand-l)}
+
+  /* 合规约束链 */
+  .chain{display:flex;align-items:stretch;margin-top:24px}
+  .chain-card{flex:1;position:relative;padding:22px 24px;border:1px solid rgba(255,107,53,.30);border-radius:6px;overflow:hidden;
+    display:flex;flex-direction:column;
+    background:linear-gradient(165deg,rgba(255,107,53,.12),rgba(255,255,255,.015) 66%)}
+  .chain-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,rgba(255,107,53,.9),transparent 82%)}
+  .chain-card.pre{flex:0 0 176px;border-color:var(--line);background:linear-gradient(165deg,rgba(255,255,255,.062),rgba(255,255,255,.012) 66%)}
+  .chain-card.pre::before{background:linear-gradient(90deg,rgba(255,255,255,.30),transparent 82%)}
+  .chain-card .cn{font-size:12.5px;font-weight:800;letter-spacing:.16em;color:var(--brand-l);margin-bottom:11px}
+  .chain-card.pre .cn{color:var(--w4)}
+  .chain-card .ct{font-size:22px;font-weight:900;line-height:1.28;color:var(--w1);letter-spacing:-.01em}
+  .chain-card .cd{font-size:15.5px;color:var(--w2);line-height:1.6;margin-top:10px}
+  .chain-arr{flex:0 0 52px;display:flex;align-items:center;justify-content:center;
+    color:var(--brand);font-size:23px;font-weight:900;opacity:.62;user-select:none}
+
+  /* ===== VIP 页：核心约束卡 + 两条路径（沿用 v1 设计） ===== */
+  .vip-intro{font-size:16.5px;color:var(--w2);margin-top:10px;max-width:96ch;line-height:1.5}
+  .core-card{border-radius:16px;padding:20px 34px 18px;border:1px solid rgba(255,107,53,.35);
+    background:linear-gradient(150deg,rgba(255,107,53,.16),rgba(255,107,53,.03));position:relative;overflow:hidden;margin-top:16px}
+  .core-card::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,107,53,.22),transparent 70%)}
+  .core-card .cc-label{font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
+  .core-card h3{font-size:22px;font-weight:900;line-height:1.3;margin-bottom:13px;letter-spacing:-.01em}
+  .constraints{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative;z-index:1}
+  .constraint{padding:13px 18px;border-radius:12px;background:rgba(11,18,32,.55);border:1px solid var(--line)}
+  .constraint .cn{font-size:13px;font-weight:800;color:var(--brand-l);margin-bottom:6px;letter-spacing:.06em}
+  .constraint p{font-size:13.5px;color:var(--w2);line-height:1.5}
+  .branches{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}
+  .branch{padding:21px 28px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.035);position:relative}
+  .branch.bad{border-color:rgba(255,77,79,.32);background:linear-gradient(160deg,rgba(255,77,79,.09),rgba(255,255,255,.02))}
+  .branch.warn{border-color:rgba(250,173,20,.34);background:linear-gradient(160deg,rgba(250,173,20,.09),rgba(255,255,255,.02))}
+  .branch .b-badge{position:absolute;top:-12px;left:28px;font-size:11.5px;font-weight:800;padding:5px 14px;border-radius:999px;letter-spacing:.05em}
+  .branch.bad .b-badge{background:#ff4d4f;color:#fff;box-shadow:0 6px 18px rgba(255,77,79,.4)}
+  .branch.warn .b-badge{background:var(--warn);color:#1d2129;box-shadow:0 6px 18px rgba(250,173,20,.35)}
+  .branch h4{font-size:18.5px;font-weight:800;margin:8px 0 6px}
+  .branch .b-sub{font-size:13px;color:var(--w3);margin-bottom:13px}
+  .branch ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .branch li{font-size:13.5px;color:var(--w2);padding-left:19px;position:relative;line-height:1.5}
+  .branch li::before{content:'';position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--bad)}
+  .branch.warn li::before{background:var(--warn)}
+  .branch li b{color:#ff8b8d}
+  .branch.warn li b{color:#f5cd6b}
+  .branch .b-hw{margin-top:11px;font-size:11.5px;color:var(--w4);line-height:1.5;border-top:1px dashed rgba(255,255,255,.10);padding-top:9px}
+
+  @media(max-width:1100px){
+    .slide{padding:88px 40px 52px}
+    .topnav{padding:13px 40px}
+    .nav-links{gap:0}
+    .nav-links a{font-size:12px;padding:7px 10px}
+    .roadmap,.roadmap.land{grid-template-columns:1fr 1fr}
+    .pipeline{grid-template-columns:1fr 1fr}
+    .chain{flex-direction:column}
+    .chain-card.pre{flex:0 0 auto}
+    .chain-arr{flex:0 0 26px;transform:rotate(90deg)}
+  }
+  @media(max-width:820px){
+    .nav-links{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="tech-bg" aria-hidden="true"><i class="tb1"></i><i class="tb2"></i></div>
+
+<nav class="topnav">
+  <div class="nav-logo">AI商企视界 <span>·</span> 产品战略简报</div>
+  <div class="nav-links" id="navLinks">
+    <span class="nav-ind" id="navInd"></span>
+    <a data-i="0">竞品对比</a>
+    <a data-i="1">巡店闭环</a>
+    <a data-i="2">VIP 识别</a>
+    <a data-i="3">落地建议</a>
+  </div>
+</nav>
+
+<deck-stage>
+
+  <!-- ════════ 01 竞品比对 ════════ -->
+  <section class="slide active" data-deck-label="竞品对比">
+    <div class="wrap">
+      <p class="eyebrow anim-fade-up" data-anim="fade-up">竞品比对 · 7 家 × 8 类覆盖度</p>
+      <h2 class="h2 anim-fade-up" data-anim="fade-up" style="animation-delay:.06s">用「价值 × 门槛」决定做什么</h2>
+      <p class="lede anim-fade-up" data-anim="fade-up" style="animation-delay:.12s;color:var(--brand-l);font-weight:700;max-width:none;font-size:20px">
+        覆盖度越高，方案越成熟；我方为 0 的分类，正是要靠自研与算法接入补上的缺口。
+      </p>
+      <div class="matrix-wrap anim-fade-up" data-anim="fade-up" style="animation-delay:.2s">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th class="cat">业务分类</th>
+              <th>RetailNext</th><th>V-Count</th><th>Sensormatic</th><th>万店掌</th>
+              <th>极视角</th><th>安吉升</th><th>思通数科</th><th class="us">本方</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cat"><span class="cat-n">一、客流统计与分析</span><span class="cat-fn">过店 / 进店客流统计 · 进店率 · AI 客流预测</span></td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.48)">80</td>
+              <td style="background:rgba(255,107,53,.48)">80</td><td style="background:rgba(255,107,53,.54)">90</td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.54)">90</td>
+              <td style="background:rgba(255,107,53,.42)">70</td><td class="us" style="color:var(--w4)">0</td>
+            </tr>
+            <tr>
+              <td class="cat"><span class="cat-n">二、顾客识别与画像</span><span class="cat-fn">VIP 顾客识别 · 回头客识别（ReID）· 顾客属性画像</span></td>
+              <td style="background:rgba(255,107,53,.26)">43</td><td style="background:rgba(255,107,53,.08)">14</td>
+              <td style="background:rgba(255,107,53,.02);color:var(--w4)">0</td><td style="background:rgba(255,107,53,.26)">43</td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.60)">100</td>
+              <td style="background:rgba(255,107,53,.26)">43</td><td class="us" style="color:var(--w4)">0</td>
+            </tr>
+            <tr>
+              <td class="cat"><span class="cat-n">三、店内行为与动线分析</span><span class="cat-fn">区域热力图 · 顾客动线追踪 · 区域驻留时长</span></td>
+              <td style="background:rgba(255,107,53,.45)">75</td><td style="background:rgba(255,107,53,.23)">38</td>
+              <td style="background:rgba(255,107,53,.30)">50</td><td style="background:rgba(255,107,53,.38)">63</td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.60)">100</td>
+              <td style="background:rgba(255,107,53,.30)">50</td><td class="us" style="color:var(--w4)">0</td>
+            </tr>
+            <tr>
+              <td class="cat"><span class="cat-n">四、转化分析与经营洞察</span><span class="cat-fn">进店 → 成交转化率 · 营销活动 ROI 衡量 · 连单率 / 客单价</span></td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.30)">50</td>
+              <td style="background:rgba(255,107,53,.23)">38</td><td style="background:rgba(255,107,53,.30)">50</td>
+              <td style="background:rgba(255,107,53,.53)">88</td><td style="background:rgba(255,107,53,.38)">63</td>
+              <td style="background:rgba(255,107,53,.02);color:var(--w4)">0</td><td class="us" style="color:var(--w4)">0</td>
+            </tr>
+            <tr>
+              <td class="cat"><span class="cat-n">五、货架与陈列管理</span><span class="cat-fn">货架缺货检测 · 陈列合规检查 · 价格标签检查</span></td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.02);color:var(--w4)">0</td>
+              <td style="background:rgba(255,107,53,.26)">43</td><td style="background:rgba(255,107,53,.52)">86</td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.60)">100</td>
+              <td style="background:rgba(255,107,53,.34)">57</td><td class="us" style="color:var(--w4)">0</td>
+            </tr>
+            <tr>
+              <td class="cat"><span class="cat-n">六、智能巡店与员工管理</span><span class="cat-fn">远程视频 / 现场拍照巡店 · 巡店评分与排名 · 问题工单闭环</span></td>
+              <td style="background:rgba(255,107,53,.06)">9</td><td style="background:rgba(255,107,53,.06)">9</td>
+              <td style="background:rgba(255,107,53,.02);color:var(--w4)">0</td><td style="background:rgba(255,107,53,.60)">100</td>
+              <td style="background:rgba(255,107,53,.33)">55</td><td style="background:rgba(255,107,53,.27)">45</td>
+              <td style="background:rgba(255,107,53,.16)">27</td><td class="us">64</td>
+            </tr>
+            <tr>
+              <td class="cat"><span class="cat-n">七、数据看板与报表</span><span class="cat-fn">实时经营数据大屏 · 多门店对比看板 · 异常数据自动预警</span></td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.53)">88</td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.60)">100</td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.60)">100</td>
+              <td style="background:rgba(255,107,53,.38)">63</td><td class="us">13</td>
+            </tr>
+            <tr>
+              <td class="cat"><span class="cat-n">八、防损与安全</span><span class="cat-fn">异常行为识别 · 收银防损 · 跌倒 / 安全事件检测</span></td>
+              <td style="background:rgba(255,107,53,.30)">50</td><td style="background:rgba(255,107,53,.02);color:var(--w4)">0</td>
+              <td style="background:rgba(255,107,53,.60)">100</td><td style="background:rgba(255,107,53,.45)">75</td>
+              <td style="background:rgba(255,107,53,.30)">50</td><td style="background:rgba(255,107,53,.30)">50</td>
+              <td style="background:rgba(255,107,53,.02);color:var(--w4)">0</td><td class="us" style="color:var(--w4)">0</td>
+            </tr>
+            <tr class="total">
+              <td class="cat"><span class="cat-n">合计 / 63 项</span></td>
+              <td>45</td><td>24</td><td>30</td><td>49</td><td>55</td><td>51</td><td>26</td><td class="us">8</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="legend anim-fade-up" data-anim="fade-up" style="animation-delay:.4s">
+        <span>0</span><span class="scale"></span><span>100%</span>
+        <span style="margin-left:8px">底色越深＝覆盖越完整；蓝框列为本方</span>
+        <span style="margin-left:auto">7 家竞品 × 8 大功能分类 · 覆盖度 =（完整支持 + 部分支持）÷ 该分类功能数</span>
+      </div>
+      <div class="concl anim-fade-up" data-anim="fade-up" style="animation-delay:.48s">
+        客流与顾客识别是竞品最集中、我方空白的一环：<b>客流缺口由已接入的划线算法近期补齐</b>，人脸识别受合规约束审慎推进；<b>智能巡店是我方唯一领先的分类（覆盖度 64）</b>。
+      </div>
+      <div class="deck-footer"><span>数据来源：竞品功能矩阵（7 家竞品 + 本方）</span><span class="slide-number" data-current="1" data-total="4"></span></div>
+    </div>
+    <aside class="notes">矩阵保留。结论按新方向更新：客流缺口靠划线算法近期补齐，人脸合规审慎，巡店是唯一领先分类。</aside>
+  </section>
+
+  <!-- ════════ 02 智能巡店闭环 ════════ -->
+  <section class="slide" data-deck-label="智能巡店闭环">
+    <div class="wrap">
+      <p class="eyebrow anim-fade-up" data-anim="fade-up">能力地图 · 优势领域</p>
+      <h2 class="h2 anim-fade-up" data-anim="fade-up" style="animation-delay:.06s">智能巡店闭环：已完整跑通，按场景持续深化</h2>
+      <p class="lede anim-fade-up" data-anim="fade-up" style="animation-delay:.12s;max-width:80ch">
+        串起「计划 — 执行 — 评分 — 整改 — 报告」完整闭环；V2.2.0 已按真实巡店场景完成一轮深化，是最扎实的能力底座。
+      </p>
+
+      <div class="pipeline anim-fade-up" data-anim="fade-up" style="animation-delay:.2s">
+        <div class="pipe ok"><div class="p-step">环节 01</div><div class="p-t">点检模板配置</div><div class="p-d">自定义检查项与评分标准，分值系统自动平均分配</div><span class="p-tag">已有</span></div>
+        <div class="pipe ok"><div class="p-step">环节 02</div><div class="p-t">远程 / 现场巡店</div><div class="p-d">会话内切换多摄像头，一次提交计一次巡店</div><span class="p-tag">已有</span></div>
+        <div class="pipe ok"><div class="p-step">环节 03</div><div class="p-t">巡店评分与排名</div><div class="p-d">自动评分 · 得分率 · 多门店排名</div><span class="p-tag">已有</span></div>
+        <div class="pipe ok"><div class="p-step">环节 04</div><div class="p-t">问题工单闭环</div><div class="p-d">问题项指派 → 整改 → 验收</div><span class="p-tag">已有</span></div>
+        <div class="pipe ok"><div class="p-step">环节 05</div><div class="p-t">巡店报告自动生成</div><div class="p-d">店铺维度汇总 · 结构化报告 · 自动留证</div><span class="p-tag">已有</span></div>
+      </div>
+
+      <div class="pill-row anim-fade-up" data-anim="fade-up" style="animation-delay:.4s;margin-top:28px">
+        <span class="pill green">V2.2.0 已深化：会话聚合计次 · 点检分值自动分配 · 店铺汇总折叠分页</span>
+        <span class="pill accent">深化方向：AI 自动巡检 · 陈列合规检查</span>
+        <span class="pill">视频追溯与回放</span>
+      </div>
+      <div class="deck-footer"><span>六、智能巡店与员工管理 · 覆盖度 64，行业领先</span><span class="slide-number" data-current="2" data-total="4"></span></div>
+    </div>
+    <aside class="notes">巡店是主场。五个环节已跑通，V2.2.0 按真实场景深化：一次提交=一次巡店、多摄像头会话、分值自动分配、店铺维度汇总分页。后续按场景滚动深化 AI 自动巡检、陈列合规、视频追溯。</aside>
+  </section>
+
+  <!-- ════════ 03 VIP 识别可行性 ════════ -->
+  <section class="slide" data-deck-label="VIP 识别可行性">
+    <div class="wrap">
+      <p class="eyebrow anim-fade-up" data-anim="fade-up">重点一 · VIP 识别可行性</p>
+      <h2 class="h2 anim-fade-up" data-anim="fade-up" style="animation-delay:.06s">先看约束：合规红线决定技术选型</h2>
+      <p class="vip-intro anim-fade-up" data-anim="fade-up" style="animation-delay:.12s">
+        「VIP 无感人脸收集与识别」能否成立，取决于一条不可绕开的合规边界——《人脸识别技术应用安全管理办法》已于 2025 年施行。
+      </p>
+
+      <div class="core-card anim-fade-up" data-anim="fade-up" style="animation-delay:.2s">
+        <div class="cc-label">核心约束</div>
+        <h3>人脸属敏感个人信息，采集、上传、入库均受限</h3>
+        <div class="constraints">
+          <div class="constraint"><div class="cn">单独同意</div><p>以显著方式告知处理目的、方式与保存期限，取得个人自愿、明确作出的<b style="color:var(--w1)">单独同意</b>，不可默认或与通用条款打包。</p></div>
+          <div class="constraint"><div class="cn">就地存储</div><p>人脸信息原则上只存于<b style="color:var(--w1)">设备本地</b>，不得回传平台、平台侧建库。</p></div>
+          <div class="constraint"><div class="cn">供应商准入</div><p>客户明确要求<b style="color:var(--w1)">不采集 · 不上传 · 不入平台</b>，并写入准入条款。</p></div>
+        </div>
+      </div>
+
+      <div class="branches anim-stagger-list">
+        <div class="branch bad">
+          <span class="b-badge">技术不可行</span>
+          <h4>路径一 · ReID 行人重识别</h4>
+          <div class="b-sub">极视角 / 安吉升等行业常规的「无感 VIP」做法</div>
+          <ul>
+            <li>不提取人脸，提取<b>身形、身高比例、衣着颜色纹理、背包、鞋履</b>等全身表观特征</li>
+            <li><b>不能锁定具体 VIP 身份</b>，只能做宏观回头客统计与客流去重</li>
+            <li>误匹配概率高；库容越大比对越慢、误配率同步上升，算力成本高</li>
+            <li><b>中南院暂无此技术储备</b>，外采将显著拉长周期、抬升成本</li>
+          </ul>
+        </div>
+        <div class="branch warn">
+          <span class="b-badge">仅限已授权场景</span>
+          <h4>路径二 · 录入人脸库比对</h4>
+          <div class="b-sub">中南院现有实现方式 · 设备侧抓拍与库内比对</div>
+          <ul>
+            <li>已具备 <b>重点人员识别</b>：抓拍人脸与库比对，命中告警（利剑护蕾、人员追踪）</li>
+            <li>已具备 <b>未成年人识别</b>：前端年龄识别 + 后台阈值比对</li>
+            <li>已具备 <b>陌生人员识别</b>：比对失败即识别为陌生人（看家护院、社区物业）</li>
+            <li>进店消费者无授权即采集 = 违规；<b>会员到店须主动注册 + 单独同意</b>，不支撑无感体验</li>
+          </ul>
+          <div class="b-hw">硬件要求：支持人脸抓拍 + 1400 传图 + 国标协议接入（推荐普联 TL-NAIPC5454P-W / 海康 DS-2CD7T67DWDV3-LS/Q1）；设备厂家黑白名单机 300～500 元档，无自动记录功能。</div>
+        </div>
+      </div>
+
+      <div class="note-strip anim-fade-up" data-anim="fade-up" style="animation-delay:.42s;margin-top:10px">
+        判例在前：<b>万店掌（技术提供方）、售楼部（技术使用方）</b>均有非法采集消费者人脸判例同罚。结论：无感知 VIP 不做——不抓拍、不上传、不入平台；仅做<b>会员 / 员工主动注册 + 设备侧比对</b>，ReID 回头客统计远期评估。
+      </div>
+      <div class="deck-footer"><span>VIP 识别可行性 · 合规红线决定技术选型</span><span class="slide-number" data-current="3" data-total="4"></span></div>
+    </div>
+    <aside class="notes">沿用 v1 结构：核心约束三格（单独同意/就地存储/准入），两条路径——ReID 技术不可行（无储备、误匹配、不能锁定身份），人脸库比对仅限已授权场景（中南院三库能力+硬件要求）。结论结合万店掌判例：不做无感 VIP，会员主动注册+设备侧比对，ReID 远期。</aside>
+  </section>
+
+  <!-- ════════ 04 落地建议 ════════ -->
+  <section class="slide" data-deck-label="落地建议">
+    <div class="wrap">
+      <p class="eyebrow anim-fade-up" data-anim="fade-up">落地建议 · 近期重点 + 远程规划</p>
+      <h2 class="h2 anim-fade-up" data-anim="fade-up" style="animation-delay:.06s">先深化巡店，再用划线算法补齐客流</h2>
+      <p class="sub anim-fade-up" data-anim="fade-up" style="animation-delay:.12s;margin-top:14px;font-size:16px">
+        巡店闭环按真实场景滚动深化；<b style="color:var(--brand-l)">划线算法与数据 BI 为近期重点</b>（客流统计已接入，无上游前置）；华为其余门店算法列入远程规划，具体功能对应后续研究。
+      </p>
+
+      <div class="roadmap land anim-stagger-list">
+        <!-- 列 1：巡店闭环深化（小列） -->
+        <div class="rm-col done">
+          <div class="rm-tag">完善 · 滚动迭代</div>
+          <h4>巡店闭环深化</h4>
+          <ul>
+            <li>视频追溯与回放</li>
+            <li>AI 自动巡检</li>
+            <li>陈列合规检查</li>
+            <li>报告自动推送</li>
+            <li>复发问题追踪</li>
+          </ul>
+          <p class="rm-note">根据实际场景与门店需求迭代深化，小步快跑</p>
+        </div>
+
+        <!-- 列 2：划线算法（近期） -->
+        <div class="rm-col now">
+          <div class="rm-tag">近期重点 · 客流统计</div>
+          <h4>划线算法：客流统计指标</h4>
+          <div class="grp-lab">基础客流规模</div>
+          <ul>
+            <li><b>进店客流统计</b>：统计进入门店的顾客总量，判断门店人气</li>
+            <li><b>出店客流统计</b>：统计离开门店的顾客总量</li>
+            <li><b>在店人数统计</b>：当前店内顾客规模，感知现场承载</li>
+            <li><b>时段分布与趋势</b>：日 / 周 / 月 / 年总量及峰谷分布，支撑排班、保洁与能耗调度</li>
+            <li><b>环比 / 同比</b>：识别淡旺季切换与客流下滑拐点</li>
+          </ul>
+          <div class="grp-lab">过店与进店转化</div>
+          <ul>
+            <li><b>过店客流统计</b>：门前经过但未进店的潜在客流规模</li>
+            <li><b>进店率分析</b>：进店客流 ÷ 过店客流，衡量门头与橱窗引流效果</li>
+          </ul>
+          <p class="rm-note">过店客流与进店率依赖门外、门内双机位配置，随引流版开通。</p>
+        </div>
+
+        <!-- 列 3：数据 BI -->
+        <div class="rm-col now">
+          <div class="rm-tag">近期重点 · 数据 BI</div>
+          <h4>客流报表与经营 BI：新增统计全量</h4>
+          <div class="grp-lab">客流统计报表三模块</div>
+          <ul>
+            <li><b>基础客流规模</b>：总量 / 时段峰谷 / 同环比</li>
+          </ul>
+          <div class="grp-lab">经营 BI 延展</div>
+          <ul>
+            <li>实时经营大屏 · 多门店对比看板</li>
+            <li>日报 / 周报 / 月报自动生成与导出</li>
+            <li>异常数据自动预警 · 进店转化看板</li>
+          </ul>
+          <p class="rm-note">热力与停留时长依赖区域人数 / 驻留数据结构化上报，先 Spike 验证后排期</p>
+        </div>
+
+        <!-- 列 4：门店其他 AI 算法（远程规划） -->
+        <div class="rm-col wall">
+          <div class="rm-tag">远程规划 · 华为设备已具备</div>
+          <h4>门店其他 AI 算法</h4>
+          <ul>
+            <li><b>排队长度统计</b></li>
+            <li><b>徘徊检测</b>（人员 / 车辆）</li>
+            <li><b>移动侦测</b>（闭店布防）</li>
+            <li><b>遗留检测</b></li>
+            <li><b>智能语音播报</b>（迎宾 / 促销）</li>
+          </ul>
+          <p class="rm-note">客流统计（划线）已纳入近期重点；其余 5 项设备侧均已具备、零新增硬件成本，平台接入后逐算法评估门店场景与功能对应，具体功能后续研究</p>
+        </div>
+      </div>
+
+      <div class="note-strip blue anim-fade-up" data-anim="fade-up" style="animation-delay:.44s;margin-top:18px">
+        节奏：<b>近期</b> 划线客流 + 数据 BI（无上游前置）　→　<b>中期</b> 区域统计能力 Spike + 华为算法接入　→　人脸识别不进入零售门店主线，仅限已授权场景
+      </div>
+      <div class="deck-footer"><span>建议：深化巡店 → 划线算法与 BI 近期落地 → 华为其余算法远程规划</span><span class="slide-number" data-current="4" data-total="4"></span></div>
+    </div>
+    <aside class="notes">收口四列：巡店深化小列滚动迭代；划线算法功能全列、三种机位；数据BI把三模块统计与经营BI全列；华为5项算法列远程规划，功能对应后续研究。底部给节奏。</aside>
+  </section>
+
+</deck-stage>
+<div class="progress-bar"><span id="progressBar"></span></div>
+<script src="../product-presentation/_shared/runtime.js"></script>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#navLinks a'));
+  var ind = document.getElementById('navInd');
+  var bar = document.getElementById('progressBar');
+  var stage = document.querySelector('deck-stage');
+  if(!links.length || !stage) return;
+  var slides = Array.prototype.slice.call(stage.children).filter(function(el){ return el.classList.contains('slide'); });
+  var last = -1;
+
+  function sync(i){
+    links.forEach(function(a,k){ a.classList.toggle('on', k===i); });
+    var a = links[i];
+    if(!a || !ind) return;
+    ind.style.width = a.offsetWidth + 'px';
+    ind.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    if(bar) bar.style.width = ((i+1)/slides.length*100) + '%';
+  }
+  function current(){
+    for(var i=0;i<slides.length;i++){ if(slides[i].classList.contains('active')) return i; }
+    return 0;
+  }
+
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      location.hash = '#/' + (parseInt(a.getAttribute('data-i'),10) + 1);
+    });
+  });
+
+  new MutationObserver(function(){
+    var i = current();
+    if(i !== last){ last = i; sync(i); }
+  }).observe(stage, {subtree:true, attributes:true, attributeFilter:['class']});
+
+  function refresh(){ last = current(); sync(last); }
+  window.addEventListener('resize', refresh);
+  setTimeout(refresh, 80);
+  window.addEventListener('load', refresh);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+})();
+</script>
+</body>
+</html>

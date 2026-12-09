@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 - 点检配置</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/pc.css?v=20261119g">
+</head>
+<body data-top="patrol" data-side="inspection">
+    <div class="app">
+        <div id="appTopbar"></div>
+        <div class="body">
+            <div id="appSidebar"></div>
+            <div class="main">
+                <div class="content">
+                    <div class="page active">
+                        <div class="page-head">
+                            <h2>点检配置</h2>
+                            <span class="page-sub">巡店管家 · 管理点检模板、分类与点检项</span>
+                            <button class="btn primary" style="margin-left:auto;" onclick="openTemplateModal()">+ 新建模板</button>
+                        </div>
+
+                        <div class="current-tip" id="currentTip">
+                            <span class="tip-icon">💡</span>
+                            <span>点击模板卡片可设为当前使用模板（单选），巡店时将使用该模板进行点检</span>
+                        </div>
+
+                        <div class="template-list" id="templateList">
+                        </div>
+
+                        <div id="categoryContainer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模板弹窗 -->
+    <div class="modal-overlay" id="templateModal" onclick="closeModal(event, 'templateModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title" id="templateModalTitle">新建模板</span>
+                <span class="modal-close" onclick="closeModal(null, 'templateModal')">×</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editTemplateId">
+                <div class="form-row">
+                    <label>模板名称</label>
+                    <input type="text" id="templateName" placeholder="请输入模板名称" maxlength="50">
+                </div>
+                <div class="form-row">
+                    <label>适用行业</label>
+                    <select id="templateIndustry">
+                        <option value="零食行业">零食行业</option>
+                        <option value="餐饮行业">餐饮行业</option>
+                        <option value="零售行业">零售行业</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal(null, 'templateModal')">取消</button>
+                <button class="btn primary" onclick="saveTemplate()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分类弹窗 -->
+    <div class="modal-overlay" id="categoryModal" onclick="closeModal(event, 'categoryModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title" id="categoryModalTitle">新建分类</span>
+                <span class="modal-close" onclick="closeModal(null, 'categoryModal')">×</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editCategoryId">
+                <div class="form-row">
+                    <label>分类名称</label>
+                    <input type="text" id="categoryName" placeholder="请输入分类名称" maxlength="30">
+                </div>
+                <div class="form-row">
+                    <label>分类图标（emoji）</label>
+                    <input type="text" id="categoryIcon" placeholder="如：🧹 🏪 👤 🔒" maxlength="5">
+                </div>
+                <div class="form-row">
+                    <label>分类总分</label>
+                    <div style="padding:8px 12px;background:#f5f5f5;border-radius:4px;font-size:13px;color:#666;">
+                        100分（系统默认，每新增点检项时自动平均分配）
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal(null, 'categoryModal')">取消</button>
+                <button class="btn primary" onclick="saveCategory()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 点检项弹窗 -->
+    <div class="modal-overlay" id="itemModal" onclick="closeModal(event, 'itemModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title" id="itemModalTitle">新建点检项</span>
+                <span class="modal-close" onclick="closeModal(null, 'itemModal')">×</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editItemId">
+                <input type="hidden" id="editCategoryId2">
+                <div class="form-row">
+                    <label>点检项名称</label>
+                    <input type="text" id="itemName" placeholder="请输入点检项名称" maxlength="50">
+                </div>
+                <div class="form-row">
+                    <label>检查标准</label>
+                    <textarea id="itemStandard" placeholder="请输入检查标准描述" maxlength="200"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal(null, 'itemModal')">取消</button>
+                <button class="btn primary" onclick="saveItem()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/site.js"></script>
+    <script src="../js/ui.js?v=20261119"></script>
+    <script src="../js/shell.js?v=20261119h"></script>
+    <script src="../js/mock-data.js"></script>
+    <script>
+        let templates = [];
+        let currentTemplateId = null;
+        let activeViewTemplateId = null;
+
+        function navigate(page) {
+            window.location.href = page;
+        }
+
+        function closeModal(e, modalId) {
+            if (e && e.target !== e.currentTarget && !e.target.classList.contains('modal-close') && e.target.tagName !== 'BUTTON') return;
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function loadData() {
+            const storedTemplates = localStorage.getItem('pc_templates');
+            const storedCurrent = localStorage.getItem('pc_current_template');
+
+            if (storedTemplates) {
+                templates = JSON.parse(storedTemplates);
+            } else {
+                templates = JSON.parse(JSON.stringify(MockData.inspectionTemplates));
+                saveTemplates();
+            }
+
+            // 兼容旧数据：为缺少 totalScore/isDefault 的模板和分类补全字段
+            templates.forEach(t => {
+                if (t.isDefault === undefined) t.isDefault = false;
+                (t.categories || []).forEach(c => {
+                    if (c.totalScore === undefined) c.totalScore = 100;
+                });
+            });
+
+            if (storedCurrent) {
+                currentTemplateId = storedCurrent;
+            } else if (templates.length > 0) {
+                currentTemplateId = templates[0].id;
+                localStorage.setItem('pc_current_template', currentTemplateId);
+            }
+
+            activeViewTemplateId = currentTemplateId;
+        }
+
+        function saveTemplates() {
+            localStorage.setItem('pc_templates', JSON.stringify(templates));
+        }
+
+        function renderTemplates() {
+            const container = document.getElementById('templateList');
+            if (templates.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">📋</div><div class="text">暂无模板，点击右上角"新建模板"创建</div></div>';
+                return;
+            }
+            container.innerHTML = templates.map(t => {
+                const isCurrent = t.id === currentTemplateId;
+                const isViewing = t.id === activeViewTemplateId;
+                const totalScore = (t.categories || []).reduce((sum, c) => sum + (c.items || []).reduce((s, i) => s + (i.score || 0), 0), 0);
+                const itemCount = (t.categories || []).reduce((sum, c) => sum + (c.items || []).length, 0);
+                return `
+                    <div class="template-card ${isViewing ? 'active' : ''}" onclick="selectTemplate('${t.id}')">
+                        ${isCurrent ? '<span class="template-badge">当前使用</span>' : ''}
+                        ${t.isDefault ? '<span class="template-badge default-badge">默认模板</span>' : ''}
+                        <div class="template-name">${t.name}</div>
+                        <div class="template-meta">适用行业：${t.industry}</div>
+                        <div class="template-meta">总分：${totalScore}分 / 共${itemCount}项</div>
+                        <div class="template-meta">分类：${(t.categories || []).map(c => c.name).join('、') || '—'}</div>
+                        <div class="template-actions">
+                            <button class="btn sm" onclick="event.stopPropagation(); setCurrent('${t.id}')">设为当前</button>
+                            <button class="btn sm" onclick="event.stopPropagation(); editTemplate('${t.id}')">编辑</button>
+                            <button class="btn danger sm" onclick="event.stopPropagation(); deleteTemplate('${t.id}')">删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectTemplate(id) {
+            activeViewTemplateId = id;
+            renderTemplates();
+            renderCategories();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoryContainer');
+            const template = templates.find(t => t.id === activeViewTemplateId);
+            if (!template) {
+                container.innerHTML = '';
+                return;
+            }
+            if (!template.categories || template.categories.length === 0) {
+                container.innerHTML = `
+                    <div class="box box-flush">
+                        <div class="box-head">
+                            <span>分类列表（${template.name}）</span>
+                            <button class="btn primary sm" onclick="openCategoryModal()">+ 新建分类</button>
+                        </div>
+                        <div class="box-body">
+                            <div class="empty-state"><div class="icon">📁</div><div class="text">暂无分类，点击上方按钮新建</div></div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="box box-flush">
+                    <div class="box-head">
+                        <span>分类列表（${template.name}）</span>
+                        <button class="btn primary sm" onclick="openCategoryModal()">+ 新建分类</button>
+                    </div>
+                    <div class="box-body">
+                        ${template.categories.map(cat => `
+                            <div class="category-section">
+                                <div class="category-header">
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <span style="font-size:18px;">${cat.icon || '📋'}</span>
+                                        <span class="cat-name">${cat.name}</span>
+                                        <span class="cat-total-score">总分 ${cat.totalScore || 100}分</span>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:12px;">
+                                        <span class="cat-count">共 ${cat.items.length} 项</span>
+                                        <div class="cat-actions">
+                                            <button class="btn sm" onclick="editCategory('${cat.id}')">编辑</button>
+                                            <button class="btn sm" onclick="openItemModal(null, '${cat.id}')">+ 点检项</button>
+                                            <button class="btn danger sm" onclick="deleteCategory('${cat.id}')">删除</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="category-items">
+                                    ${cat.items.length === 0 ? `
+                                        <div class="add-item-row">
+                                            <button class="btn-add-item" onclick="openItemModal(null, '${cat.id}')">+ 添加点检项</button>
+                                        </div>
+                                    ` : cat.items.map(item => `
+                                        <div class="category-item">
+                                            <div class="item-name">${item.name}</div>
+                                            <div class="item-standard">${item.standard || ''}</div>
+                                            <div class="item-actions">
+                                                <button class="btn sm" onclick="editItem('${item.id}', '${cat.id}')">编辑</button>
+                                                <button class="btn danger sm" onclick="deleteItem('${item.id}', '${cat.id}')">删除</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setCurrent(id) {
+            const t = templates.find(x => x.id === id);
+            if (!t) return;
+            if (currentTemplateId === id) {
+                UI.toast('该模板已是当前使用模板');
+                return;
+            }
+            currentTemplateId = id;
+            localStorage.setItem('pc_current_template', id);
+            renderTemplates();
+            UI.toast(`已切换为：${t.name}`);
+        }
+
+        function openTemplateModal() {
+            document.getElementById('templateModalTitle').textContent = '新建模板';
+            document.getElementById('editTemplateId').value = '';
+            document.getElementById('templateName').value = '';
+            document.getElementById('templateIndustry').value = '零食行业';
+            document.getElementById('templateModal').classList.add('active');
+        }
+
+        function editTemplate(id) {
+            const t = templates.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('templateModalTitle').textContent = '编辑模板';
+            document.getElementById('editTemplateId').value = id;
+            document.getElementById('templateName').value = t.name;
+            document.getElementById('templateIndustry').value = t.industry;
+            document.getElementById('templateModal').classList.add('active');
+        }
+
+        function saveTemplate() {
+            const id = document.getElementById('editTemplateId').value;
+            const name = document.getElementById('templateName').value.trim();
+            const industry = document.getElementById('templateIndustry').value;
+
+            if (!name) {
+                UI.toast('请输入模板名称', 'warn');
+                return;
+            }
+
+            if (id) {
+                const t = templates.find(x => x.id === id);
+                if (t) {
+                    t.name = name;
+                    t.industry = industry;
+                }
+                UI.toast('模板已更新');
+            } else {
+                const newId = 't' + Date.now();
+                templates.push({
+                    id: newId,
+                    name: name,
+                    industry: industry,
+                    enabled: true,
+                    categories: []
+                });
+                activeViewTemplateId = newId;
+                UI.toast('模板创建成功');
+            }
+            saveTemplates();
+            renderTemplates();
+            renderCategories();
+            closeModal(null, 'templateModal');
+        }
+
+        function deleteTemplate(id) {
+            const t = templates.find(x => x.id === id);
+            if (currentTemplateId === id) {
+                UI.toast('当前使用模板无法删除，请先切换其他模板为当前', 'warn');
+                return;
+            }
+            if (!confirm(`确定删除"${t?.name || ''}"吗？分类和点检项也会被删除。`)) return;
+            templates = templates.filter(x => x.id !== id);
+            if (activeViewTemplateId === id) {
+                activeViewTemplateId = templates.length > 0 ? templates[0].id : null;
+            }
+            saveTemplates();
+            renderTemplates();
+            renderCategories();
+            UI.toast('模板已删除');
+        }
+
+        function openCategoryModal() {
+            if (!activeViewTemplateId) {
+                UI.toast('请先选择模板', 'warn');
+                return;
+            }
+            document.getElementById('categoryModalTitle').textContent = '新建分类';
+            document.getElementById('editCategoryId').value = '';
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryIcon').value = '📋';
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        function editCategory(catId) {
+            const t = templates.find(x => x.id === activeViewTemplateId);
+            if (!t) return;
+            const cat = t.categories.find(c => c.id === catId);
+            if (!cat) return;
+            document.getElementById('categoryModalTitle').textContent = '编辑分类';
+            document.getElementById('editCategoryId').value = catId;
+            document.getElementById('categoryName').value = cat.name;
+            document.getElementById('categoryIcon').value = cat.icon || '📋';
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        function saveCategory() {
+            const id = document.getElementById('editCategoryId').value;
+            const name = document.getElementById('categoryName').value.trim();
+            const icon = document.getElementById('categoryIcon').value.trim() || '📋';
+
+            if (!name) {
+                UI.toast('请输入分类名称', 'warn');
+                return;
+            }
+
+            const t = templates.find(x => x.id === activeViewTemplateId);
+            if (!t) return;
+
+            if (id) {
+                const cat = t.categories.find(c => c.id === id);
+                if (cat) {
+                    cat.name = name;
+                    cat.icon = icon;
+                }
+                UI.toast('分类已更新');
+            } else {
+                const newId = 'c' + Date.now();
+                t.categories.push({
+                    id: newId,
+                    name: name,
+                    icon: icon,
+                    totalScore: 100, // 新建分类默认总分100分
+                    items: []
+                });
+                UI.toast('分类创建成功（总分默认100分，点检项分值由系统自动分配）');
+            }
+            saveTemplates();
+            renderTemplates();
+            renderCategories();
+            closeModal(null, 'categoryModal');
+        }
+
+        function deleteCategory(catId) {
+            if (!confirm('确定删除该分类吗？分类下的点检项也会被删除。')) return;
+            const t = templates.find(x => x.id === activeViewTemplateId);
+            if (!t) return;
+            t.categories = t.categories.filter(c => c.id !== catId);
+            saveTemplates();
+            renderTemplates();
+            renderCategories();
+            UI.toast('分类已删除');
+        }
+
+        function openItemModal(itemId, catId) {
+            document.getElementById('itemModalTitle').textContent = itemId ? '编辑点检项' : '新建点检项';
+            document.getElementById('editItemId').value = itemId || '';
+            document.getElementById('editCategoryId2').value = catId;
+
+            if (itemId) {
+                const t = templates.find(x => x.id === activeViewTemplateId);
+                const cat = t?.categories.find(c => c.id === catId);
+                const item = cat?.items.find(i => i.id === itemId);
+                if (item) {
+                    document.getElementById('itemName').value = item.name;
+                    document.getElementById('itemStandard').value = item.standard || '';
+                }
+            } else {
+                document.getElementById('itemName').value = '';
+                document.getElementById('itemStandard').value = '';
+            }
+            document.getElementById('itemModal').classList.add('active');
+        }
+
+        function editItem(itemId, catId) {
+            openItemModal(itemId, catId);
+        }
+
+        // 自动分配分类下所有点检项分值（前N-1项取整，末项补差）
+        function recalculateCategoryScores(cat) {
+            const total = cat.totalScore || 100;
+            const items = cat.items || [];
+            const n = items.length;
+            if (n === 0) return;
+            const base = Math.floor(total / n);
+            const remainder = total - base * n;
+            // 前n-1项为base，末项补差
+            items.forEach((item, idx) => {
+                item.score = idx === n - 1 ? base + remainder : base;
+            });
+        }
+
+        function saveItem() {
+            const itemId = document.getElementById('editItemId').value;
+            const catId = document.getElementById('editCategoryId2').value;
+            const name = document.getElementById('itemName').value.trim();
+            const standard = document.getElementById('itemStandard').value.trim();
+
+            if (!name) {
+                UI.toast('请输入点检项名称', 'warn');
+                return;
+            }
+
+            const t = templates.find(x => x.id === activeViewTemplateId);
+            const cat = t?.categories.find(c => c.id === catId);
+            if (!cat) return;
+
+            if (itemId) {
+                const item = cat.items.find(i => i.id === itemId);
+                if (item) {
+                    item.name = name;
+                    item.standard = standard;
+                }
+                UI.toast('点检项已更新');
+            } else {
+                const newId = 'i' + Date.now();
+                cat.items.push({
+                    id: newId,
+                    name: name,
+                    standard: standard,
+                    score: 0, // 占位，下方统一重新分配
+                    lastUnqualified: false
+                });
+                UI.toast('点检项创建成功（分值已自动分配）');
+            }
+            // 重新分配该分类下所有点检项的分值
+            recalculateCategoryScores(cat);
+            saveTemplates();
+            renderTemplates();
+            renderCategories();
+            closeModal(null, 'itemModal');
+        }
+
+        function deleteItem(itemId, catId) {
+            if (!confirm('确定删除该点检项吗？')) return;
+            const t = templates.find(x => x.id === activeViewTemplateId);
+            const cat = t?.categories.find(c => c.id === catId);
+            if (!cat) return;
+            cat.items = cat.items.filter(i => i.id !== itemId);
+            // 删除后重新分配分值
+            recalculateCategoryScores(cat);
+            saveTemplates();
+            renderTemplates();
+            renderCategories();
+            UI.toast('点检项已删除（剩余项分值已重新分配）');
+        }
+
+        function init() {
+            const user = MockData.users.find(u => u.role === 'store_admin') || MockData.currentUser;
+            MockData.currentUser = user;
+            const nameEl = document.getElementById('userName');
+            if (nameEl) nameEl.textContent = user.name;
+
+            loadData();
+            renderTemplates();
+            renderCategories();
+        }
+
+        init();
+    </script>
+</body>
+</html>
+
+

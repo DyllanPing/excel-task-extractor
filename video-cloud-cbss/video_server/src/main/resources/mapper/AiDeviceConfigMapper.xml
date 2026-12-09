@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.AiDeviceConfigMapper">
+    <insert id="insertOrUpdate">
+        insert into ai_device_config (equipment_id, algorithm_id, points,frequency,is_started,delete_status)
+        values (#{equipmentId}, #{algorithmId}, #{points},#{frequency},#{isStarted},0)
+        on duplicate key update points=values(points),frequency = values(frequency),is_started = values(is_started),
+        delete_status = IF(VALUES(delete_status) IS NOT NULL, VALUES(delete_status), delete_status)
+    </insert>
+
+    <!-- 根据设备ID逻辑删除配置 -->
+    <update id="deleteByEquipmentId">
+        UPDATE ai_device_config
+        SET delete_status = 1,
+            update_time = NOW()
+        WHERE equipment_id = #{equipmentId}
+          AND delete_status = 0
+    </update>
+
+    <update id="deleteByEquipmentIdAndAlgorithmId">
+        UPDATE ai_device_config
+        SET delete_status = 1,
+            update_time = NOW()
+        WHERE equipment_id = #{equipmentId}
+          AND algorithm_id = #{algorithmId}
+          AND delete_status = 0
+    </update>
+
+    <resultMap id="AiConfigureDeviceVO" type="com.unicom.video_server.vo.AiConfigureDeviceVO">
+        <collection property="aiPlanList" javaType="list" ofType="com.unicom.video_server.dto.AiPlanDTO"
+                    select="com.unicom.video_server.mapper.AiPlanMapper.getByEquipIdAndAlgorithmId"
+                    column="{equipmentId=equipment_id, algorithmId=algorithm_id}"/>
+    </resultMap>
+
+    <select id="getDetail" resultMap="AiConfigureDeviceVO">
+        select points, equipment_id,algorithm_id,frequency
+        from ai_device_config adc
+        where adc.equipment_id = #{equipmentId}
+          and adc.algorithm_id = #{algorithmId}
+          and adc.delete_status = 0
+    </select>
+
+    <!-- 按资源包维度查询：通过 resource_package / resource_package_type / resource_scene_algorithm / device_resource 进行约束 -->
+    <select id="getDetailByResource" resultMap="AiConfigureDeviceVO">
+        select adc.points,
+               adc.equipment_id,
+               adc.algorithm_id,
+               adc.frequency
+        from ai_device_config adc
+                 join device_resource dr
+                      on dr.equipment_id = adc.equipment_id
+                          and dr.resource_id = #{resourceId}
+                          and dr.delete_status = 0
+                 join resource_package rp
+                      on rp.id = dr.resource_id
+                          and rp.delete_status = 0
+                 join resource_package_type rpt
+                      on rp.resource_type_id = rpt.id
+                          and rpt.delete_status = 0
+                 join resource_scene_algorithm rsam
+                      on rsam.scene_id = rpt.scene_id
+                          and rsam.algorithm_id = adc.algorithm_id
+                          and rsam.delete_status = 0
+        where adc.equipment_id = #{equipmentId}
+          and adc.algorithm_id = #{algorithmId}
+          and adc.delete_status = 0
+    </select>
+
+    <update id="updateIsStarted">
+        update ai_device_config set is_started = #{isStarted}
+        where equipment_id = #{equipmentId}
+          and algorithm_id = #{algorithmId}
+    </update>
+
+    <update id="disableAllByEquipmentId">
+        update ai_device_config set is_started = 0
+        where equipment_id = #{equipmentId}
+          and delete_status = 0
+    </update>
+
+    <update id="enableAllByEquipmentId">
+        update ai_device_config set is_started = 1
+        where equipment_id = #{equipmentId}
+          and delete_status = 0
+    </update>
+
+    <select id="countDisabledByEquipmentId" resultType="int">
+        SELECT COUNT(*) FROM ai_device_config
+        WHERE equipment_id = #{equipmentId}
+          AND delete_status = 0
+          AND (is_started = 0 OR is_started IS NULL)
+    </select>
+
+    <update id="updateDeleteStatusByEqIds">
+        <foreach collection="list" item="item" index="index" separator=";">
+            UPDATE ai_device_config
+            SET
+            delete_status = #{deleteStatus}
+            WHERE
+            equipment_id = #{item.id}
+        </foreach>
+    </update>
+
+    <select id = "getAiDeviceConfigByEqIds" resultType="com.unicom.video_server.entity.AiDeviceConfigEntity">
+        select *
+        from ai_device_config
+        where equipment_id in
+        <foreach item="eqEntity" collection="list" open="(" separator="," close=")">
+            #{eqEntity.id}
+        </foreach>
+    </select>
+</mapper>

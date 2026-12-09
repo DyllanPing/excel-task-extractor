@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.HomePageMapper">
+
+    <select id="getUserResourceCount" resultType="com.unicom.video_server.vo.UserResourceVO">
+        SELECT
+                (SELECT ifnull(count(1), 0) - 1 from sys_user su  where su.delete_status = 0) as userCount,
+                (SELECT ifnull(count(1), 0) from resource_package rp where rp.delete_status = 0)  as resourceCount
+    </select>
+
+    <select id="getUserResourceCountByRegion" resultType="com.unicom.video_server.vo.UserResourceVO">
+        SELECT
+                (SELECT ifnull(count(1), 0)
+                 FROM sys_user su
+                 WHERE su.delete_status = 0
+                   AND LEFT(su.region_id, 4) = LEFT(#{regionId}, 4))                                                         AS userCount,
+                (SELECT ifnull(count(1), 0)
+                 FROM resource_package rp
+                          LEFT JOIN sys_user su ON rp.user_id = su.id
+                 WHERE rp.delete_status = 0
+                   AND su.delete_status = 0
+                   AND LEFT(su.region_id, 4) = LEFT(#{regionId}, 4))                                                         AS resourceCount
+    </select>
+
+    <select id="getRegionUserResourceCount" resultType="com.unicom.video_server.vo.RegionUserResourceVO">
+        select t3.name region, ifnull(t1.user_count, 0) as user_count , ifnull(t2.resource_count,0) as resource_count, t3.ext_id regionCode
+        from sys_region t3
+        left join
+        (select ifnull(count(1), 0) user_count, pid
+        from sys_user su
+        left join sys_region sr on su.region_id = sr.id
+        where su.delete_status = 0
+        group by sr.pid) t1 on t1.pid = t3.id
+        left join
+        (select ifnull(count(1), 0) resource_count, pid
+        from resource_package rp
+        left join sys_user su on rp.user_id = su.id
+        left join sys_region sr on su.region_id = sr.id
+        where su.delete_status = 0 and rp.delete_status = 0
+        group by sr.pid) t2 on t1.pid = t2.pid
+        where t3.delete_status = 0
+        <if test="list !=null">
+            and t3.id in
+            <foreach collection="list" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        order by t3.sort
+    </select>
+
+    <insert id="insertWeekUserResource">
+        INSERT INTO sys_week_count (statistical_date, user_count, resource_count)
+        select *
+        from (select  #{date},
+                     (SELECT COUNT(1) - 1 FROM sys_user WHERE delete_status = 0)         AS userCount,
+                     (SELECT COUNT(1) FROM resource_package where delete_status = 0) AS aiAlgorithsceneResourceCount) t
+    </insert>
+
+    <select id="showWeekUserResourceCount" resultType="com.unicom.video_server.vo.WeekUserResourceVO">
+        SELECT
+            t.statistical_date,
+            t.user_count,
+            t.resource_count
+        from(SELECT
+                 statistical_date,
+                 user_count,
+                 resource_count
+             FROM
+                 sys_week_count
+             order by id desc
+                 limit 10) t
+        order by  t.statistical_date asc
+    </select>
+
+    <select id="showWeekUserResourceCountByRegion" resultType="com.unicom.video_server.vo.WeekUserResourceVO">
+        SELECT
+            t.statistical_date AS statistical_date,
+            (SELECT IFNULL(COUNT(1), 0)
+             FROM sys_user su
+             WHERE su.delete_status = 0
+               AND LEFT(su.region_id, 4) = LEFT(#{regionId}, 4)
+               AND (su.create_time IS NULL OR DATE(su.create_time) &lt;= t.statistical_date)) AS user_count,
+            (SELECT IFNULL(COUNT(1), 0)
+             FROM resource_package rp
+                      LEFT JOIN sys_user su ON rp.user_id = su.id
+             WHERE rp.delete_status = 0
+               AND su.delete_status = 0
+               AND LEFT(su.region_id, 4) = LEFT(#{regionId}, 4)
+               AND (rp.create_time IS NULL OR DATE(rp.create_time) &lt;= t.statistical_date)) AS resource_count
+        FROM (SELECT statistical_date
+              FROM sys_week_count
+              ORDER BY id DESC
+              LIMIT 10) t
+        ORDER BY t.statistical_date ASC
+    </select>
+
+    <select id="getCountryRegionUserResourceCount" resultType="com.unicom.video_server.vo.RegionUserResourceVO">
+        select t3.name region, ifnull(t1.user_count, 0) as user_count , ifnull(t2.resource_count,0) as resource_count, t3.ext_id regionCode
+        from sys_region t3
+        left join
+        (select ifnull(count(1), 0) user_count, sr.id
+        from sys_user su
+        left join sys_region sr on su.region_id = sr.id
+        where su.delete_status = 0
+        group by sr.id) t1 on t1.id = t3.id
+        left join
+        (select ifnull(count(1), 0) resource_count, sr.id
+        from resource_package rp
+        left join sys_user su on rp.user_id = su.id
+        left join sys_region sr on su.region_id = sr.id
+        where su.delete_status = 0
+        group by sr.id) t2 on t1.id = t2.id
+        where t3.delete_status = 0
+        <if test="regionId!=null">
+            and t3.pid = #{regionId}
+        </if>
+        order by t3.sort
+
+    </select>
+    <select id="getCountryUserResourceCount" resultType="com.unicom.video_server.vo.UserResourceVO">
+        SELECT
+            (SELECT ifnull(count(1), 0) from sys_user su
+                                                 left join sys_region sr on sr.id = su.region_id
+             WHERE sr.id = #{regionId} and su.delete_status = 0) as userCount,
+            (SELECT ifnull(count(1), 0) from resource_package rp
+                                                 left join sys_user su  on su.id = rp.user_id
+                                                 left join sys_region sr on sr.id = su.region_id
+             WHERE sr.id = #{regionId} )  as resourceCount
+    </select>
+
+    <select id="getUserResourceCountByCounty" resultType="com.unicom.video_server.vo.UserResourceVO">
+        SELECT
+                (SELECT ifnull(count(1), 0)
+                 FROM sys_user su
+                 WHERE su.delete_status = 0
+                   AND su.region_id = #{regionId})                                                         AS userCount,
+                (SELECT ifnull(count(1), 0)
+                 FROM resource_package rp
+                          LEFT JOIN sys_user su ON rp.user_id = su.id
+                 WHERE rp.delete_status = 0
+                   AND su.delete_status = 0
+                   AND su.region_id = #{regionId})                                                         AS resourceCount
+    </select>
+
+    <select id="showWeekUserResourceCountByCounty" resultType="com.unicom.video_server.vo.WeekUserResourceVO">
+        SELECT
+            t.statistical_date AS statistical_date,
+            (SELECT IFNULL(COUNT(1), 0)
+             FROM sys_user su
+             WHERE su.delete_status = 0
+               AND su.region_id = #{regionId}
+               AND (su.create_time IS NULL OR DATE(su.create_time) &lt;= t.statistical_date)) AS user_count,
+            (SELECT IFNULL(COUNT(1), 0)
+             FROM resource_package rp
+                      LEFT JOIN sys_user su ON rp.user_id = su.id
+             WHERE rp.delete_status = 0
+               AND su.delete_status = 0
+               AND su.region_id = #{regionId}
+               AND (rp.create_time IS NULL OR DATE(rp.create_time) &lt;= t.statistical_date)) AS resource_count
+        FROM (SELECT statistical_date
+              FROM sys_week_count
+              ORDER BY id DESC
+              LIMIT 10) t
+        ORDER BY t.statistical_date ASC
+    </select>
+</mapper>

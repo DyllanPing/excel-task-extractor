@@ -1,0 +1,247 @@
+﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 - 视频资源包</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/pc.css">
+    <link rel="stylesheet" href="../css/pc-base.css">
+    <link rel="stylesheet" href="../css/bridge.css">
+    <style>
+        .rp-filter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 20px 16px; margin-bottom: 16px; }
+        .rp-filter .f-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .rp-filter .label { flex: 0 0 68px; text-align: right; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+        .rp-filter .f-ipt { flex: 1; height: 32px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--text); background: #fff; outline: none; font-family: inherit; }
+        .rp-filter .f-ipt:focus { border-color: #c6dcff; }
+        .rp-filter .f-date { grid-column: span 2; }
+        .rp-filter .date-sep { font-size: 12px; color: var(--text-3); }
+        .rp-filter .filter-foot { grid-column: 3 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+        .rp-filter .filter-foot .btn { height: 32px; padding: 0 16px; font-size: 13px; }
+
+        .rp-panel { padding: 0; overflow: hidden; }
+        .rp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 20px 20px 0; }
+        .rp-stat { position: relative; padding: 18px 20px; border: 1px solid #e8eef7; border-radius: 12px; background: linear-gradient(180deg, #f4f8ff 0%, #fff 70%); overflow: hidden; }
+        .rp-stat::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 4px; background: var(--brand); }
+        .rp-stat.using { border-color: #e0f5ef; background: linear-gradient(180deg, #effaf6 0%, #fff 70%); }
+        .rp-stat.using::before { background: #33ccb2; }
+        .rp-stat.unused { border-color: #fdf0dd; background: linear-gradient(180deg, #fff8ec 0%, #fff 70%); }
+        .rp-stat.unused::before { background: #ffa300; }
+        .rp-stat.expired { border-color: #e5eef3; background: linear-gradient(180deg, #f3f7f9 0%, #fff 70%); }
+        .rp-stat.expired::before { background: #cfdee5; }
+        .rp-stat .t { font-size: 13px; color: var(--text-3); }
+        .rp-stat .v { margin-top: 10px; font-size: 26px; font-weight: 600; line-height: 1; color: var(--ink); }
+        .rp-stat .v em { margin-left: 6px; font-style: normal; font-size: 13px; font-weight: 400; color: var(--text-2); }
+
+        .rp-tabs { display: flex; gap: 28px; padding: 20px 20px 0; border-bottom: 1px solid #f0f1f5; }
+        .rp-tab { position: relative; padding: 0 2px 12px; font-size: 14px; color: var(--text-2); cursor: pointer; }
+        .rp-tab:hover { color: var(--brand); }
+        .rp-tab.on { color: var(--brand); font-weight: 600; }
+        .rp-tab.on::after { content: ""; position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%); width: 100%; height: 2px; border-radius: 2px; background: var(--brand); }
+
+        .rp-table-wrap { padding: 0 20px 20px; overflow-x: auto; }
+        .rp-table { table-layout: fixed; width: 100%; min-width: 1560px; }
+        .rp-table th, .rp-table td { white-space: nowrap; }
+        .rp-table td { overflow: hidden; text-overflow: ellipsis; }
+        .rp-table th:first-child, .rp-table td:first-child { padding-left: 12px; }
+        .rp-table th:last-child, .rp-table td:last-child { padding-right: 12px; }
+        .rp-table .rp-empty { padding: 48px 0; text-align: center; color: var(--text-3); }
+        .rp-act { display: flex; align-items: center; }
+        .rp-act .lnk { color: var(--brand); font-size: 13px; cursor: pointer; white-space: nowrap; }
+        .rp-act .lnk:hover { text-decoration: underline; }
+    </style>
+</head>
+<body data-top="resource">
+<div class="app">
+    <div id="appTopbar"></div>
+    <div class="body">
+        <div class="main">
+            <div class="content">
+                <div class="page active">
+                    <div class="page-head">
+                        <h2>视频资源包</h2>
+                        <button class="btn primary" style="margin-left:auto;" onclick="stub()">下发资源包</button>
+                    </div>
+
+                    <div class="box rp-filter">
+                        <div class="f-item">
+                            <span class="label">资源包ID</span>
+                            <input class="f-ipt" id="rfId" maxlength="20" placeholder="请输入资源包ID" oninput="this.value=this.value.replace(/\D/g,'')">
+                        </div>
+                        <div class="f-item f-date">
+                            <span class="label">下单时间</span>
+                            <input class="f-ipt" id="rfStart" type="date">
+                            <span class="date-sep">至</span>
+                            <input class="f-ipt" id="rfEnd" type="date">
+                        </div>
+                        <div class="f-item">
+                            <span class="label">用户账号</span>
+                            <input class="f-ipt" id="rfAccount" maxlength="11" placeholder="请输入用户账号">
+                        </div>
+                        <div class="f-item">
+                            <span class="label">宽带账号</span>
+                            <input class="f-ipt" id="rfBroadband" placeholder="请输入宽带账号">
+                        </div>
+                        <div class="f-item">
+                            <span class="label">下单来源</span>
+                            <select class="f-ipt" id="rfSource">
+                                <option value="">全部</option>
+                                <option value="普通CBSS">普通CBSS</option>
+                                <option value="云网小微">云网小微</option>
+                            </select>
+                        </div>
+                        <div class="filter-foot">
+                            <button class="btn" onclick="resetFilter()">重 置</button>
+                            <button class="btn primary" onclick="render()">查 询</button>
+                        </div>
+                    </div>
+
+                    <div class="box rp-panel">
+                        <div class="rp-stats">
+                            <div class="rp-stat"><span class="t">总量</span><div class="v">128<em>个</em></div></div>
+                            <div class="rp-stat using"><span class="t">使用中</span><div class="v">86<em>个</em></div></div>
+                            <div class="rp-stat unused"><span class="t">未使用</span><div class="v">30<em>个</em></div></div>
+                            <div class="rp-stat expired"><span class="t">已过期</span><div class="v">12<em>个</em></div></div>
+                        </div>
+
+                        <div class="rp-tabs" id="rpTabs">
+                            <span class="rp-tab on" data-tab="1" onclick="switchTab(this)">云存储</span>
+                            <span class="rp-tab" data-tab="2" onclick="switchTab(this)">AI算法</span>
+                            <span class="rp-tab" data-tab="3" onclick="switchTab(this)">平台推送</span>
+                        </div>
+
+                        <div class="rp-table-wrap">
+                            <table class="env-table rp-table">
+                                <colgroup id="rpCols"></colgroup>
+                                <thead id="rpHead"></thead>
+                                <tbody id="rpBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../js/shell.js"></script>
+<script>
+    var packs = [
+        { type: '1', id: '202610280000001001', cloudRecordDays: 7, algorithmScene: '', username: '13800138000', usingStatus: '2/5', serialNumber: '0731-88880001', startDate: '2026-10-28 00:00:00', endDate: '2027-10-27 23:59:59', remainPeriod: 356, createTime: '2026-10-28 09:12:35', orderSource: '普通CBSS' },
+        { type: '1', id: '202610260000001002', cloudRecordDays: 30, algorithmScene: '', username: '13907310002', usingStatus: '1/2', serialNumber: '0731-88880002', startDate: '2026-10-26 00:00:00', endDate: '2027-10-25 23:59:59', remainPeriod: 354, createTime: '2026-10-26 14:05:18', orderSource: '云网小微' },
+        { type: '1', id: '202609180000001003', cloudRecordDays: 7, algorithmScene: '', username: '18975800003', usingStatus: '0/1', serialNumber: '0731-88880003', startDate: '2026-09-18 00:00:00', endDate: '2026-12-17 23:59:59', remainPeriod: 41, createTime: '2026-09-18 10:30:02', orderSource: '普通CBSS' },
+        { type: '1', id: '202605120000001004', cloudRecordDays: 30, algorithmScene: '', username: '13755100004', usingStatus: '3/3', serialNumber: '0731-88880004', startDate: '2026-05-12 00:00:00', endDate: '2027-05-11 23:59:59', remainPeriod: 186, createTime: '2026-05-12 16:48:20', orderSource: '云网小微' },
+        { type: '2', id: '202610200000002001', cloudRecordDays: '', algorithmScene: '客流统计', username: '13800138000', usingStatus: '1/3', serialNumber: '0731-88880001', startDate: '2026-10-20 00:00:00', endDate: '2027-10-19 23:59:59', remainPeriod: 348, createTime: '2026-10-20 11:26:44', orderSource: '普通CBSS' },
+        { type: '2', id: '202609300000002002', cloudRecordDays: '', algorithmScene: '人员离店', username: '13907310002', usingStatus: '2/2', serialNumber: '0731-88880002', startDate: '2026-09-30 00:00:00', endDate: '2027-09-29 23:59:59', remainPeriod: 328, createTime: '2026-09-30 15:02:09', orderSource: '云网小微' },
+        { type: '2', id: '202608150000002003', cloudRecordDays: '', algorithmScene: '区域入侵', username: '18975800003', usingStatus: '1/1', serialNumber: '0731-88880003', startDate: '2026-08-15 00:00:00', endDate: '2027-08-14 23:59:59', remainPeriod: 282, createTime: '2026-08-15 08:57:31', orderSource: '普通CBSS' },
+        { type: '2', id: '202607010000002004', cloudRecordDays: '', algorithmScene: '烟火识别', username: '13755100004', usingStatus: '0/2', serialNumber: '0731-88880004', startDate: '2026-07-01 00:00:00', endDate: '2026-12-31 23:59:59', remainPeriod: 56, createTime: '2026-07-01 17:20:12', orderSource: '云网小微' },
+        { type: '3', id: '202610150000003001', cloudRecordDays: '', algorithmScene: '', username: '13800138000', usingStatus: '4/10', serialNumber: '0731-88880001', startDate: '2026-10-15 00:00:00', endDate: '2027-10-14 23:59:59', remainPeriod: 343, createTime: '2026-10-15 09:41:50', orderSource: '普通CBSS' },
+        { type: '3', id: '202609220000003002', cloudRecordDays: '', algorithmScene: '', username: '13907310002', usingStatus: '2/5', serialNumber: '0731-88880002', startDate: '2026-09-22 00:00:00', endDate: '2027-09-21 23:59:59', remainPeriod: 320, createTime: '2026-09-22 13:16:07', orderSource: '云网小微' },
+        { type: '3', id: '202608080000003003', cloudRecordDays: '', algorithmScene: '', username: '18975800003', usingStatus: '1/3', serialNumber: '0731-88880003', startDate: '2026-08-08 00:00:00', endDate: '2027-08-07 23:59:59', remainPeriod: 275, createTime: '2026-08-08 10:08:25', orderSource: '普通CBSS' },
+        { type: '3', id: '202606180000003004', cloudRecordDays: '', algorithmScene: '', username: '13755100004', usingStatus: '0/2', serialNumber: '0731-88880004', startDate: '2026-06-18 00:00:00', endDate: '2026-12-17 23:59:59', remainPeriod: 41, createTime: '2026-06-18 16:33:48', orderSource: '云网小微' }
+    ];
+
+    var TABS = {
+        '1': { extraLabel: '云存天数', extraKey: 'cloudRecordDays', widths: [5, 12, 7, 9, 7, 11, 10, 10, 7, 10, 7, 5] },
+        '2': { extraLabel: '算法场景', extraKey: 'algorithmScene', widths: [5, 12, 7, 9, 7, 11, 10, 10, 7, 10, 7, 5] },
+        '3': { extraLabel: '', extraKey: '', widths: [5, 12, 9, 8, 12, 11, 11, 8, 11, 7, 6] }
+    };
+    var activeTab = '1';
+
+    function val(id) {
+        return (document.getElementById(id).value || '').trim();
+    }
+
+    function maskAccount(account) {
+        if (!account) return '—';
+        return account.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+    }
+
+    function getRows() {
+        var id = val('rfId');
+        var account = val('rfAccount');
+        var broadband = val('rfBroadband');
+        var source = val('rfSource');
+        var start = val('rfStart');
+        var end = val('rfEnd');
+        return packs.filter(function (p) {
+            var orderDate = p.createTime.slice(0, 10);
+            return p.type === activeTab &&
+                (!id || p.id.indexOf(id) > -1) &&
+                (!account || p.username.indexOf(account) > -1) &&
+                (!broadband || p.serialNumber.indexOf(broadband) > -1) &&
+                (!source || p.orderSource === source) &&
+                (!start || orderDate >= start) &&
+                (!end || orderDate <= end);
+        });
+    }
+
+    function render() {
+        var conf = TABS[activeTab];
+        var rows = getRows();
+        var cols = ['序号', '资源包ID'];
+        if (conf.extraLabel) cols.push(conf.extraLabel);
+        cols = cols.concat(['用户账号', '使用量', '宽带账号/接入号', '生效时间', '失效时间', '剩余有效期', '下单时间', '下单来源', '操作']);
+
+        document.getElementById('rpCols').innerHTML = conf.widths.map(function (w) {
+            return '<col style="width:' + w + '%">';
+        }).join('');
+        document.getElementById('rpHead').innerHTML = '<tr>' + cols.map(function (c) {
+            return '<th>' + c + '</th>';
+        }).join('') + '</tr>';
+
+        if (!rows.length) {
+            document.getElementById('rpBody').innerHTML = '<tr><td class="rp-empty" colspan="' + cols.length + '">暂无资源包</td></tr>';
+            return;
+        }
+
+        document.getElementById('rpBody').innerHTML = rows.map(function (p, i) {
+            var tds = '<td>' + (i + 1) + '</td>' +
+                '<td title="' + p.id + '">' + p.id + '</td>';
+            if (conf.extraKey === 'cloudRecordDays') {
+                tds += '<td>' + (p.cloudRecordDays || '—') + '</td>';
+            } else if (conf.extraKey === 'algorithmScene') {
+                tds += '<td title="' + p.algorithmScene + '">' + (p.algorithmScene || '—') + '</td>';
+            }
+            tds += '<td>' + maskAccount(p.username) + '</td>' +
+                '<td>' + p.usingStatus + '</td>' +
+                '<td title="' + p.serialNumber + '">' + p.serialNumber + '</td>' +
+                '<td>' + p.startDate + '</td>' +
+                '<td>' + p.endDate + '</td>' +
+                '<td>' + p.remainPeriod + '天</td>' +
+                '<td>' + p.createTime + '</td>' +
+                '<td>' + p.orderSource + '</td>' +
+                '<td><div class="rp-act"><span class="lnk" onclick="stub()">详情</span></div></td>';
+            return '<tr>' + tds + '</tr>';
+        }).join('');
+    }
+
+    function switchTab(el) {
+        activeTab = el.getAttribute('data-tab');
+        var tabs = document.querySelectorAll('.rp-tab');
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].classList.toggle('on', tabs[i] === el);
+        }
+        render();
+    }
+
+    function resetFilter() {
+        document.getElementById('rfId').value = '';
+        document.getElementById('rfStart').value = '';
+        document.getElementById('rfEnd').value = '';
+        document.getElementById('rfAccount').value = '';
+        document.getElementById('rfBroadband').value = '';
+        document.getElementById('rfSource').value = '';
+        render();
+    }
+
+    function stub() {
+        __pcToast('已有功能，本版仅保留入口，原型不重复制作', 'info');
+    }
+
+    render();
+</script>
+</body>
+</html>
+
+

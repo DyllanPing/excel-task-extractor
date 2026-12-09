@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>区域对比 - AI商企视界</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/pc.css?v=20261110">
+</head>
+<body data-top="patrol" data-side="areacmp">
+<div class="app">
+    <div id="appTopbar"></div>
+    <div class="body">
+        <div id="appSidebar"></div>
+        <div class="main">
+            <div class="content">
+                <div class="page active">
+                    <div class="page-head">
+                        <h2>区域对比报表</h2>
+                        <span class="page-sub" id="areaSub"></span>
+                    </div>
+
+                    <div class="box">
+                        <div class="form-row">
+                            <div class="form-item">
+                                <span class="label">店铺:</span>
+                                <div class="sel-wrap" data-sel>
+                                    <div class="ipt sel-ctrl"><span class="sel-val">望京SOHO旗舰店</span><span class="chev">▼</span></div>
+                                    <div class="sel-menu">
+                                        <div class="sel-opt on" data-store="wangjing">望京SOHO旗舰店</div>
+                                        <div class="sel-opt" data-store="guomao">国贸店</div>
+                                        <div class="sel-opt" data-store="zhongguancun">中关村店</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-item">
+                                <span class="label">日期:</span>
+                                <input class="ipt" type="date" id="areaDate" value="2026-10-19" min="2026-01-01" max="2026-12-31">
+                            </div>
+                            <div class="form-item">
+                                <span class="label">区域范围:</span>
+                                <div class="segment" id="areaScope">
+                                    <span class="seg on" data-scope="all">全部区域</span>
+                                    <span class="seg" data-scope="main">入口 + 主展区</span>
+                                    <span class="seg" data-scope="cash">收银 + 休息区</span>
+                                </div>
+                            </div>
+                            <div class="form-item float-right">
+                                <button class="btn" id="areaReset">重 置</button>
+                                <button class="btn primary" id="areaQuery">查 询</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="areaBody"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="../js/site.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/report-data.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+(function () {
+    "use strict";
+    var RD = window.ReportData, U = RD.U, IC = RD.ICONS;
+    var ENT = RD.detectEnt();
+    if (ENT) RD.setScope(ENT);
+    var state = { store:RD.STORE_KEYS[0], date:RD.DEFAULT_DATE, scope:"all" };
+
+    function $(id){ return document.getElementById(id); }
+
+    function render() {
+        var c = RD.compare("area", state);
+        var d = c.data, rows = c.rows;
+        var maxCount = Math.max.apply(null, rows.map(function (r) { return r.count; }));
+        var shortStay = rows.filter(function (r) { return r.stay < 3; });
+        var longStay = rows.filter(function (r) { return r.stay > 7; });
+        var scopeName = {all:"全部区域", main:"入口 + 主展区", cash:"收银 + 休息区"}[state.scope];
+
+        $("areaSub").textContent = U.storeName(state.store) + " · " + state.date + " · " + scopeName + " · 数据来自店内 5 路摄像头";
+        $("areaDate").value = state.date;
+        var wrap = document.querySelector("[data-sel]");
+        wrap.querySelector(".sel-val").textContent = U.storeName(state.store);
+        wrap.querySelectorAll(".sel-opt").forEach(function (o) {
+            o.classList.toggle("on", o.getAttribute("data-store") === state.store);
+        });
+        document.querySelectorAll("#areaScope .seg").forEach(function (s) {
+            s.classList.toggle("on", s.getAttribute("data-scope") === state.scope);
+        });
+
+        var html = '<div class="box"><div class="box-title">区域客流对比' + U.scoreTitle(d.scores.total, 80) + '<span class="title-note">' + scopeName + ' · 按区域统计</span></div>' +
+            '<p class="sec-lead">共 <b>' + U.num(c.total) + ' 人次</b>进入所选区域，' + c.hot.name + '最多（<b>' + U.one(c.hot.share) + '%</b>），' +
+                '平均停留 <b>' + U.one(c.longStay.stay) + ' 分钟</b>的区域是' + c.longStay.name + '。</p>' +
+            '<div class="stat-cards">' +
+                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">区域总人次</div><div class="sc-v">' + U.num(c.total) + '<span>人次</span></div><div class="sc-d">覆盖 ' + rows.length + ' 个区域</div></div></div>' +
+                '<div class="stat-card"><span class="sc-ic teal">' + IC.trend18 + '</span><div><div class="sc-k">人气最高</div><div class="sc-v">' + c.hot.name + '</div><div class="sc-d">' + U.num(c.hot.count) + ' 人次 · ' + U.one(c.hot.share) + '%</div></div></div>' +
+                '<div class="stat-card"><span class="sc-ic orange">' + IC.clock18 + '</span><div><div class="sc-k">停留最长</div><div class="sc-v">' + U.one(c.longStay.stay) + '<span>分钟</span></div><div class="sc-d">' + c.longStay.name + ' · 兴趣浓</div></div></div>' +
+                '<div class="stat-card"><span class="sc-ic purple">' + IC.wander + '</span><div><div class="sc-k">短停留区域</div><div class="sc-v">' + shortStay.length + '<span>个</span></div><div class="sc-d">' + (shortStay.length ? shortStay[0].name + ' 停留 ' + U.one(shortStay[0].stay) + ' 分钟' : "无低于 3 分钟的区域") + '</div></div></div>' +
+            '</div>' +
+            '<div class="sub-title">区域人次分布<span class="sub-note">按区域看进店人数 · 最高 ' + c.hot.name + '</span></div>' +
+            '<div class="chart" id="areaBar"></div>' +
+            '<div class="concl"><span class="tag">' + c.hot.name + '人最多</span>' + c.hot.name + ' <b>' + U.num(c.hot.count) + ' 人次、占 ' + U.one(c.hot.share) + '%</b>，是' + c.cold.name + '（' + U.num(c.cold.count) + ' 人次）的 ' + U.one(c.hot.count / Math.max(1, c.cold.count)) + ' 倍<span class="why">——依据：客人进门后主要停留在' + c.hot.name + '</span><span class="adv">，建议在' + c.hot.name + '到' + c.cold.name + '之间增加指引和促销堆头，把客流往后场带。</span><span class="ref-line">参考值：<b>单个区域占比 ≤ 35%</b></span></div>' +
+        '</div>';
+
+        html += '<div class="box"><div class="box-title">区域明细<span class="title-note">含平均停留与区域判断</span></div>' +
+            '<table class="env-table"><thead><tr><th>区域</th><th>摄像头</th><th>进入人次</th><th>占比</th><th>平均停留</th><th>判断</th></tr></thead><tbody>' +
+            rows.map(function (r) {
+                var badge = r.tag === "short" ? "停留偏短" : (r.tag === "long" ? "停留偏长" : "正常");
+                var cls = r.tag === "short" ? "trend-down" : (r.tag === "long" ? "trend-up" : "trend-flat");
+                return '<tr><td>' + r.name + '</td><td>' + r.cam + '</td><td><b>' + U.num(r.count) + '</b> 人次</td><td>' + U.one(r.share) + '%</td><td>' + U.one(r.stay) + ' 分钟</td><td class="' + cls + '">' + badge + '</td></tr>';
+            }).join("") + '</tbody></table>' +
+            '<div class="concl"><span class="tag teal">结构建议</span>' +
+                (longStay.length ? longStay.map(function (r) { return r.name; }).join("、") + '停留超过 7 分钟，兴趣较浓' : '各区域停留都在正常区间') + '；' +
+                (shortStay.length ? shortStay.map(function (r) { return r.name; }).join("、") + '停留不足 3 分钟，多为路过' : '无短停留区域') +
+                '<span class="why">——依据：停留时长结合区域人次判断</span>' +
+                '<span class="adv">，建议' + (shortStay.length ? "在" + shortStay[0].name + "增加爆款陈列和到店礼，先把人留住" : "保持现有陈列与动线") + '。</span>' +
+                '<span class="ref-line">参考值：<b>平均停留 ≥ 3 分钟 · 单区域占比 ≤ 35%</b></span></div></div>';
+
+        $("areaBody").innerHTML = html;
+
+        requestAnimationFrame(function () {
+            var el = $("areaBar");
+            if (el) {
+                el.innerHTML = window.Charts.bar({
+                    width: el.clientWidth || 860, height: 260,
+                    labels: rows.map(function (r) { return r.name; }),
+                    data: rows.map(function (r) { return r.count; }),
+                    highlight: [rows.indexOf(c.hot)], hiColor: "#2d68f6"
+                });
+            }
+        });
+    }
+
+    var wrap = document.querySelector("[data-sel]");
+    RD.buildStoreMenu(wrap);
+    wrap.querySelector(".sel-ctrl").addEventListener("click", function (e) {
+        e.stopPropagation();
+        wrap.classList.toggle("open");
+    });
+    wrap.querySelector(".sel-menu").addEventListener("click", function (e) {
+        var op = e.target.closest && e.target.closest(".sel-opt");
+        if (!op) return;
+        e.stopPropagation();
+        state.store = op.getAttribute("data-store");
+        wrap.classList.remove("open");
+        render();
+    });
+    document.addEventListener("click", function () { wrap.classList.remove("open"); });
+
+    document.querySelectorAll("#areaScope .seg").forEach(function (s) {
+        s.addEventListener("click", function () {
+            state.scope = s.getAttribute("data-scope");
+            render();
+        });
+    });
+    $("areaDate").addEventListener("change", function () {
+        if (this.value) { state.date = this.value; render(); }
+    });
+    $("areaQuery").addEventListener("click", render);
+    $("areaReset").addEventListener("click", function () {
+        state = { store:RD.STORE_KEYS[0], date:RD.DEFAULT_DATE, scope:"all" };
+        render();
+    });
+
+    /* 平台 / 总部切换企业：切换数据域并回到该企业第一家门店 */
+    var pageHead = document.querySelector(".main .page-head");
+    if (pageHead) pageHead.__patrolEntChange = function (id) {
+        RD.setScope(id);
+        state.store = RD.STORE_KEYS[0];
+        RD.buildStoreMenu(wrap);
+        render();
+    };
+
+    render();
+})();
+</script>
+</body>
+</html>
+

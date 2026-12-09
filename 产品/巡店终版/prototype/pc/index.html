@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 - 首页</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/pc.css?v=20261110">
+</head>
+<body data-top="home" data-side="">
+<div class="app">
+    <div id="appTopbar"></div>
+    <div class="body">
+        <div id="appSidebar"></div>
+        <div class="main">
+            <div class="content">
+                <div class="page active">
+                    <div class="page-head">
+                        <h2>AI商企视界</h2>
+                        <span class="page-sub"><span data-site-version></span> 原型 · PC 管理端</span>
+                    </div>
+
+                    <div class="box">
+                        <div class="box-title">常用功能<span class="title-note">点击进入对应模块</span></div>
+                        <div class="home-grid" id="homeGrid"></div>
+                    </div>
+
+                    <div class="box">
+                        <div class="box-title"><span data-site-version></span> 原型范围<span class="title-note">评审关注点</span></div>
+                        <ul class="chg">
+                            <li><span class="idx">1</span><span>顶部一级入口统一为 <b>首页 / 视频设备 / 智能预警 / 视频资源包 / 统计分析 / 巡店管家</b>，原并列的「点检配置 / 门店管理 / 用户列表」收进巡店管家的左侧二级菜单。</span></li>
+                            <li><span class="idx">2</span><span>巡店管家下覆盖 <b>经营报表（总览 / 日周月年报 / 店铺对比 / 区域对比 / 节假日）、点检配置、门店管理、用户列表</b>。</span></li>
+                            <li><span class="idx">3</span><span>摄像头算法配置归属视频设备模块，入口在摄像头列表行内，仅提供算法启停，具体参数由后台自动下发。</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="../js/site.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+(function () {
+    document.getElementById("homeGrid").innerHTML = Site.PC_HOME_CARDS.map(function (c) {
+        return '<div class="home-card" onclick="location.href=\'' + c.href + '\'">' +
+            '<div class="hc-ic" style="background:' + c.bg + ';color:' + c.color + '">' + c.ic + '</div>' +
+            '<div class="hc-title">' + c.n + '</div>' +
+            '<div class="hc-desc">' + c.d + '</div></div>';
+    }).join("");
+})();
+</script>
+</body>
+</html>

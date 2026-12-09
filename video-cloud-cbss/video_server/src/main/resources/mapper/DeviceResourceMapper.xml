@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.DeviceResourceMapper">
+
+    <insert id="insertBatch" parameterType="list">
+        INSERT INTO device_resource (equipment_id, resource_id, resource_type_id, delete_status, delete_method, push_type)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.equipmentId}, #{item.resourceId}, #{item.resourceTypeId}, 0, 0, #{item.pushType})
+        </foreach>
+    </insert>
+
+    <select id="countByResourceIdAndPush" resultType="int">
+        SELECT COUNT(1) FROM device_resource
+        WHERE resource_id = #{resourceId}
+          AND resource_type_id IS NULL
+          AND delete_status = 0
+          AND push_type = #{pushType}
+    </select>
+
+    <select id="countByResourceIdAndResourceTypeId" resultType="int">
+        SELECT COUNT(1) FROM device_resource
+        WHERE resource_id = #{resourceId}
+          AND resource_type_id = #{resourceTypeId}
+          AND delete_status = 0
+    </select>
+
+    <select id="listEquipmentIdsByResourceIdAndPush" resultType="long">
+        SELECT equipment_id FROM device_resource
+        WHERE resource_id = #{resourceId}
+          AND resource_type_id IS NULL
+          AND delete_status = 0
+          AND push_type = #{pushType}
+    </select>
+
+    <select id="listEquipmentIdsByResourceIdPushAll" resultType="long">
+        SELECT equipment_id FROM device_resource
+        WHERE resource_id = #{resourceId}
+          AND resource_type_id IS NULL
+          AND delete_status = 0
+    </select>
+
+    <select id="listEquipmentIdsByResourceIdAndAi" resultType="long">
+        SELECT equipment_id FROM device_resource
+        WHERE resource_id = #{resourceId}
+          AND resource_type_id = #{resourceTypeId}
+          AND delete_status = 0
+    </select>
+
+    <select id="existsByEquipmentIdAndResourceIdPush" resultType="boolean">
+        SELECT COUNT(1) > 0 FROM device_resource
+        WHERE equipment_id = #{equipmentId}
+          AND resource_id = #{resourceId}
+          AND resource_type_id IS NULL
+          AND delete_status = 0
+          AND push_type = #{pushType}
+    </select>
+
+    <select id="existsByEquipmentIdAndResourceIdAi" resultType="boolean">
+        SELECT COUNT(1) > 0 FROM device_resource
+        WHERE equipment_id = #{equipmentId}
+          AND resource_id = #{resourceId}
+          AND resource_type_id = #{resourceTypeId}
+          AND delete_status = 0
+    </select>
+
+    <select id="getResourceIdByEquipmentIdForAi" resultType="long">
+        SELECT resource_id FROM device_resource
+        WHERE equipment_id = #{equipmentId}
+          AND resource_type_id IS NOT NULL
+          AND delete_status = 0
+        LIMIT 1
+    </select>
+
+    <!-- 优先返回在有效期内且有剩余额度的资源包（与 /set 校验一致：可用 + 有剩余） -->
+    <select id="getResourceIdByEquipmentIdAndAlgorithmId" resultType="long">
+        SELECT dr.resource_id
+        FROM device_resource dr
+        JOIN resource_package rp ON rp.id = dr.resource_id AND rp.delete_status = 0
+        JOIN resource_package_type rpt ON rp.resource_type_id = rpt.id AND rpt.delete_status = 0
+        JOIN resource_scene_algorithm rsam ON rsam.scene_id = rpt.scene_id
+            AND rsam.algorithm_id = #{algorithmId}
+            AND rsam.delete_status = 0
+        JOIN ai_algorithm aa ON aa.id = rsam.algorithm_id AND aa.delete_status = 0
+        WHERE dr.equipment_id = #{equipmentId}
+          AND dr.resource_type_id IS NOT NULL
+          AND dr.delete_status = 0
+          AND rp.resource_type = 2
+          AND CURDATE() BETWEEN rp.start_date AND rp.end_date
+          AND (rp.total_count IS NULL OR rp.total_count > (
+            SELECT COUNT(*)
+            FROM resource_package_type rpt2
+            JOIN resource_scene_algorithm rsam2 ON rpt2.scene_id = rsam2.scene_id AND rsam2.delete_status = 0
+            JOIN ai_device_config adc ON adc.algorithm_id = rsam2.algorithm_id AND adc.delete_status = 0 AND adc.is_started = 1
+            JOIN device_resource dr2 ON dr2.resource_id = rp.id AND dr2.resource_type_id = rpt2.id AND dr2.equipment_id = adc.equipment_id AND dr2.delete_status = 0
+            WHERE rpt2.id = rp.resource_type_id AND rpt2.delete_status = 0
+          ))
+        ORDER BY dr.id
+        LIMIT 1
+    </select>
+
+    <select id="getResourceIdsByEquipmentIdForAi" resultType="long">
+        SELECT resource_id FROM device_resource
+        WHERE equipment_id = #{equipmentId}
+          AND resource_type_id IS NOT NULL
+          AND delete_status = 0
+    </select>
+
+    <select id="getResourceIdByEquipmentIdForPush" resultType="long">
+        SELECT resource_id FROM device_resource
+        WHERE equipment_id = #{equipmentId}
+          AND resource_type_id IS NULL
+          AND delete_status = 0
+          AND push_type = #{pushType}
+        LIMIT 1
+    </select>
+
+    <update id="deleteByEquipmentIdsAndResourceIdPush">
+        UPDATE device_resource SET delete_status = 1, update_time = NOW()
+        WHERE resource_id = #{resourceId}
+          AND resource_type_id IS NULL
+          AND delete_status = 0
+          AND push_type = #{pushType}
+          AND equipment_id IN
+        <foreach collection="equipmentIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="deleteByEquipmentIdsAndResourceIdPushWithMethod">
+        UPDATE device_resource SET delete_status = 1, delete_method = #{deleteMethod}, update_time = NOW()
+        WHERE resource_id = #{resourceId}
+          AND resource_type_id IS NULL
+          AND delete_status = 0
+          AND push_type = #{pushType}
+          AND equipment_id IN
+        <foreach collection="equipmentIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="deleteByEquipmentIdsAndResourceIdAi">
+        UPDATE device_resource SET delete_status = 1, update_time = NOW()
+        WHERE resource_id = #{resourceId}
+          AND resource_type_id = #{resourceTypeId}
+          AND delete_status = 0
+          AND equipment_id IN
+        <foreach collection="equipmentIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="deleteByEquipmentIdsAndResourceIdAiWithMethod">
+        UPDATE device_resource SET delete_status = 1, delete_method = #{deleteMethod}, update_time = NOW()
+        WHERE resource_id = #{resourceId}
+          AND resource_type_id = #{resourceTypeId}
+          AND delete_status = 0
+          AND equipment_id IN
+        <foreach collection="equipmentIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="deleteByEquipmentIdAndResourceIdPush">
+        UPDATE device_resource SET delete_status = 1, update_time = NOW()
+        WHERE equipment_id = #{equipmentId}
+          AND resource_id = #{resourceId}
+          AND resource_type_id IS NULL
+          AND delete_status = 0
+          AND push_type = #{pushType}
+    </update>
+
+    <update id="deleteByEquipmentIdAndResourceIdAi">
+        UPDATE device_resource SET delete_status = 1, update_time = NOW()
+        WHERE equipment_id = #{equipmentId}
+          AND resource_id = #{resourceId}
+          AND resource_type_id = #{resourceTypeId}
+          AND delete_status = 0
+    </update>
+
+    <update id="restoreAi">
+        UPDATE device_resource SET delete_status = 0,delete_method = 0, update_time = NOW()
+        WHERE equipment_id = #{equipmentId}
+          AND resource_id = #{resourceId}
+          AND resource_type_id = #{resourceTypeId}
+          AND delete_status = 1
+    </update>
+
+    <update id="restorePush">
+        UPDATE device_resource SET delete_status = 0,delete_method = 0, update_time = NOW()
+        WHERE equipment_id = #{equipmentId}
+          AND resource_id = #{resourceId}
+          AND resource_type_id IS NULL
+          AND delete_status = 1
+          AND push_type = #{pushType}
+          AND id = #{id}
+    </update>
+
+    <update id="updateResourceIdById">
+        UPDATE device_resource SET resource_id = #{resourceId}, resource_type_id = #{resourceTypeId}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="listExpiredAiByEquipmentId" resultType="com.unicom.video_server.entity.DeviceResourceEntity">
+        SELECT * FROM device_resource
+        WHERE equipment_id = #{equipmentId}
+          AND resource_type_id IS NOT NULL
+          AND delete_status = 0
+    </select>
+
+    <select id="listExpiredPushByEquipmentId" resultType="com.unicom.video_server.entity.DeviceResourceEntity">
+        SELECT * FROM device_resource
+        WHERE equipment_id = #{equipmentId}
+          AND resource_type_id IS NULL
+          AND delete_status = 1
+          AND delete_method = 1
+          AND push_type = #{pushType}
+        ORDER BY id DESC
+            LIMIT 1
+    </select>
+</mapper>

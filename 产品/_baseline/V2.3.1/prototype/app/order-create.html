@@ -1,0 +1,115 @@
+﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 创建工单</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+</head>
+<body class="p-order-create" data-title="创建工单" data-back="order-list.html" data-right-avatar="张">
+    <div id="app">
+        <header class="app-header"></header>
+        <main class="app-content">
+            <div class="section-card">
+                <div class="section-title">工单信息</div>
+                <div class="form-list">
+                    <div class="form-item">
+                        <div class="form-label">门店名称 *</div>
+                        <select>
+                            <option>北京三里屯门店</option>
+                            <option>上海陆家嘴门店</option>
+                            <option>广州天河门店</option>
+                            <option>深圳南山门店</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <div class="form-label">问题类型 *</div>
+                        <select>
+                            <option>陈列</option>
+                            <option>卫生</option>
+                            <option>服务</option>
+                            <option>安全</option>
+                            <option>设备</option>
+                            <option>其他</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <div class="form-label">严重程度 *</div>
+                        <select>
+                            <option>严重</option>
+                            <option>一般</option>
+                            <option>轻微</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <div class="form-label">优先级 *</div>
+                        <select>
+                            <option>高</option>
+                            <option>中</option>
+                            <option>低</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <div class="form-label">问题描述 *</div>
+                        <textarea placeholder="请详细描述问题..." rows="4"></textarea>
+                    </div>
+                    <div class="form-item">
+                        <div class="form-label">问题图片</div>
+                        <div class="photo-upload">
+                            <div class="upload-item" onclick="addPhoto()"><span class="ic" data-ic="plus" data-sz="22" data-sw="1.8"></span></div>
+                            <div class="upload-item" style="background: url('../images/demo/shelf.jpg') center/cover;"></div>
+                            <div class="upload-item" style="background: url('../images/demo/display.jpg') center/cover;"></div>
+                        </div>
+                    </div>
+                    <div class="form-item">
+                        <div class="form-label">关联巡店记录</div>
+                        <input type="text" placeholder="自动关联" value="IR20260708001" readonly>
+                    </div>
+                    <div class="form-item">
+                        <div class="form-label">处理时限</div>
+                        <select>
+                            <option>24小时</option>
+                            <option>48小时</option>
+                            <option>72小时</option>
+                            <option>7天</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 20px;">
+                <button class="btn btn-success" style="width: 100%;" onclick="createOrder()">创建工单</button>
+            </div>
+            <div class="app-bottom-tab-placeholder"></div>
+        </main>
+        <nav class="app-bottom-tab">
+            <div class="tab-item" onclick="location.href='coming-soon.html?name=AI预警'"><div class="tab-icon ic" data-ic="ai" data-sz="22" data-sw="1.8"></div><div class="tab-label">AI预警</div></div>
+            <div class="tab-item" onclick="location.href='coming-soon.html?name=服务'"><div class="tab-icon ic" data-ic="service" data-sz="22" data-sw="1.8"></div><div class="tab-label">服务</div></div>
+            <div class="tab-item active" onclick="location.href='profile.html'"><div class="tab-icon ic" data-ic="user" data-sz="22" data-sw="1.8"></div><div class="tab-label">我的</div></div>
+        </nav>
+    </div>
+    <script>
+        function goTo(page) {
+            window.location.href = page;
+        }
+        
+        function addPhoto() {
+            UI.toast('添加图片功能演示');
+        }
+        
+        function createOrder() {
+            UI.toast('工单创建成功');
+            setTimeout(() => {
+                window.location.href = 'order-list.html';
+            }, 1500);
+        }
+        
+            </script>
+<script src="../js/app-shell.js"></script>
+<script src="../js/ui.js?v=20261119"></script>
+</body>
+</html>

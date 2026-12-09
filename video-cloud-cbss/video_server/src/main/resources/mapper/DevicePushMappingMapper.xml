@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.DevicePushMappingMapper">
+
+    <!-- 推流统计查询结果映射 -->
+    <resultMap id="StreamingStatisticsResultMap" type="com.unicom.video_server.dto.StreamingStatisticsDTO">
+        <result column="city" property="city"/>
+        <result column="currentWeekCompanies" property="currentWeekCompanies"/>
+        <result column="currentWeekChannels" property="currentWeekChannels"/>
+        <result column="cumulativeCompanies" property="cumulativeCompanies"/>
+        <result column="cumulativeChannels" property="cumulativeChannels"/>
+    </resultMap>
+
+    <!-- 推流统计查询 -->
+    <select id="getStreamingStatistics" parameterType="map" resultMap="StreamingStatisticsResultMap">
+        SELECT
+            r1.name AS city,
+            COUNT(DISTINCT CASE WHEN dpm.push_time >= #{currentWeekStart} AND dpm.push_time &lt; #{currentWeekEnd} THEN dpm.lic_no END) AS currentWeekCompanies,
+            COUNT(CASE WHEN dpm.push_time >= #{currentWeekStart} AND dpm.push_time &lt; #{currentWeekEnd} THEN dpm.id END) AS currentWeekChannels,
+            COUNT(DISTINCT e.id) AS cumulativeCompanies,
+            COUNT(dpm.id) AS cumulativeChannels
+        FROM mclz_device_push_mapping dpm
+        JOIN mclz_device dev ON dpm.internal_device_id = dev.id
+        JOIN mclz_enterprise e ON dev.enterprise_id = e.id
+        JOIN mclz_region r1 ON e.municipal_id = r1.area_code
+        WHERE dpm.is_deleted = 0
+        AND dpm.push_status = 1
+        GROUP BY r1.name
+        ORDER BY r1.name
+    </select>
+
+    <select id="selectPushDeviceInfo" resultType="com.unicom.video_server.dto.PushStreamDeviceInfoDTO">
+        SELECT
+            dpm.id,
+            dpm.platform_device_id as platformDeviceId,
+            dpm.platform_channel_id as platformChannelId,
+            dpm.push_time as pushTime,
+            dpm.lic_no as licNo,
+            dpm.internal_device_id as internalDeviceId,
+            dpm.push_status as pushStatus,
+            IFNULL(ec.resource_id, ec.history_resource_id) as resourceId,
+            dpt.enterprise_name as enterpriseName,
+            AES_DECRYPT(
+                    FROM_BASE64(username),
+                    UNHEX(HEX(#{aesKey}))) as enterprisePhone,
+            sr1.ext_name municipalName,
+            sr.ext_name countyName
+        FROM mclz_device_push_mapping dpm
+                 JOIN equipment_camera ec ON dpm.internal_device_id = ec.id
+                 join sys_user su on ec.user_id = su.id
+                 join resource_package rp on IFNULL(ec.resource_id, ec.history_resource_id) = rp.id
+                 LEFT JOIN sys_region sr on sr.id = su.region_id
+                 LEFT JOIN sys_region sr1 on sr.pid = sr1.id
+                 LEFT join (SELECT equipment_camera_id,enterprise_name FROM
+            (SELECT *,ROW_NUMBER() OVER (
+            PARTITION BY equipment_camera_id
+	ORDER BY id DESC) AS row_rank
+             FROM
+                 mclz_device_push_task_trace
+             WHERE task_status = 2) AS temp WHERE temp.row_rank = 1) dpt on dpt.equipment_camera_id = ec.id
+        WHERE dpm.is_deleted = 0 and ec.delete_status = 0
+          and rp.delete_status = 0
+          and rp.service_id is not null
+          AND dpm.push_time &gt;= #{previousDayStart}
+          AND dpm.push_time &lt;= #{previousDayEnd}
+        ORDER BY dpm.push_time DESC
+    </select>
+
+    <select id="getResourceIdByEquipmentAndType" resultType="java.lang.String">
+        SELECT
+            resource_id
+        FROM
+            device_resource dr
+        WHERE
+            equipment_id = #{equipmentId}
+          and delete_status = 0
+          and
+            push_type = #{pushType}
+    </select>
+    <select id="selectByPlatformTypeAndInternalDeviceId" resultType="com.unicom.video_server.entity.DevicePushMapping">
+        SELECT
+            id,
+            internal_device_id,
+            platform_type,
+            platform_device_id,
+            platform_channel_id,
+            push_status,
+            push_time,
+            remark,
+            lic_no,
+            customize,
+            create_user,
+            create_time,
+            update_user,
+            update_time,
+            status,
+            is_deleted
+        FROM
+            mclz_device_push_mapping
+        WHERE
+            platform_type = #{platformType}
+          AND internal_device_id = #{internalDeviceId}
+        ORDER BY
+            id DESC
+            LIMIT 1
+    </select>
+</mapper>

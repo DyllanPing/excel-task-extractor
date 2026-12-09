@@ -1,0 +1,23 @@
+{
+  "id": "3799622",
+  "name": "test",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "",
+  "glyphs": [
+    {
+      "icon_id": "662324",
+      "name": "cloud",
+      "font_class": "cloud",
+      "unicode": "e61c",
+      "unicode_decimal": 58908
+    },
+    {
+      "icon_id": "961415",
+      "name": "save",
+      "font_class": "baocun",
+      "unicode": "e60f",
+      "unicode_decimal": 58895
+    }
+  ]
+}

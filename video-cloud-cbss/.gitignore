@@ -1,0 +1,38 @@
+# maven #
+target
+
+logs
+
+# windows #
+Thumbs.db
+
+# Mac #
+.DS_Store
+
+# eclipse #
+.settings
+.project
+.classpath
+.log
+*.log
+*.class
+*.gz
+# idea #
+.idea
+*.iml
+
+# trae #
+.trae/
+
+# Package Files #
+*.jar
+*.war
+*.ear
+/target
+.trae/rules/git-commit-message.md
+fill_excel.py
+verify_excel.py
+.vscode/settings.json
+.trae/specs/verify-algorithm-requirements-1.9.0/*.md
+scripts/import_enterprise_device.py
+hls-test.html

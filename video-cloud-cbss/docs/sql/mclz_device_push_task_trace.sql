@@ -1,0 +1,20 @@
+CREATE TABLE `mclz_device_push_task_trace` (
+                                               `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+                                               `task_trace_id` varchar(100) NOT NULL COMMENT '任务唯一标识',
+                                               `lic_no` varchar(50) DEFAULT NULL COMMENT '许可证号',
+                                               `unis_cid` varchar(50) DEFAULT NULL COMMENT '社会信用代码',
+                                               `equipment_camera_id` bigint(20) DEFAULT NULL COMMENT '设备id',
+                                               `task_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '任务状态: 0-待处理, 1-处理中, 2-成功, 3-失败',
+                                               `current_step` varchar(50) DEFAULT NULL COMMENT '当前执行步骤',
+                                               `step_detail` varchar(500) DEFAULT NULL COMMENT '步骤详情',
+                                               `error_message` varchar(1000) DEFAULT NULL COMMENT '错误信息',
+                                               `start_time` datetime DEFAULT NULL COMMENT '任务开始时间',
+                                               `end_time` datetime DEFAULT NULL COMMENT '任务结束时间',
+                                               `update_time` datetime DEFAULT NULL COMMENT '任务更新时间',
+                                               `duration` bigint(20) DEFAULT NULL COMMENT '执行时长(毫秒)',
+                                               PRIMARY KEY (`id`),
+                                               KEY `idx_task_trace_id` (`task_trace_id`),
+                                               KEY `idx_lic_no` (`lic_no`),
+                                               KEY `idx_task_status` (`task_status`),
+                                               KEY `idx_start_time` (`start_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='设备推送任务追踪表';

@@ -1,0 +1,180 @@
+<template>
+  <!--头部导航栏-->
+  <view class="navbar">
+		<!--背景-->
+		<image
+			src="/static/images/device/monitor/bg_title.png"
+			class="navbar-back"
+		/>
+    <!--返回按钮-->
+    <image
+      src="/static/images/device/monitor/icon_back2.png"
+      class="navbar-icon"
+      @click="onBack"
+    />
+    <!--标题-->
+    <text class="navbar-title">
+      {{ title }}
+    </text>
+    <!--提示文字-->
+    <view class="navbar-remind">
+      <!--图标-->
+      <view
+        class="icon"
+        v-if="[0, 1].includes(broadcastStatus)"
+        :style="{ backgroundColor : broadcastStatus === 1 ? '#46ECC3' : '#F01243' }"
+      />
+      <text class="describe">
+        {{ getDescribe() }}
+      </text>
+    </view>
+  </view>
+</template>
+
+<script>
+export default {
+  name: "Navbar",
+  data() {
+    return {
+      // 标题
+      title: "",
+      // 选中tabBar
+      currentTab: 0,
+      // 通话状态
+      broadcastStatus: this.STATIC_CODE_DISCONNECT,
+      // 是否云台控制中
+      isControl: false
+    }
+  },
+	beforeCreate() {
+	  // 喊话断开
+	  this.STATIC_CODE_DISCONNECT = -1;
+	  // 喊话连接中
+	  this.STATIC_CODE_CONNECTING = 0;
+	  // 喊话中
+	  this.STATIC_CODE_SHOUTING = 1;
+	},
+	mounted() {
+		// 监听tab切换
+		uni.$on("tabControl", res => {
+			this.currentTab = res;
+		})
+		// 监听云台控制
+		uni.$on("ptzControl", res => {
+			this.isControl = res;
+		})
+		// 监听喊话状态改变
+		uni.$on("video::changeBroadcastStatus", res => {
+			this.broadcastStatus = res;
+		})
+		// 设置标题
+		uni.$on("video::setTitle", name => {
+			this.title = name;
+		})
+    // 设置标题
+		uni.$on("video::replay::setTitle", name => {
+			this.title = name;
+		})
+	},
+	beforeDestroy() {
+		uni.$off("tabControl");
+		uni.$off("ptzControl");
+		uni.$off("video::changeBroadcastStatus");
+		uni.$off("video::setTitle");
+		uni.$off("video::replay::setTitle");
+	},
+  methods: {
+    /**
+     * 返回上一级
+     */
+    onBack() {
+      uni.navigateBack({
+        delta: 1
+      });
+    },
+    /**
+     * 获取描述文字
+     * @returns {string} 内容
+     */
+    getDescribe() {
+      // 如果 isControl 为 true，则直接返回结果
+      if (this.isControl) {
+        return "云台运动中...";
+      }
+      // 处理 broadcastStatus 的不同情况
+      switch (this.broadcastStatus) {
+        case this.STATIC_CODE_CONNECTING:
+          return "正在连接...";
+        case this.STATIC_CODE_SHOUTING:
+          return "正在喊话...";
+        default:
+          // 当 broadcastStatus 不是 0 或 1 时，根据 currentTab 决定返回
+          if (this.currentTab == 1) {
+            return "回放";
+          }
+          // 如果不是回放，默认是实时
+          return "实时";
+      }
+    }
+  }
+}
+</script>
+
+<style scoped>
+.navbar{
+  width: 750rpx;
+  height: 88rpx;
+  position: relative;
+  background-color: #f5f7f9;
+  adding-top: var(--status-bar-height);
+  box-sizing: border-box;
+}
+.navbar-back{
+	width: 750rpx;
+	height: 88rpx;
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 5;
+}
+.navbar-icon{
+  width: 48rpx;
+  height: 48rpx;
+  position: absolute;
+  top: 24rpx;
+  left: 40rpx;
+	z-index: 10;
+}
+.navbar-title{
+  width: 750rpx;
+  height: 50rpx;
+  font-weight: 500;
+  font-size: 28rpx;
+  color: #202020;
+  line-height: 50rpx;
+  text-align: center;
+	position: relative;
+	z-index: 10;
+}
+.navbar-remind{
+  width: 750rpx;
+  height: 34rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+	z-index: 10;
+}
+.icon{
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #46ECC3;
+  margin-right: 8rpx;
+}
+.describe{
+  font-weight: 400;
+  font-size: 24rpx;
+  color: #FFFFFF;
+}
+</style>

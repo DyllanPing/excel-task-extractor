@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 新增工单</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        body.p-order-create { background: #eef1f5; }
+        .p-order-create .backdrop { position: absolute; top: 44px; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.35); }
+        .p-order-create .modal-sheet {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            max-height: calc(100% - 50px);
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            box-shadow: 0 -6px 20px rgba(0,0,0,.08);
+        }
+        .p-order-create .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 16px;
+            flex-shrink: 0;
+        }
+        .p-order-create .modal-title { font-size: 17px; font-weight: 600; color: #1a1a1a; }
+        .p-order-create .modal-close { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; line-height: 1; color: #9aa0a6; cursor: pointer; }
+        .p-order-create .modal-body { flex: 1; overflow-y: auto; padding: 4px 16px 14px; }
+        .p-order-create .form-item { display: block; margin-bottom: 16px; }
+        .p-order-create .form-label { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #1a1a1a; margin-bottom: 8px; }
+        .p-order-create .form-label .req { color: #ff4d4f; margin-right: 3px; }
+        .p-order-create .counter { font-size: 12px; color: #c0c4cc; }
+        .p-order-create .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #eef0f3;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fff;
+            color: #1a1a1a;
+            outline: none;
+        }
+        .p-order-create select.form-control { color: #9aa0a6; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c0c4cc' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>"); background-repeat: no-repeat; background-position: right 14px center; }
+        .p-order-create .form-control:focus { border-color: #436fff; }
+        .p-order-create textarea.form-control { min-height: 104px; resize: vertical; }
+        .p-order-create .seg { display: flex; gap: 10px; }
+        .p-order-create .seg-item {
+            flex: 1;
+            text-align: center;
+            padding: 11px 0;
+            border-radius: 10px;
+            background: #fff;
+            color: #5a5f66;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #eef0f3;
+        }
+        .p-order-create .seg-item.selected { background: #fff7ef; color: #ff8a1f; border-color: #ffb066; font-weight: 500; }
+        .p-order-create .uploader { display: flex; gap: 10px; }
+        .p-order-create .upload-box {
+            width: 84px;
+            height: 84px;
+            border-radius: 10px;
+            border: 1px dashed #d9d9d9;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #c0c4cc;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .p-order-create .modal-foot {
+            display: flex;
+            gap: 12px;
+            padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+            flex-shrink: 0;
+        }
+        .p-order-create .btn { flex: 1; padding: 13px 0; border-radius: 10px; font-size: 15px; border: none; cursor: pointer; }
+        .p-order-create .btn-ghost { background: #eef1ff; color: #436fff; }
+        .p-order-create .btn-primary { background: #436fff; color: #fff; }
+    </style>
+</head>
+<body class="p-order-create" data-title="工单管理" data-back="order-list.html" data-right-text="创建工单" data-right-call="goList" data-right-style="color:#436fff;font-size:13px;font-weight:500;">
+    <div id="app">
+        <header class="app-header"></header>
+        <div class="backdrop"></div>
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <span class="modal-title">新增工单</span>
+                <span class="modal-close" onclick="goList()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>门店</span></label>
+                    <select class="form-control">
+                        <option value="">请选择门店</option>
+                        <option>长沙果多美</option>
+                        <option>武汉好又多</option>
+                        <option>南昌旺旺超市</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>问题分类</span></label>
+                    <select class="form-control">
+                        <option value="">请选择</option>
+                        <option>环境卫生</option>
+                        <option>门店形象</option>
+                        <option>设备设施</option>
+                        <option>商品陈列</option>
+                        <option>服务质量</option>
+                        <option>其他</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>严重程度</span></label>
+                    <div class="seg" id="severity">
+                        <div class="seg-item" data-value="mild">轻微</div>
+                        <div class="seg-item selected" data-value="normal">一般</div>
+                        <div class="seg-item" data-value="severe">严重</div>
+                    </div>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>问题描述</span><span class="counter" id="descCounter">0/200</span></label>
+                    <textarea class="form-control" id="desc" maxlength="200" placeholder="请描述具体问题"></textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span>整改要求</span><span class="counter" id="requireCounter">0/200</span></label>
+                    <textarea class="form-control" id="require" maxlength="200" placeholder="请输入整改要求（选填）"></textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>处理时限(小时)</span></label>
+                    <input class="form-control" type="number" min="1" placeholder="48">
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span>照片</span></label>
+                    <div class="uploader">
+                        <div class="upload-box" data-ic="plus" data-sz="22" data-sw="1.6"><span>上传</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="goList()">取消</button>
+                <button class="btn btn-primary" onclick="submitOrder()">提交</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script>
+        function goList() { location.href = 'order-list.html'; }
+        function submitOrder() {
+            UI.toast('工单创建成功');
+            setTimeout(goList, 600);
+        }
+        document.getElementById('severity').addEventListener('click', function (e) {
+            var item = e.target.closest('.seg-item');
+            if (!item) return;
+            this.querySelectorAll('.seg-item').forEach(function (el) { el.classList.remove('selected'); });
+            item.classList.add('selected');
+        });
+        var desc = document.getElementById('desc');
+        desc.addEventListener('input', function () {
+            document.getElementById('descCounter').textContent = desc.value.length + '/200';
+        });
+        var req = document.getElementById('require');
+        req.addEventListener('input', function () {
+            document.getElementById('requireCounter').textContent = req.value.length + '/200';
+        });
+        if (window.hydrateIcons) hydrateIcons();
+    </script>
+</body>
+</html>

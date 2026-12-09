@@ -1,0 +1,589 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.AiAlarmInfoMapper">
+    <resultMap id="BaseResultMap" type="com.unicom.video_server.entity.AiAlarmInfoEntity">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="equipmentId" column="equipment_id" jdbcType="INTEGER"/>
+        <result property="algorithmId" column="algorithm_id" jdbcType="INTEGER"/>
+        <result property="imageName" column="image_name" jdbcType="VARCHAR"/>
+        <result property="alarmTime" column="alarm_time" jdbcType="TIMESTAMP"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="deleteStatus" column="delete_status" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <delete id="removeDay">
+        delete from ai_alarm_info
+        where alarm_time &lt; date_sub(curdate(), interval #{day} day)
+    </delete>
+
+    <select id="pageEquipmentAiAlarm" resultType="com.unicom.video_server.vo.AiAlarmInfoVO">
+        select aai.id,aa.algorithm_name,aai.image_name as imageUrl,aai.alarm_time,ec.name as equipmentName,aai.bucket_name,
+               ec.device_id as deviceId,ec.channel_id as channelId
+        from ai_alarm_info aai
+        left join ai_algorithm aa on aai.algorithm_id = aa.id
+        left join equipment_camera ec on aai.equipment_id = ec.id
+        where aai.delete_status = 0
+        and ec.delete_status = 0
+        and ec.resource_id is not null
+        and aai.equipment_id = #{equipmentId}
+        and aai.is_misreport = 0
+        <if test="algorithmId != null and algorithmId != 0">
+            and aai.algorithm_id = #{algorithmId}
+        </if>
+        <if test="startTime != null and startTime != ''">
+            and aai.alarm_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and aai.alarm_time &lt;= #{endTime}
+        </if>
+        order by alarm_time desc
+    </select>
+
+    <resultMap id="pageFalseAlarmTrans" type="com.unicom.video_server.vo.PageFalseAlarmVO">
+        <result property="id" column="id"/>
+        <result property="imageName" column="image_name"/>
+        <result property="algorithmName" column="algorithm_name"/>
+        <result property="deviceId" column="device_id"/>
+        <result property="deviceName" column="name"/>
+        <result property="alarmTime" column="alarm_time"/>
+        <result property="bucketName" column="bucket_name"/>
+        <result property="confirmMisreport" column="is_confirm_misreport"/>
+        <collection property="regionName" column="{regionId = region_id}"
+                    select="com.unicom.video_server.mapper.EquipmentCameraMapper.getFullPath" ofType="string"/>
+    </resultMap>
+
+    <select id="pageFalseAlarm" resultMap="pageFalseAlarmTrans">
+        SELECT
+        aai.id,
+        aai.image_name,
+        aa.algorithm_name,
+        ec.device_id,
+        ec.area_code as region_id,
+        ec.name,
+        aai.alarm_time,
+        aai.is_confirm_misreport,
+        bucket_name
+        FROM ai_alarm_info aai
+        left join ai_algorithm aa on aai.algorithm_id = aa.id
+        left join equipment_camera ec on aai.equipment_id = ec.id
+        left join sys_user su on su.id = aai.user_id
+        <where>
+            su.delete_status = 0 and aa.delete_status = 0 and aai.is_misreport = 1
+            <if test="algorithmId!= null ">
+                and aai.algorithm_id = #{algorithmId}
+            </if>
+            <if test="regionIds!= null and regionIds.size() > 0 ">
+                and ec.area_code in
+                <foreach item="regionId" collection="regionIds" open="(" separator="," close=")">
+                    #{regionId}
+                </foreach>
+            </if>
+            <if test="confirmMisreport!= null ">
+                and aai.is_confirm_misreport = #{confirmMisreport}
+            </if>
+            <if test="startTime!= null and startTime != '' and endTime!= null and endTime != '' ">
+                and date(aai.alarm_time) between #{startTime} and #{endTime}
+            </if>
+        </where>
+        order by aai.alarm_time desc, aai.id desc
+    </select>
+
+    <select id="pageUserAlarm" resultType="com.unicom.video_server.vo.AiAlarmInfoVO">
+        select aai.id,aa.algorithm_name,aai.image_name as imageUrl,aai.alarm_time,ec.name as equipmentName,aai.bucket_name,
+               ec.device_id as deviceId,ec.channel_id as channelId
+        from ai_alarm_info aai
+        left join ai_algorithm aa on aai.algorithm_id = aa.id
+        left join equipment_camera ec on aai.equipment_id = ec.id
+        where aai.delete_status = 0
+        and ec.delete_status = 0
+        and ec.resource_id is not null
+        and (
+            aai.user_id = #{userId}
+            <if test="equipmentIds != null and equipmentIds.size() > 0">
+                or aai.equipment_id in
+                <foreach collection="equipmentIds" item="eid" open="(" separator="," close=")">#{eid}</foreach>
+            </if>
+        )
+        and aai.is_misreport = 0
+        <if test="algorithmId != null and algorithmId != 0">
+            and aai.algorithm_id = #{algorithmId}
+        </if>
+        <if test="startTime != null">
+            and aai.alarm_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            and aai.alarm_time &lt;= #{endTime}
+        </if>
+        <if test="equipmentName != null and equipmentName != ''">
+            and ec.name like CONCAT('%',#{equipmentName},'%')
+        </if>
+        order by alarm_time desc
+    </select>
+
+    <select id="getTotalCount" resultType="java.lang.Integer">
+        select ifnull(count(1), 0)
+        from ai_alarm_info t1
+                 left join equipment_camera t2 on t1.equipment_id = t2.id
+        where date(alarm_time) = curdate()
+          and t2.delete_status = 0
+          and t1.is_misreport = 0
+        <if test="userId != null">
+            and t2.user_id = #{userId}
+        </if>
+    </select>
+
+    <select id="getTotalCountByRegion" resultType="java.lang.Integer">
+        select ifnull(count(1), 0)
+        from ai_alarm_info t1
+                 left join equipment_camera t2 on t1.equipment_id = t2.id
+                 left join sys_user su on t2.user_id = su.id
+        where date(alarm_time) = curdate()
+          and t2.delete_status = 0
+          and t1.is_misreport = 0
+          and su.delete_status = 0
+          and t2.area_code = #{regionId}
+    </select>
+
+    <select id="getAlarmCount" resultType="com.unicom.video_server.vo.AlarmCountVO">
+        select t2.algorithm_name alarm_name, COUNT(1) alarm_count
+        from ai_alarm_info t1
+                 left join ai_algorithm t2 on t1.algorithm_id = t2.id
+                 left join equipment_camera t3 on t1.equipment_id = t3.id
+        where t3.delete_status = 0
+          and t1.is_misreport = 0
+          and t2.delete_status = 0
+          and date(alarm_time) = curdate()
+        <if test="userId != null">
+            and t3.user_id = #{userId}
+        </if>
+        GROUP BY t2.algorithm_name
+    </select>
+
+    <select id="getAlarmCountByRegion" resultType="com.unicom.video_server.vo.AlarmCountVO">
+        select t2.algorithm_name alarm_name, COUNT(1) alarm_count
+        from ai_alarm_info t1
+                 left join ai_algorithm t2 on t1.algorithm_id = t2.id
+                 left join equipment_camera t3 on t1.equipment_id = t3.id
+                 left join sys_user su on t3.user_id = su.id
+        where t3.delete_status = 0
+          and t1.is_misreport = 0
+          and t2.delete_status = 0
+          and date(alarm_time) = curdate()
+          and su.delete_status = 0
+          and t3.area_code = #{regionId}
+        GROUP BY t2.algorithm_name
+    </select>
+
+    <select id="getTotalCountV2" resultType="java.lang.Integer">
+        select ifnull(count(1), 0)
+        from ai_alarm_info t1
+                 left join equipment_camera t2 on t1.equipment_id = t2.id
+        where t1.alarm_time &gt;= CURDATE()
+          and t2.delete_status = 0
+          and t1.is_misreport = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND t2.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="getAlarmCountV2" resultType="com.unicom.video_server.vo.AlarmCountVO">
+        select t2.algorithm_name alarm_name, COUNT(1) alarm_count
+        from ai_alarm_info t1
+                 left join ai_algorithm t2 on t1.algorithm_id = t2.id
+                 left join equipment_camera t3 on t1.equipment_id = t3.id
+        where t3.delete_status = 0
+          and t1.is_misreport = 0
+          and t2.delete_status = 0
+          and t1.alarm_time &gt;= CURDATE()
+        <if test="regionIds != null and regionIds.size > 0">
+            AND t3.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        GROUP BY t2.algorithm_name
+    </select>
+
+    <select id="getAlarmTimeline" resultType="com.unicom.video_server.vo.AlarmTimelineVO">
+        SELECT aai.id,
+               aai.algorithm_id,
+               aa.algorithm_name,
+               aai.alarm_time,
+               aai.image_name AS imageUrl,
+               aai.bucket_name
+        FROM ai_alarm_info aai
+        LEFT JOIN ai_algorithm aa ON aai.algorithm_id = aa.id
+        WHERE aai.equipment_id = #{equipmentId}
+          AND aai.alarm_time &gt;= #{startTime}
+          AND aai.alarm_time &lt;= #{endTime}
+          AND aai.delete_status = 0
+          AND aai.is_misreport = 0
+        <if test="algorithmId != null and algorithmId != 0">
+            AND aai.algorithm_id = #{algorithmId}
+        </if>
+        ORDER BY aai.alarm_time ASC
+    </select>
+
+    <select id="getTodayStatistics" resultType="java.util.HashMap">
+        SELECT
+            COALESCE(SUM(CASE WHEN aai.alarm_time &gt;= CURDATE() THEN 1 ELSE 0 END), 0) AS todayCount,
+            COALESCE(SUM(CASE WHEN aai.alarm_time &lt; CURDATE() THEN 1 ELSE 0 END), 0) AS yesterdayCount
+        FROM ai_alarm_info aai
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.delete_status = 0
+          AND aai.is_misreport = 0
+          AND aai.alarm_time &gt;= DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+          AND ec.delete_status = 0
+          AND su.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="currentUserId != null">
+            AND ec.user_id = #{currentUserId}
+        </if>
+    </select>
+
+    <select id="getAlarmTrend" resultType="com.unicom.video_server.vo.AlarmTrendVO">
+        SELECT
+            DATE_FORMAT(aai.alarm_time, #{dateFormat}) AS timeLabel,
+            COUNT(1) AS count
+        FROM ai_alarm_info aai
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.delete_status = 0
+          AND aai.is_misreport = 0
+          AND ec.delete_status = 0
+          AND su.delete_status = 0
+          AND aai.alarm_time &gt;= #{startTime}
+          AND aai.alarm_time &lt;= #{endTime}
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="algorithmId != null and algorithmId != 0">
+            AND aai.algorithm_id = #{algorithmId}
+        </if>
+        GROUP BY timeLabel
+        ORDER BY timeLabel ASC
+    </select>
+
+    <select id="pageAlarmDetail" resultType="com.unicom.video_server.vo.AlarmDetailVO">
+        SELECT
+            aai.id,
+            ec.name AS deviceName,
+            ec.channel_id AS deviceId,
+            aa.algorithm_name AS algorithmName,
+            aai.alarm_time AS alarmTime,
+            aai.image_name AS imageUrl,
+            CASE
+                WHEN aai.is_confirm_misreport = 1 THEN 2
+                WHEN aai.is_processed = 1 THEN 1
+                ELSE 0
+            END AS status
+        FROM ai_alarm_info aai
+        LEFT JOIN ai_algorithm aa ON aai.algorithm_id = aa.id
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.delete_status = 0
+          AND ec.delete_status = 0
+          AND su.delete_status = 0
+          AND aai.is_misreport = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="algorithmId != null and algorithmId != 0">
+            AND aai.algorithm_id = #{algorithmId}
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND aai.alarm_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND aai.alarm_time &lt;= #{endTime}
+        </if>
+        ORDER BY aai.alarm_time DESC
+    </select>
+
+    <select id="getHourlyTrend" resultType="java.util.HashMap">
+        SELECT HOUR(aai.alarm_time) AS hourLabel,
+               aai.algorithm_id AS algorithmId,
+               aa.algorithm_name AS algorithmName,
+               COUNT(1) AS cnt
+        FROM ai_alarm_info aai
+        LEFT JOIN ai_algorithm aa ON aai.algorithm_id = aa.id
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.alarm_time &gt;= CURDATE()
+          AND aai.alarm_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+          AND aai.delete_status = 0 AND aai.is_misreport = 0
+          AND ec.delete_status = 0 AND su.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="currentUserId != null">
+            AND ec.user_id = #{currentUserId}
+        </if>
+        GROUP BY HOUR(aai.alarm_time), aai.algorithm_id, aa.algorithm_name
+        ORDER BY HOUR(aai.alarm_time)
+    </select>
+
+    <select id="getTodayTrendByAlgorithm" resultType="java.util.HashMap">
+        SELECT
+            DATE_FORMAT(aai.alarm_time, #{dateFormat}) AS timeLabel,
+            aai.algorithm_id AS algorithmId,
+            aa.algorithm_name AS algorithmName,
+            COUNT(1) AS cnt
+        FROM ai_alarm_info aai
+        LEFT JOIN ai_algorithm aa ON aai.algorithm_id = aa.id
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.alarm_time &gt;= CURDATE()
+          AND aai.alarm_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+          AND aai.delete_status = 0 AND aai.is_misreport = 0
+          AND ec.delete_status = 0 AND su.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="currentUserId != null">
+            AND ec.user_id = #{currentUserId}
+        </if>
+        GROUP BY timeLabel, aai.algorithm_id, aa.algorithm_name
+        ORDER BY timeLabel
+    </select>
+
+    <select id="getTodayAlgorithmCount" resultType="java.util.HashMap">
+        SELECT
+            aai.algorithm_id AS algorithmId,
+            aa.algorithm_name AS algorithmName,
+            COUNT(1) AS cnt
+        FROM ai_alarm_info aai
+        LEFT JOIN ai_algorithm aa ON aai.algorithm_id = aa.id
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.alarm_time &gt;= CURDATE()
+          AND aai.alarm_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+          AND aai.delete_status = 0 AND aai.is_misreport = 0
+          AND ec.delete_status = 0 AND su.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="currentUserId != null">
+            AND ec.user_id = #{currentUserId}
+        </if>
+        <if test="algorithmId != null">
+            AND aai.algorithm_id = #{algorithmId}
+        </if>
+        GROUP BY aai.algorithm_id, aa.algorithm_name
+        ORDER BY cnt DESC
+    </select>
+
+    <select id="getTodayEquipmentRanking" resultType="java.util.HashMap">
+        SELECT
+            aai.equipment_id AS equipmentId,
+            ec.name AS equipmentName,
+            COUNT(1) AS cnt
+        FROM ai_alarm_info aai
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.alarm_time &gt;= CURDATE()
+          AND aai.alarm_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+          AND aai.delete_status = 0 AND aai.is_misreport = 0
+          AND ec.delete_status = 0 AND su.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="currentUserId != null">
+            AND ec.user_id = #{currentUserId}
+        </if>
+        GROUP BY aai.equipment_id, ec.name
+        ORDER BY cnt DESC
+    </select>
+
+    <select id="getTodaySummary" resultType="java.util.HashMap">
+        SELECT
+            COALESCE(SUM(CASE WHEN aai.is_misreport = 0 THEN 1 ELSE 0 END), 0) AS totalAlarmCount,
+            COALESCE(SUM(CASE WHEN aai.is_misreport = 1 THEN 1 ELSE 0 END), 0) AS misreportCount,
+            COUNT(DISTINCT aai.equipment_id) AS deviceCount
+        FROM ai_alarm_info aai
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.alarm_time &gt;= CURDATE()
+          AND aai.alarm_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+          AND aai.delete_status = 0
+          AND ec.delete_status = 0 AND su.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="currentUserId != null">
+            AND ec.user_id = #{currentUserId}
+        </if>
+        <if test="algorithmId != null">
+            AND aai.algorithm_id = #{algorithmId}
+        </if>
+    </select>
+
+    <select id="selectHourlyStatList" resultType="com.unicom.video_server.vo.AlarmDailyStatVO">
+        SELECT
+            DATE_FORMAT(aai.alarm_time, '%H:00') AS statDate,
+            COUNT(1) AS totalAlarmCount,
+            COUNT(DISTINCT aai.equipment_id) AS deviceCount,
+            SUM(CASE WHEN aai.is_misreport = 1 THEN 1 ELSE 0 END) AS misreportCount
+        FROM ai_alarm_info aai
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.alarm_time &gt;= CURDATE()
+          AND aai.alarm_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+          AND aai.delete_status = 0
+          AND ec.delete_status = 0 AND su.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="currentUserId != null">
+            AND ec.user_id = #{currentUserId}
+        </if>
+        <if test="algorithmId != null">
+            AND aai.algorithm_id = #{algorithmId}
+        </if>
+        GROUP BY DATE_FORMAT(aai.alarm_time, '%H:00')
+        ORDER BY statDate
+    </select>
+
+    <select id="batchSelectHourlyAlgorithmCounts" resultType="java.util.HashMap">
+        SELECT
+            DATE_FORMAT(aai.alarm_time, '%H:00') AS statLabel,
+            aa.algorithm_name AS algorithmName,
+            COUNT(1) AS alarmCount
+        FROM ai_alarm_info aai
+        LEFT JOIN ai_algorithm aa ON aai.algorithm_id = aa.id
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        LEFT JOIN sys_user su ON ec.user_id = su.id
+        WHERE aai.alarm_time &gt;= CURDATE()
+          AND aai.alarm_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+          AND aai.delete_status = 0
+          AND ec.delete_status = 0 AND su.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="currentUserId != null">
+            AND ec.user_id = #{currentUserId}
+        </if>
+        <if test="algorithmId != null">
+            AND aai.algorithm_id = #{algorithmId}
+        </if>
+        GROUP BY statLabel, aa.algorithm_name
+    </select>
+
+    <!-- 查询今日有告警且在历史统计表 [startDate, endDate] 范围内也出现过的 distinct 设备数 -->
+    <select id="getTodayOverlapDeviceCount" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT aai.equipment_id) AS cnt
+        FROM ai_alarm_info aai
+        INNER JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        INNER JOIN sys_user su ON ec.user_id = su.id
+        INNER JOIN (
+            SELECT DISTINCT equipment_id
+            FROM ai_alarm_daily_stat
+            WHERE stat_date &gt;= #{startDate} AND stat_date &lt;= #{endDate}
+        ) hist ON hist.equipment_id = aai.equipment_id
+        WHERE aai.alarm_time &gt;= CURDATE()
+          AND aai.alarm_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+          AND aai.delete_status = 0
+          AND ec.delete_status = 0 AND su.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="currentUserId != null">
+            AND ec.user_id = #{currentUserId}
+        </if>
+    </select>
+
+    <select id="pageSupervisorAlarm" resultType="com.unicom.video_server.vo.SupervisorAlarmVO">
+        SELECT
+            aai.id,
+            ec.name AS equipmentName,
+            ec.channel_id AS equipmentCode,
+            ec.area_code AS regionId,
+            ec.area_name AS regionName,
+            aa.algorithm_name AS algorithmName,
+            aai.algorithm_id AS algorithmId,
+            aai.alarm_content AS alarmContent,
+            aai.alarm_time AS alarmTime,
+            aai.image_name AS imageName,
+            aai.bucket_name AS bucketName,
+            aai.push_status AS pushStatus,
+            aai.sync_status AS syncStatus,
+            aai.push_method AS pushMethod,
+            aai.delete_sync_status AS deleteSyncStatus,
+            aai.delete_status AS deleteStatus,
+            aai.is_misreport AS misreport
+        FROM ai_alarm_info aai
+        LEFT JOIN ai_algorithm aa ON aai.algorithm_id = aa.id
+        LEFT JOIN equipment_camera ec ON aai.equipment_id = ec.id
+        WHERE aai.delete_status = 0 and ec.push_status = 1 and ec.user_id is not null and ec.delete_status = 0
+        <if test="regionIds != null and regionIds.size > 0">
+            AND ec.area_code IN
+            <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">
+                #{regionId}
+            </foreach>
+        </if>
+        <if test="equipmentName != null and equipmentName != ''">
+            AND ec.name LIKE CONCAT('%', #{equipmentName}, '%')
+        </if>
+        <if test="algorithmId != null">
+            AND aai.algorithm_id = #{algorithmId}
+        </if>
+        <if test="pushStatus != null">
+            AND aai.push_status = #{pushStatus}
+        </if>
+        <if test="startTime != null">
+            AND aai.alarm_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND aai.alarm_time &lt;= #{endTime}
+        </if>
+        <if test="alarmStatus != null and alarmStatus.size > 0">
+            AND aai.is_misreport IN
+            <foreach collection="alarmStatus" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+        </if>
+        ORDER BY aai.alarm_time DESC
+    </select>
+</mapper>

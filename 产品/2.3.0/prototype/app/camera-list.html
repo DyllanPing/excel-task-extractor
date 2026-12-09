@@ -1,0 +1,305 @@
+﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 摄像头列表</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+</head>
+<body class="p-camera-list" data-title="摄像头列表" data-title-id="pageTitle" data-back="inspection-home.html">
+    <div id="app">
+        <header class="app-header"></header>
+
+        <!-- 门店筛选栏 -->
+        <div class="store-filter-bar">
+            <div class="store-filter-btn" onclick="openStorePicker()">
+                <span><span class="filter-label">门店：</span><span id="filterStoreName">全部门店</span></span>
+                <span class="filter-arrow">▼</span>
+            </div>
+        </div>
+
+        <main class="app-content" id="cameraListContainer" style="padding-bottom: 20px;">
+            <!-- 动态渲染 -->
+        </main>
+    </div>
+
+    <!-- 门店选择弹窗 -->
+    <div class="store-picker-overlay" id="storePickerOverlay" onclick="closeStorePicker(event)">
+        <div class="store-picker-sheet" onclick="event.stopPropagation()">
+            <div class="store-picker-header">
+                <span class="store-picker-title">选择门店</span>
+                <span class="store-picker-close" onclick="closeStorePicker()">×</span>
+            </div>
+            <div class="store-picker-search">
+                <span class="search-icon ic" data-ic="search" data-sz="16" data-sw="2"></span>
+                <input type="text" id="storeSearchInput" placeholder="搜索门店名称" oninput="renderStorePicker()">
+            </div>
+            <div class="store-picker-body" id="storePickerBody">
+                <!-- 动态渲染 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 关联点检类型弹窗 -->
+    <div class="link-type-overlay" id="linkTypeOverlay" onclick="closeLinkType(event)">
+        <div class="link-type-sheet" onclick="event.stopPropagation()">
+            <div class="link-type-header">
+                <span class="link-type-title">关联点检类型</span>
+                <span class="link-type-close" onclick="closeLinkType()">×</span>
+            </div>
+            <div class="link-type-tip">
+                勾选后该摄像头巡店时只展示已关联分类下的点检项；不勾选任何分类则展示全部点检项。
+            </div>
+            <div class="link-type-body" id="linkTypeBody">
+                <!-- 动态渲染 -->
+            </div>
+            <div class="link-type-footer">
+                <button class="btn btn-default" onclick="closeLinkType()">取消</button>
+                <button class="btn btn-primary" onclick="saveLinkType()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js?v=20261119"></script>
+<script src="../js/mock-data.js"></script>
+    <script>
+        let currentUser = MockData.currentUser;
+        let selectedStoreId = ''; // 空表示全部门店
+        let currentLinkCameraId = null; // 当前正在关联点检类型的摄像头ID
+
+        // 摄像头列表仅作为远程巡店入口；现场巡店走「门店定位 → 拍照签到 → 现场执行」链路，不按摄像头选店
+        document.getElementById('pageTitle').textContent = '远程巡店 · 摄像头列表';
+
+        function goTo(page) {
+            window.location.href = page;
+        }
+
+        
+        // ===================== 数据获取 =====================
+
+        // 获取当前用户可见的门店
+        function getVisibleStores() {
+            if (!currentUser) return MockData.stores || [];
+            if (currentUser.role === 'admin') return MockData.stores || [];
+            const adminId = currentUser.role === 'store_admin' ? currentUser.id : currentUser.parentAdminId;
+            return (MockData.stores || []).filter(s => s.ownerAdminId === adminId);
+        }
+
+        // 获取门店的摄像头列表
+        function getStoreCameras(storeId) {
+            const store = MockData.stores.find(s => s.id === storeId);
+            if (!store || !store.deviceIds) return [];
+            return store.deviceIds.map(did => MockData.cameras.find(c => c.id === did)).filter(Boolean);
+        }
+
+        // 获取摄像头的关联点检分类（从localStorage读取，默认无关联）
+        function getCameraLinkedCategories(cameraId) {
+            const map = JSON.parse(localStorage.getItem('camera_linked_categories') || '{}');
+            return map[cameraId] || [];
+        }
+
+        // 保存摄像头的关联点检分类
+        function setCameraLinkedCategories(cameraId, categoryIds) {
+            const map = JSON.parse(localStorage.getItem('camera_linked_categories') || '{}');
+            map[cameraId] = categoryIds;
+            localStorage.setItem('camera_linked_categories', JSON.stringify(map));
+        }
+
+        // ===================== 列表渲染 =====================
+
+        function renderCameraList() {
+            const container = document.getElementById('cameraListContainer');
+            let stores = getVisibleStores();
+            if (selectedStoreId) {
+                stores = stores.filter(s => s.id === selectedStoreId);
+            }
+
+            if (stores.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">' + Icon('camera', 30, 1.6) + '</div><div class="text">暂无门店和摄像头</div></div>';
+                return;
+            }
+
+            let html = '';
+            stores.forEach(store => {
+                const cameras = getStoreCameras(store.id);
+                if (cameras.length === 0) {
+                    html += `
+                        <div class="store-group">
+                            <div class="store-group-header">
+                                <span class="store-group-icon">${Icon('store', 16, 1.8)}</span>
+                                <span>${store.name}</span>
+                                <span class="camera-count">0个摄像头</span>
+                            </div>
+                            <div style="padding:0 16px 12px;font-size:13px;color:#bbb;">该门店暂未关联摄像头</div>
+                        </div>
+                    `;
+                    return;
+                }
+                html += `
+                    <div class="store-group">
+                        <div class="store-group-header">
+                            <span class="store-group-icon">${Icon('store', 16, 1.8)}</span>
+                            <span>${store.name}</span>
+                            <span class="camera-count">${cameras.length}个摄像头</span>
+                        </div>
+                        <div class="camera-grid">
+                            ${cameras.map(cam => renderCameraCard(cam, store)).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderCameraCard(cam, store) {
+            const isOnline = cam.status === 'online';
+            const linkedCats = getCameraLinkedCategories(cam.id);
+            const linkedText = linkedCats.length > 0
+                ? `已关联${linkedCats.length}个分类`
+                : '未关联（展示全部）';
+            // 每个摄像头一条「开始巡店」入口，进入远程巡店执行页
+            const patrolBtn = isOnline
+                ? `<button class="btn-patrol" onclick="goTo('remote-patrol.html?storeId=${store.id}&cameraId=${cam.id}')">开始巡店</button>`
+                : `<button class="btn-patrol" disabled>离线</button>`;
+            return `
+                <div class="camera-card">
+                    <div class="camera-thumb">
+                        ${Icon(cam.type === 'ptz' ? 'cctv' : 'video', 34, 1.4)}
+                        <span class="camera-status ${cam.status}">${isOnline ? '在线' : '离线'}</span>
+                    </div>
+                    <div class="camera-body">
+                        <div class="camera-name">${cam.name}</div>
+                        <div class="camera-linked ${linkedCats.length === 0 ? 'none' : ''}">${linkedText}</div>
+                    </div>
+                    <div class="camera-actions">
+                        <button class="btn-link ${linkedCats.length > 0 ? 'linked' : ''}" onclick="openLinkType('${cam.id}')">关联点检类型</button>
+                        ${patrolBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===================== 门店筛选 =====================
+
+        function openStorePicker() {
+            renderStorePicker();
+            document.getElementById('storePickerOverlay').classList.add('active');
+        }
+
+        function closeStorePicker(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('storePickerOverlay').classList.remove('active');
+        }
+
+        function renderStorePicker() {
+            const keyword = (document.getElementById('storeSearchInput').value || '').trim().toLowerCase();
+            let stores = getVisibleStores();
+            if (keyword) {
+                stores = stores.filter(s => s.name.toLowerCase().includes(keyword));
+            }
+
+            const allSelected = !selectedStoreId;
+            let html = `
+                <div class="store-picker-all ${allSelected ? 'selected' : ''}" onclick="selectStore('')">
+                    <span class="check-icon">✓</span>
+                    <span>全部门店</span>
+                </div>
+            `;
+            html += stores.map(s => `
+                <div class="store-picker-item ${selectedStoreId === s.id ? 'selected' : ''}" onclick="selectStore('${s.id}')">
+                    <span class="check-icon">✓</span>
+                    <span class="item-name">${s.name}</span>
+                    <span class="item-region">${s.region || ''}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('storePickerBody').innerHTML = html;
+        }
+
+        function selectStore(storeId) {
+            selectedStoreId = storeId;
+            const storeName = storeId
+                ? (MockData.stores.find(s => s.id === storeId) || {}).name || '未知门店'
+                : '全部门店';
+            document.getElementById('filterStoreName').textContent = storeName;
+            closeStorePicker();
+            renderCameraList();
+        }
+
+        // ===================== 关联点检类型 =====================
+
+        function openLinkType(cameraId) {
+            currentLinkCameraId = cameraId;
+            renderLinkType();
+            document.getElementById('linkTypeOverlay').classList.add('active');
+        }
+
+        function closeLinkType(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('linkTypeOverlay').classList.remove('active');
+            currentLinkCameraId = null;
+        }
+
+        function renderLinkType() {
+            // 取当前模板的分类列表
+            const templates = (typeof getTemplatesByUser === 'function')
+                ? getTemplatesByUser(currentUser)
+                : MockData.inspectionTemplates;
+            const template = templates[0];
+            const categories = (template && template.categories) || [];
+            const linkedCats = getCameraLinkedCategories(currentLinkCameraId);
+
+            const body = document.getElementById('linkTypeBody');
+            if (categories.length === 0) {
+                body.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-3);font-size:14px;">当前模板暂无分类，请先在PC端配置点检模板</div>';
+                return;
+            }
+            body.innerHTML = categories.map(cat => {
+                const checked = linkedCats.includes(cat.id);
+                const itemCount = (cat.items || []).length;
+                return `
+                    <div class="link-type-item ${checked ? 'checked' : ''}" onclick="toggleLinkCat('${cat.id}')">
+                        <span class="cat-icon">${cat.icon || Icon('clipboard', 20, 1.8)}</span>
+                        <span class="cat-name">${cat.name}</span>
+                        <span class="cat-info">${itemCount}项</span>
+                        <span class="checkbox">${checked ? '✓' : ''}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleLinkCat(catId) {
+            const items = document.querySelectorAll('#linkTypeBody .link-type-item');
+            items.forEach(item => {
+                if (item.getAttribute('onclick').includes(catId)) {
+                    item.classList.toggle('checked');
+                    const checkbox = item.querySelector('.checkbox');
+                    checkbox.textContent = item.classList.contains('checked') ? '✓' : '';
+                }
+            });
+        }
+
+        function saveLinkType() {
+            const checkedIds = [];
+            document.querySelectorAll('#linkTypeBody .link-type-item.checked').forEach(item => {
+                const onclick = item.getAttribute('onclick');
+                const match = onclick.match(/'([^']+)'/);
+                if (match) checkedIds.push(match[1]);
+            });
+            setCameraLinkedCategories(currentLinkCameraId, checkedIds);
+            closeLinkType();
+            renderCameraList();
+            UI.toast(checkedIds.length > 0 ? `已关联${checkedIds.length}个分类` : '已取消关联，将展示全部点检项');
+        }
+
+        // ===================== 初始化 =====================
+        renderCameraList();
+    </script>
+</body>
+</html>

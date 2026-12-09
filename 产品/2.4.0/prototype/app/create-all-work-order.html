@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 一键创建工单</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        body.p-create-all { background: #f5f7f9; }
+        .p-create-all .content { padding: 12px 14px 90px; }
+        .p-create-all .create-item {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+        }
+        .p-create-all .item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .p-create-all .item-number {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--blue);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .p-create-all .item-title { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+        .p-create-all .item-status {
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 8px;
+            background: #fff2f0;
+            color: var(--bad);
+            flex-shrink: 0;
+        }
+        .p-create-all .photos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .p-create-all .photo {
+            width: 72px;
+            height: 54px;
+            border-radius: 8px;
+            background: linear-gradient(135deg,#dfe6ef,#c9d4e2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8b9bb4;
+            font-size: 10px;
+        }
+        .p-create-all .form-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 0;
+            border-top: 1px solid var(--fill);
+        }
+        .p-create-all .form-row .label { font-size: 13px; color: var(--text-3); width: 68px; flex-shrink: 0; }
+        .p-create-all .form-row input,
+        .p-create-all .form-row select {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            text-align: right;
+            font-size: 13px;
+            color: var(--text);
+            outline: none;
+        }
+        .p-create-all .form-row textarea {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            color: var(--text);
+            resize: none;
+            min-height: 52px;
+            outline: none;
+            line-height: 1.5;
+        }
+        .p-create-all .form-row.align-top { align-items: flex-start; }
+        .p-create-all .form-row.align-top .label { margin-top: 3px; }
+        .p-create-all .footer-bar {
+            position: fixed;
+            left: 50%;
+            right: auto;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+            background: rgba(255,255,255,.96);
+            border-top: 1px solid var(--line);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+        }
+        .p-create-all .submit-btn {
+            width: 100%;
+            padding: 12px 0;
+            border-radius: 24px;
+            border: none;
+            background: var(--blue);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .p-create-all .picker-mask {
+            position: fixed;
+            inset: 0;
+            left: 50%;
+            right: auto;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,.45);
+            z-index: 3000;
+            display: none;
+            align-items: flex-end;
+        }
+        .p-create-all .picker-mask.active { display: flex; }
+        .p-create-all .picker-sheet {
+            width: 100%;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+        }
+        .p-create-all .picker-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+        .p-create-all .picker-option {
+            padding: 13px 4px;
+            font-size: 14px;
+            color: var(--text);
+            border-bottom: 1px solid var(--fill);
+            cursor: pointer;
+        }
+        .p-create-all .picker-option:last-child { border-bottom: none; }
+    </style>
+</head>
+<body class="p-create-all" data-title="一键创建工单" data-back="history" data-back-fallback="history-detail.html">
+    <div id="app">
+        <header class="app-header"></header>
+        <div class="content" id="content"></div>
+        <div class="footer-bar">
+            <button class="submit-btn" id="submitBtn" onclick="submitAll()">确认创建 3 个工单</button>
+        </div>
+    </div>
+
+    <div class="picker-mask" id="pickerMask" onclick="closePicker(event)">
+        <div class="picker-sheet" onclick="event.stopPropagation()">
+            <div class="picker-title" id="pickerTitle">请选择</div>
+            <div id="pickerOptions"></div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script>
+        var CATEGORY_OPTIONS = ['门店形象', '设备设施', '商品陈列', '服务质量', '其他'];
+        var SEVERITY_OPTIONS = ['严重', '一般', '轻微'];
+        var DEADLINE_OPTIONS = ['24小时内', '48小时内', '72小时内', '7天内'];
+
+        var formList = [
+            {
+                mainTitle: '门店入口地贴完整、无破损',
+                title: '门店入口地贴卷边需更换',
+                categoryName: '门店形象',
+                severityLabel: '一般',
+                deadlineLabel: '48小时内',
+                workOrderReason: '入口地贴左侧约 30cm 卷边，未及时更换。',
+                requirement: '更换入口地贴，确保平整无卷边。'
+            },
+            {
+                mainTitle: '收银台人员规范着装',
+                title: '收银员未按规范佩戴口罩',
+                categoryName: '服务质量',
+                severityLabel: '一般',
+                deadlineLabel: '48小时内',
+                workOrderReason: 'AI 抓拍到收银台人员未佩戴口罩。',
+                requirement: '要求当班人员规范佩戴口罩。'
+            },
+            {
+                mainTitle: '冷柜温度符合存储要求',
+                title: '冷柜温度异常需检查制冷设备',
+                categoryName: '设备设施',
+                severityLabel: '严重',
+                deadlineLabel: '24小时内',
+                workOrderReason: '冷柜温度显示 8℃，高于标准 2-6℃。',
+                requirement: '联系设备维保检查制冷系统。'
+            }
+        ];
+
+        var pickerTarget = null;
+
+        function render() {
+            document.getElementById('content').innerHTML = formList.map(function (item, index) {
+                return '<div class="create-item">' +
+                    '<div class="item-head">' +
+                        '<span class="item-number">' + (index + 1) + '</span>' +
+                        '<span class="item-title">' + item.mainTitle + '</span>' +
+                        '<span class="item-status">不合格</span>' +
+                    '</div>' +
+                    '<div class="photos"><div class="photo">现场照片</div><div class="photo">AI 抓拍</div></div>' +
+                    '<div class="form-row"><span class="label">工单标题</span><input value="' + item.title + '" oninput="updateField(' + index + ',\'title\',this.value)"></div>' +
+                    '<div class="form-row"><span class="label">工单分类</span><select onchange="updateField(' + index + ',\'categoryName\',this.value)">' +
+                        CATEGORY_OPTIONS.map(function (o) { return '<option ' + (o === item.categoryName ? 'selected' : '') + '>' + o + '</option>'; }).join('') +
+                    '</select></div>' +
+                    '<div class="form-row"><span class="label">严重程度</span><select onchange="updateField(' + index + ',\'severityLabel\',this.value)">' +
+                        SEVERITY_OPTIONS.map(function (o) { return '<option ' + (o === item.severityLabel ? 'selected' : '') + '>' + o + '</option>'; }).join('') +
+                    '</select></div>' +
+                    '<div class="form-row" onclick="openPicker(' + index + ',\'deadlineLabel\',\'整改时限\',DEADLINE_OPTIONS)">' +
+                        '<span class="label">整改时限</span><input readonly value="' + item.deadlineLabel + '" style="cursor:pointer"><span style="color:var(--text-3);font-size:12px">&#8250;</span>' +
+                    '</div>' +
+                    '<div class="form-row align-top"><span class="label">不合格原因</span><textarea maxlength="200" oninput="updateField(' + index + ',\'workOrderReason\',this.value)">' + item.workOrderReason + '</textarea></div>' +
+                    '<div class="form-row align-top"><span class="label">整改要求</span><textarea maxlength="50" oninput="updateField(' + index + ',\'requirement\',this.value)">' + item.requirement + '</textarea></div>' +
+                '</div>';
+            }).join('');
+            document.getElementById('submitBtn').textContent = '确认创建 ' + formList.length + ' 个工单';
+        }
+
+        function updateField(index, key, value) {
+            formList[index][key] = value;
+        }
+
+        function openPicker(index, key, title, options) {
+            pickerTarget = { index: index, key: key };
+            document.getElementById('pickerTitle').textContent = title;
+            document.getElementById('pickerOptions').innerHTML = options.map(function (o) {
+                return '<div class="picker-option" onclick="selectOption(\'' + o + '\')">' + o + '</div>';
+            }).join('');
+            document.getElementById('pickerMask').classList.add('active');
+        }
+
+        function selectOption(value) {
+            if (pickerTarget) {
+                formList[pickerTarget.index][pickerTarget.key] = value;
+            }
+            closePicker();
+            render();
+        }
+
+        function closePicker(e) {
+            if (e && e.target && e.target.id !== 'pickerMask') return;
+            document.getElementById('pickerMask').classList.remove('active');
+        }
+
+        function submitAll() {
+            UI.toast('已创建 ' + formList.length + ' 个工单');
+            setTimeout(function () {
+                location.href = 'history-detail.html?store=s1&session=4';
+            }, 700);
+        }
+
+        (function init() {
+            var match = /[?&]store=([^&]*)/.exec(location.search);
+            if (match) {
+                try { localStorage.setItem('patrol_identity', localStorage.getItem('patrol_identity') || ''); } catch (e) {}
+            }
+            render();
+        })();
+    </script>
+</body>
+</html>

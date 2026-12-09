@@ -1,0 +1,413 @@
+diff --git a/video_server/src/main/java/com/unicom/video_server/controller/InspectionTemplateController.java b/video_server/src/main/java/com/unicom/video_server/controller/InspectionTemplateController.java
+index c0092f68..c33990ec 100644
+--- a/video_server/src/main/java/com/unicom/video_server/controller/InspectionTemplateController.java
++++ b/video_server/src/main/java/com/unicom/video_server/controller/InspectionTemplateController.java
+@@ -25,6 +25,20 @@ public class InspectionTemplateController {
+     @Resource
+     private InspectionTemplateService templateService;
+ 
++    @Resource
++    private com.unicom.video_server.service.InspectionCameraService cameraService;
++
++    @GetMapping("/getCameraItems")
++    public ResponseResult<List<Long>> getCameraItems(@RequestParam Long storeId, @RequestParam Long equipmentId) {
++        return ResponseResult.success(cameraService.getItemIds(storeId, equipmentId));
++    }
++
++    @PostMapping("/saveCameraItems")
++    public ResponseResult<String> saveCameraItems(@Validated @RequestBody com.unicom.video_server.dto.InspectionCameraItemsDTO dto) {
++        cameraService.saveItems(dto);
++        return ResponseResult.success("保存成功");
++    }
++
+     @GetMapping("/list")
+     @Operation(summary = "模板列表")
+     public ResponseResult<List<InspectionTemplateVO>> list() {
+diff --git a/video_server/src/main/java/com/unicom/video_server/controller/StoreController.java b/video_server/src/main/java/com/unicom/video_server/controller/StoreController.java
+index 2f38685e..f9ef1bc0 100644
+--- a/video_server/src/main/java/com/unicom/video_server/controller/StoreController.java
++++ b/video_server/src/main/java/com/unicom/video_server/controller/StoreController.java
+@@ -26,6 +26,15 @@ public class StoreController {
+     @Resource
+     private StoreService storeService;
+ 
++    @Resource
++    private com.unicom.video_server.service.InspectionCameraService inspectionCameraService;
++
++    @GetMapping("/pageInspectionCameras")
++    public ResponseResult<com.baomidou.mybatisplus.core.metadata.IPage<com.unicom.video_server.vo.InspectionCameraVO>> pageInspectionCameras(
++            @Validated com.unicom.video_server.dto.InspectionCameraPageDTO dto) {
++        return ResponseResult.success(inspectionCameraService.page(dto));
++    }
++
+     @GetMapping("/list")
+     @Operation(summary = "门店列表")
+     public ResponseResult<List<StoreVO>> list(@RequestParam(required = false) String keyword,
+diff --git a/video_server/src/main/java/com/unicom/video_server/dto/BasePageDTO.java b/video_server/src/main/java/com/unicom/video_server/dto/BasePageDTO.java
+new file mode 100644
+index 00000000..2d360561
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/dto/BasePageDTO.java
+@@ -0,0 +1,13 @@
++package com.unicom.video_server.dto;
++
++import lombok.Data;
++import javax.validation.constraints.Min;
++import javax.validation.constraints.NotNull;
++
++@Data
++public class BasePageDTO {
++    @NotNull @Min(1)
++    private Integer pageNum = 1;
++    @NotNull @Min(1)
++    private Integer pageSize = 10;
++}
+diff --git a/video_server/src/main/java/com/unicom/video_server/dto/InspectionCameraPageDTO.java b/video_server/src/main/java/com/unicom/video_server/dto/InspectionCameraPageDTO.java
+new file mode 100644
+index 00000000..98cfe757
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/dto/InspectionCameraPageDTO.java
+@@ -0,0 +1,9 @@
++package com.unicom.video_server.dto;
++
++import lombok.Getter;
++import lombok.Setter;
++
++@Getter @Setter
++public class InspectionCameraPageDTO extends BasePageDTO {
++    private Long storeId;
++}
+diff --git a/video_server/src/main/java/com/unicom/video_server/dto/InspectionCameraItemsDTO.java b/video_server/src/main/java/com/unicom/video_server/dto/InspectionCameraItemsDTO.java
+new file mode 100644
+index 00000000..d0419a4b
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/dto/InspectionCameraItemsDTO.java
+@@ -0,0 +1,15 @@
++package com.unicom.video_server.dto;
++
++import lombok.Data;
++import javax.validation.constraints.NotNull;
++import java.util.List;
++
++@Data
++public class InspectionCameraItemsDTO {
++    @NotNull(message = "门店ID不能为空")
++    private Long storeId;
++    @NotNull(message = "摄像头ID不能为空")
++    private Long equipmentId;
++    @NotNull(message = "点检项集合不能为空，清空请传空数组")
++    private List<Long> itemIds;
++}
+diff --git a/video_server/src/main/java/com/unicom/video_server/entity/InspectionCameraItemRelationEntity.java b/video_server/src/main/java/com/unicom/video_server/entity/InspectionCameraItemRelationEntity.java
+new file mode 100644
+index 00000000..fc94e291
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/entity/InspectionCameraItemRelationEntity.java
+@@ -0,0 +1,26 @@
++package com.unicom.video_server.entity;
++
++import com.baomidou.mybatisplus.annotation.*;
++import com.fasterxml.jackson.annotation.JsonFormat;
++import lombok.Data;
++import org.springframework.format.annotation.DateTimeFormat;
++import java.time.LocalDateTime;
++
++@Data
++@TableName("inspection_camera_item_relation")
++public class InspectionCameraItemRelationEntity {
++    @TableId(type = IdType.ASSIGN_ID)
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long id;
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long enterpriseId;
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long equipmentId;
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long itemId;
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long creatorId;
++    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
++    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
++    private LocalDateTime createTime;
++}
+diff --git a/video_server/src/main/java/com/unicom/video_server/mapper/InspectionCameraItemRelationMapper.java b/video_server/src/main/java/com/unicom/video_server/mapper/InspectionCameraItemRelationMapper.java
+new file mode 100644
+index 00000000..905446f6
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/mapper/InspectionCameraItemRelationMapper.java
+@@ -0,0 +1,22 @@
++package com.unicom.video_server.mapper;
++
++import com.baomidou.mybatisplus.core.mapper.BaseMapper;
++import com.baomidou.mybatisplus.core.metadata.IPage;
++import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
++import com.unicom.video_server.entity.InspectionCameraItemRelationEntity;
++import com.unicom.video_server.vo.InspectionCameraVO;
++import org.apache.ibatis.annotations.*;
++import java.util.List;
++
++@Mapper
++public interface InspectionCameraItemRelationMapper extends BaseMapper<InspectionCameraItemRelationEntity> {
++    @Select("SELECT id FROM equipment_camera WHERE id = #{id} AND delete_status = 0 FOR UPDATE")
++    Long lockCamera(@Param("id") Long id);
++
++    @Delete("DELETE FROM inspection_camera_item_relation WHERE equipment_id = #{id} LIMIT 500")
++    int deleteCameraBatch(@Param("id") Long id);
++
++    IPage<InspectionCameraVO> pageCameras(Page<InspectionCameraVO> page,
++            @Param("enterpriseId") Long enterpriseId, @Param("storeId") Long storeId,
++            @Param("userId") Long userId, @Param("sharedIds") List<String> sharedIds);
++}
+diff --git a/video_server/src/main/java/com/unicom/video_server/service/InspectionCameraService.java b/video_server/src/main/java/com/unicom/video_server/service/InspectionCameraService.java
+new file mode 100644
+index 00000000..0b3bc597
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/service/InspectionCameraService.java
+@@ -0,0 +1,106 @@
++package com.unicom.video_server.service;
++
++import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
++import com.baomidou.mybatisplus.core.metadata.IPage;
++import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
++import com.unicom.handler.ServiceException;
++import com.unicom.role_right_shiro.utils.SessionUserUtils;
++import com.unicom.video_server.dto.*;
++import com.unicom.video_server.entity.*;
++import com.unicom.video_server.mapper.*;
++import com.unicom.video_server.utils.SessionRoleUtils;
++import com.unicom.video_server.vo.*;
++import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Transactional;
++import javax.annotation.Resource;
++import java.util.*;
++import java.util.stream.Collectors;
++
++@Service
++public class InspectionCameraService {
++    @Resource private InspectionAccessService access;
++    @Resource private InspectionTemplateService templateService;
++    @Resource private InspectionTemplateMapper templateMapper;
++    @Resource private InspectionCameraItemRelationMapper relationMapper;
++    @Resource private GroupInfoMapper groupMapper;
++
++    public IPage<InspectionCameraVO> page(InspectionCameraPageDTO dto) {
++        Long enterpriseId = access.requireRole(false, false);
++        if (dto.getPageNum() == null || dto.getPageNum() < 1 || dto.getPageSize() == null || dto.getPageSize() < 1) {
++            throw new ServiceException("分页参数必须大于0");
++        }
++        Long storeId = dto.getStoreId();
++        if (storeId != null) access.requireStore(storeId);
++        Long userId = null;
++        List<String> sharedIds = Collections.emptyList();
++        if ("store_manager".equals(SessionRoleUtils.getCurrentRole())) {
++            storeId = SessionRoleUtils.getCurrentStoreId();
++            access.requireStore(storeId);
++            userId = SessionUserUtils.getUser().getId();
++            sharedIds = groupMapper.findGroupDetailsByUserId(userId).stream()
++                    .map(GroupDeviceDTO::getEcId).filter(Objects::nonNull).distinct().collect(Collectors.toList());
++        }
++        return relationMapper.pageCameras(new Page<>(dto.getPageNum(), Math.min(100, dto.getPageSize())),
++                enterpriseId, storeId, userId, sharedIds);
++    }
++
++    public List<Long> getItemIds(Long storeId, Long equipmentId) {
++        InspectionTemplateVO template = getTemplate(storeId, equipmentId);
++        return allItems(template).stream().map(InspectionItemVO::getId).collect(Collectors.toList());
++    }
++
++    public InspectionTemplateVO getTemplate(Long storeId, Long equipmentId) {
++        access.requireCamera(storeId, equipmentId);
++        Long enterpriseId = access.requireRole(false, false);
++        InspectionTemplateVO template = templateService.getCurrentTemplate(enterpriseId);
++        Set<Long> itemIds = relationMapper.selectList(new LambdaQueryWrapper<InspectionCameraItemRelationEntity>()
++                .select(InspectionCameraItemRelationEntity::getItemId)
++                .eq(InspectionCameraItemRelationEntity::getEnterpriseId, enterpriseId)
++                .eq(InspectionCameraItemRelationEntity::getEquipmentId, equipmentId)).stream()
++                .map(InspectionCameraItemRelationEntity::getItemId).collect(Collectors.toSet());
++        if (template != null) {
++            template.getCategories().forEach(category -> {
++                category.setItems(category.getItems().stream().filter(item -> itemIds.contains(item.getId()))
++                        .collect(Collectors.toList()));
++                category.setItemCount(category.getItems().size());
++            });
++        }
++        return template;
++    }
++
++    @Transactional(rollbackFor = Exception.class, isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
++    public void saveItems(InspectionCameraItemsDTO dto) {
++        if (dto.getItemIds() == null) throw new ServiceException("点检项集合不能为空，清空请传空数组");
++        access.requireCamera(dto.getStoreId(), dto.getEquipmentId());
++        if (relationMapper.lockCamera(dto.getEquipmentId()) == null) throw new ServiceException("摄像头不存在");
++        access.requireCamera(dto.getStoreId(), dto.getEquipmentId());
++        Long enterpriseId = access.requireRole(false, false);
++        access.lockEnterprise(enterpriseId);
++        InspectionTemplateVO template = templateService.getCurrentTemplate(enterpriseId);
++        if (template != null) {
++            if (templateMapper.lockById(template.getId()) == null) throw new ServiceException("模板不存在");
++            template = templateService.getCurrentTemplate(enterpriseId);
++        }
++        Set<Long> valid = allItems(template).stream().map(InspectionItemVO::getId).collect(Collectors.toSet());
++        Set<Long> requested = new TreeSet<>();
++        for (Long id : dto.getItemIds()) {
++            if (id == null || !valid.contains(id)) throw new ServiceException("点检项不属于当前企业的当前模板");
++            requested.add(id);
++        }
++        // 摄像头行锁串行化替换；每批删除不超过500，失败由同一事务回滚。
++        while (relationMapper.deleteCameraBatch(dto.getEquipmentId()) == 500) { }
++        for (Long id : requested) {
++            InspectionCameraItemRelationEntity entity = new InspectionCameraItemRelationEntity();
++            entity.setEnterpriseId(enterpriseId);
++            entity.setEquipmentId(dto.getEquipmentId());
++            entity.setItemId(id);
++            entity.setCreatorId(SessionUserUtils.getUser().getId());
++            relationMapper.insert(entity);
++        }
++    }
++
++    public static List<InspectionItemVO> allItems(InspectionTemplateVO template) {
++        if (template == null || template.getCategories() == null) return Collections.emptyList();
++        return template.getCategories().stream().flatMap(category -> category.getItems().stream()).collect(Collectors.toList());
++    }
++}
+diff --git a/video_server/src/main/java/com/unicom/video_server/vo/InspectionCameraVO.java b/video_server/src/main/java/com/unicom/video_server/vo/InspectionCameraVO.java
+new file mode 100644
+index 00000000..48dfbd3a
+--- /dev/null
++++ b/video_server/src/main/java/com/unicom/video_server/vo/InspectionCameraVO.java
+@@ -0,0 +1,15 @@
++package com.unicom.video_server.vo;
++
++import lombok.Data;
++import com.fasterxml.jackson.annotation.JsonFormat;
++
++@Data
++public class InspectionCameraVO {
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long storeId;
++    private String storeName;
++    @JsonFormat(shape = JsonFormat.Shape.STRING)
++    private Long equipmentId;
++    private String equipmentName;
++    private Integer online;
++}
+diff --git a/video_server/src/test/java/com/unicom/video_server/service/InspectionCameraTest.java b/video_server/src/test/java/com/unicom/video_server/service/InspectionCameraTest.java
+new file mode 100644
+index 00000000..20407046
+--- /dev/null
++++ b/video_server/src/test/java/com/unicom/video_server/service/InspectionCameraTest.java
+@@ -0,0 +1,114 @@
++package com.unicom.video_server.service;
++
++import com.unicom.handler.ServiceException;
++import com.unicom.role_right_shiro.utils.SessionUserUtils;
++import com.unicom.role_right_shiro.vo.UserInfo;
++import com.unicom.video_server.dto.InspectionCameraItemsDTO;
++import com.unicom.video_server.entity.*;
++import com.unicom.video_server.mapper.*;
++import com.unicom.video_server.vo.*;
++import org.junit.jupiter.api.Test;
++import org.mockito.MockedStatic;
++import static com.unicom.video_server.service.InspectionTestSupport.inject;
++import java.util.*;
++import static org.junit.jupiter.api.Assertions.*;
++import static org.mockito.Mockito.*;
++import static org.mockito.ArgumentMatchers.*;
++
++class InspectionCameraTest {
++    private final InspectionCameraService service = new InspectionCameraService();
++    private final InspectionAccessService access = mock(InspectionAccessService.class);
++    private final InspectionTemplateService templates = mock(InspectionTemplateService.class);
++    private final InspectionTemplateMapper templateMapper = mock(InspectionTemplateMapper.class);
++    private final InspectionCameraItemRelationMapper relations = mock(InspectionCameraItemRelationMapper.class);
++
++    private void setup() {
++        inject(service, "access", access);
++        inject(service, "templateService", templates);
++        inject(service, "templateMapper", templateMapper);
++        inject(service, "relationMapper", relations);
++        when(access.requireRole(false, false)).thenReturn(10L);
++        when(relations.lockCamera(30L)).thenReturn(30L);
++        when(templateMapper.lockById(40L)).thenReturn(new InspectionTemplateEntity());
++        when(templates.getCurrentTemplate(10L)).thenAnswer(call -> {
++            InspectionTemplateVO template = new InspectionTemplateVO(); template.setId(40L);
++            InspectionCategoryVO category = new InspectionCategoryVO();
++            InspectionItemVO first = new InspectionItemVO(); first.setId(100L); first.setScore(3);
++            InspectionItemVO last = new InspectionItemVO(); last.setId(101L); last.setScore(4);
++            category.setItems(Arrays.asList(first, last)); template.setCategories(Collections.singletonList(category));
++            return template;
++        });
++    }
++
++    private InspectionCameraItemsDTO dto(List<Long> ids) {
++        InspectionCameraItemsDTO dto = new InspectionCameraItemsDTO(); dto.setStoreId(20L); dto.setEquipmentId(30L); dto.setItemIds(ids); return dto;
++    }
++
++    @Test void deduplicatesAndClearsButRejectsNullAndForeignItems() {
++        setup();
++        UserInfo user = new UserInfo(); user.setId(7L);
++        try (MockedStatic<SessionUserUtils> session = mockStatic(SessionUserUtils.class)) {
++            session.when(SessionUserUtils::getUser).thenReturn(user);
++            service.saveItems(dto(Arrays.asList(100L, 100L, 101L)));
++            org.mockito.ArgumentCaptor<InspectionCameraItemRelationEntity> captured = org.mockito.ArgumentCaptor.forClass(InspectionCameraItemRelationEntity.class);
++            verify(relations, times(2)).insert(captured.capture());
++            assertEquals(Arrays.asList(100L, 101L), Arrays.asList(captured.getAllValues().get(0).getItemId(), captured.getAllValues().get(1).getItemId()));
++            assertEquals(10L, captured.getValue().getEnterpriseId()); assertEquals(30L, captured.getValue().getEquipmentId());
++            clearInvocations(relations);
++            service.saveItems(dto(Collections.emptyList())); verify(relations).deleteCameraBatch(30L); verify(relations, never()).insert(any());
++            clearInvocations(relations);
++            assertThrows(ServiceException.class, () -> service.saveItems(dto(null)));
++            assertThrows(ServiceException.class, () -> service.saveItems(dto(Collections.singletonList(999L))));
++            assertThrows(ServiceException.class, () -> service.saveItems(dto(Collections.singletonList(null))));
++            verify(relations, never()).deleteCameraBatch(anyLong()); verify(relations, never()).insert(any());
++        }
++    }
++
++    @Test void sharedReadDoesNotUseCreatorAndFiltersInactiveItemsWithoutRedistributing() {
++        setup();
++        InspectionCameraItemRelationEntity active = new InspectionCameraItemRelationEntity(); active.setItemId(101L); active.setCreatorId(999L);
++        InspectionCameraItemRelationEntity stale = new InspectionCameraItemRelationEntity(); stale.setItemId(888L);
++        when(relations.selectList(any())).thenReturn(Arrays.asList(active, stale));
++        InspectionTemplateVO template = service.getTemplate(20L, 30L);
++        assertEquals(Collections.singletonList(101L), service.getItemIds(20L, 30L));
++        assertEquals(4, template.getCategories().get(0).getItems().get(0).getScore());
++        assertEquals(1, template.getCategories().get(0).getItemCount());
++        when(relations.selectList(any())).thenReturn(Collections.emptyList());
++        assertTrue(service.getTemplate(20L, 30L).getCategories().get(0).getItems().isEmpty());
++    }
++
++    @Test void permissionFailurePreventsReadAndReplacement() {
++        setup();
++        when(access.requireCamera(20L, 30L)).thenThrow(new ServiceException("无权访问"));
++        assertThrows(ServiceException.class, () -> service.getItemIds(20L, 30L));
++        assertThrows(ServiceException.class, () -> service.saveItems(dto(Collections.emptyList())));
++        verifyNoInteractions(relations);
++    }
++
++    @Test void replacementFailurePropagatesWithinTransaction() {
++        setup();
++        UserInfo user = new UserInfo(); user.setId(7L);
++        try (MockedStatic<SessionUserUtils> session = mockStatic(SessionUserUtils.class)) {
++            session.when(SessionUserUtils::getUser).thenReturn(user);
++            when(relations.insert(any())).thenThrow(new ServiceException("写入失败"));
++            assertThrows(ServiceException.class, () -> service.saveItems(dto(Collections.singletonList(100L))));
++            verify(relations).deleteCameraBatch(30L);
++        }
++    }
++
++    @Test void cameraPageSqlHasTenantStoreDevicePermissionAndStableOrder() throws Exception {
++        com.baomidou.mybatisplus.core.MybatisConfiguration configuration = new com.baomidou.mybatisplus.core.MybatisConfiguration();
++        try (java.io.InputStream xml = getClass().getClassLoader().getResourceAsStream("mapper/InspectionCameraItemRelationMapper.xml")) {
++            assertNotNull(xml);
++            new org.apache.ibatis.builder.xml.XMLMapperBuilder(xml, configuration, "mapper/InspectionCameraItemRelationMapper.xml", configuration.getSqlFragments()).parse();
++        }
++        Map<String, Object> params = new HashMap<>(); params.put("enterpriseId", 10L); params.put("storeId", 20L);
++        params.put("userId", 7L); params.put("sharedIds", Arrays.asList("30", "31"));
++        String sql = configuration.getMappedStatement("com.unicom.video_server.mapper.InspectionCameraItemRelationMapper.pageCameras")
++                .getBoundSql(params).getSql().replaceAll("\\s+", " ");
++        assertTrue(sql.contains("s.enterprise_id = ?")); assertTrue(sql.contains("s.id = ?"));
++        assertTrue(sql.contains("e.user_id = ?")); assertTrue(sql.contains("OR e.id IN"));
++        assertTrue(sql.contains("r.delete_status = 0")); assertTrue(sql.contains("ORDER BY s.id ASC, e.id ASC"));
++        assertFalse(sql.contains("SELECT *"));
++    }
++}

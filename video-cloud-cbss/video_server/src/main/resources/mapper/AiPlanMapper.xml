@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.AiPlanMapper">
+    <insert id="insertBatchAiPlan">
+        insert into ai_plan (equipment_id,week_day,algorithm_id,cron) values
+        <foreach collection='list' item='it' separator=',' index='index'>
+            (#{it.deviceId}, #{it.weekDay}, #{it.algorithmId}, #{it.cron})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByEquipmentId">
+        delete
+        from ai_plan
+        where equipment_id = #{equipmentId}
+    </delete>
+
+    <select id="getByEquipIdAndAlgorithmId" resultType="com.unicom.video_server.dto.AiPlanDTO">
+        select equipment_id as device_id,algorithm_id,cron,week_day from ai_plan
+        where equipment_id = #{equipmentId} and algorithm_id = #{algorithmId} and delete_status = 0
+    </select>
+
+    <update id="deleteByEquipIdAndAlgorithmId">
+        update ai_plan set delete_status = 1
+        where equipment_id = #{equipmentId} and algorithm_id = #{algorithmId} and delete_status = 0
+    </update>
+
+    <update id="updateDeleteStatusByEqIds">
+        <foreach collection="list" item="item" index="index" separator=";">
+            UPDATE ai_plan
+            SET
+            delete_status = #{deleteStatus}
+            WHERE
+            equipment_id = #{item.id}
+        </foreach>
+    </update>
+
+    <select id = "getAiPlanByEqIds" resultType="com.unicom.video_server.entity.AiPlanEntity">
+        select id, equipment_id, algorithm_id, cron, create_time, update_time, week_day, delete_status
+        from ai_plan
+        where equipment_id in
+        <foreach item="equipment" collection="list" open="(" separator="," close=")">
+            #{equipment.id}
+        </foreach>
+        and delete_status = 0
+    </select>
+</mapper>

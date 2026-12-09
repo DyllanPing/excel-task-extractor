@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI商企视界 2.0.0 原型设计</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        .entry-container {
+            text-align: center;
+            padding: 40px;
+        }
+        .entry-logo {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+        .entry-title {
+            font-size: 28px;
+            color: #fff;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .entry-subtitle {
+            font-size: 16px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 48px;
+        }
+        .entry-buttons {
+            display: flex;
+            gap: 32px;
+            justify-content: center;
+        }
+        .entry-btn {
+            width: 220px;
+            height: 220px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #fff;
+        }
+        .entry-btn:hover {
+            background: rgba(255, 107, 53, 0.15);
+            border-color: #ff6b35;
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .entry-btn .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        .entry-btn .label {
+            font-size: 20px;
+            font-weight: 500;
+        }
+        .entry-version {
+            margin-top: 48px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="entry-container">
+        <div class="entry-logo">📺</div>
+        <div class="entry-title">AI商企视界 2.0.0 原型设计</div>
+        <div class="entry-subtitle">巡店系统原型演示入口</div>
+        <div class="entry-buttons">
+            <a class="entry-btn" href="pc/index.html">
+                <div class="icon">🖥️</div>
+                <div class="label">PC端</div>
+            </a>
+            <a class="entry-btn" href="app/index.html">
+                <div class="icon">📱</div>
+                <div class="label">APP端</div>
+            </a>
+        </div>
+        <div class="entry-version">Version 2.0.0 | 2026-07-08</div>
+    </div>
+</body>
+</html>

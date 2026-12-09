@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 拍照签到</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+</head>
+<body class="p-onsite-signin" data-title="门店签到" data-title-id="headerStoreName" data-back-call="goBack" data-right="submitBtn">
+    <div id="app">
+        <header class="app-header"></header>
+        <div style="display:none"><div class="header-right" id="submitBtn" style="color: var(--text-3); cursor: not-allowed;">提交</div></div>
+
+        <main class="app-content">
+            <div class="signin-store-name" id="storeName">苏州吴中果多美</div>
+            <div class="signin-address-row">
+                <span id="storeAddress">江苏省苏州市吴中区木渎镇金枫南路173号枫华紫园</span>
+                <span class="refresh ic" data-ic="refresh" data-sz="16" data-sw="1.8" onclick="refreshAddress()"></span>
+            </div>
+
+            <div class="camera-big-btn" id="cameraBtn" onclick="takePhoto()">
+                <div class="icon ic" data-ic="camera" data-sz="32" data-sw="1.5"></div>
+                <div class="text">拍照签到</div>
+            </div>
+
+            <div class="photo-preview-wrap hidden" id="photoPreview">
+                <img src="" id="previewImg" alt="签到照片">
+                <div class="unupload-badge">未上传</div>
+            </div>
+
+            <button class="start-patrol-btn" id="startPatrolBtn" onclick="startPatrol()">签到并开始巡店</button>
+        </main>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const storeId = urlParams.get('storeId') || 's003';
+        const storeName = decodeURIComponent(urlParams.get('storeName') || '苏州吴中果多美');
+        const address = decodeURIComponent(urlParams.get('address') || '江苏省苏州市吴中区木渎镇金枫南路173号枫华紫园');
+        let hasPhoto = false;
+
+        function init() {
+            document.getElementById('storeName').textContent = storeName;
+            document.getElementById('headerStoreName').textContent = storeName;
+            document.getElementById('storeAddress').textContent = address;
+            localStorage.setItem('currentOnsitePatrol', JSON.stringify({ storeId, storeName, address, startTime: new Date().toLocaleString('zh-CN') }));
+        }
+
+        function takePhoto() {
+            // 模拟拍照
+            const preview = document.getElementById('photoPreview');
+            const img = document.getElementById('previewImg');
+            const btn = document.getElementById('cameraBtn');
+            const startBtn = document.getElementById('startPatrolBtn');
+
+            img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjIwMCIgeT0iMTQwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjOTk5Ij7lj5bor4HnjrDnkIbpobnnm67lrZfor4Y8L3RleHQ+PHRleHQgeD0iMjAwIiB5PSIxNzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiNiYmIiPue+juWbvuaYpeWto+WFrOWPuDwvdGV4dD48L3N2Zz4=';
+            preview.classList.remove('hidden');
+            btn.classList.add('hidden');
+
+            hasPhoto = true;
+            startBtn.classList.add('active');
+            startBtn.style.cursor = 'pointer';
+            document.getElementById('submitBtn').style.color = 'var(--blue)';
+            document.getElementById('submitBtn').style.cursor = 'pointer';
+        }
+
+        function refreshAddress() {
+            UI.toast('刷新位置中...');
+            setTimeout(() => UI.toast('位置已刷新'), 800);
+        }
+
+        function startPatrol() {
+            if (!hasPhoto) return;
+            window.location.href = 'onsite-patrol.html';
+        }
+
+        function goBack() {
+            window.location.href = 'onsite-location.html';
+        }
+
+        
+        init();
+    </script>
+<script src="../js/ui.js"></script>
+</body>
+</html>
