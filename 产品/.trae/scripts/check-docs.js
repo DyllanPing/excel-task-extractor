@@ -32,7 +32,7 @@ function exists(p) {
 }
 
 // 1. 单源文件存在性
-for (const f of ['CONTEXT.md', 'DATA-CONTRACT.md', '00-版本索引.md', '_baseline/README.md', '.trae/rules.md']) {
+for (const f of ['CONTEXT.md', 'DATA-CONTRACT.md', '_baseline/README.md', '.trae/rules.md']) {
   if (!exists(path.join(PRODUCT_ROOT, f))) err(`单源文件缺失: ${f}`);
 }
 
@@ -49,12 +49,14 @@ for (const d of versionDirs) {
   for (const layer of LAYERS) {
     if (!exists(path.join(dir, layer))) err(`版本缺少固定分层（空层需保留 README 标未完成）: ${d}/${layer}`);
   }
+  if (!exists(path.join(dir, '00-版本说明.md'))) warn(`版本缺少入口说明: ${d}/00-版本说明.md`);
   for (const layer of listDirs(dir)) {
     if (!LAYERS.includes(layer) && !TOOL_ARTIFACTS.includes(layer)) {
       warn(`版本目录存在未分层内容: ${d}/${layer}`);
     }
   }
   for (const f of listFiles(dir)) {
+    if (f === '00-版本说明.md') continue;
     warn(`版本根目录不应直接放文件（应放入 02-需求 等分层）: ${d}/${f}`);
   }
   for (const art of TOOL_ARTIFACTS) {

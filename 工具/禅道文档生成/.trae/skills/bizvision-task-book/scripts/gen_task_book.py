@@ -6,7 +6,7 @@
     python gen_task_book.py <config.json>
 
 config.json 契约见 SKILL.md「配置契约」；输出 xlsx 路径由 config["输出路径"] 指定。
-脚本负责：套用 assets/任务书模板.xlsx 的版式与样式，写入 Sheet1 审批表字段与 Sheet2 原子功能点明细。
+脚本负责：套用 assets/模板/任务书模板.xlsx 的版式与样式，写入 Sheet1 审批表字段与 Sheet2 原子功能点明细。
 """
 import datetime
 import json
@@ -19,7 +19,7 @@ import openpyxl
 from openpyxl.styles import Alignment, Border, Font, Side
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_TEMPLATE = os.path.join(HERE, "..", "assets", "任务书模板.xlsx")
+DEFAULT_TEMPLATE = os.path.join(HERE, "..", "..", "..", "..", "assets", "模板", "任务书模板.xlsx")
 
 SHEET1 = "任务书审批表-临时"
 SHEET2 = "原子功能点需求评估"
