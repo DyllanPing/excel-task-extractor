@@ -46,6 +46,9 @@ for (const d of listDirs(PRODUCT_ROOT)) {
 }
 for (const d of versionDirs) {
   const dir = path.join(PRODUCT_ROOT, d);
+  for (const layer of LAYERS) {
+    if (!exists(path.join(dir, layer))) err(`版本缺少固定分层（空层需保留 README 标未完成）: ${d}/${layer}`);
+  }
   for (const layer of listDirs(dir)) {
     if (!LAYERS.includes(layer) && !TOOL_ARTIFACTS.includes(layer)) {
       warn(`版本目录存在未分层内容: ${d}/${layer}`);
