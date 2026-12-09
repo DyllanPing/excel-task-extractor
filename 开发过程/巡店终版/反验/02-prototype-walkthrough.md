@@ -2,7 +2,7 @@
 
 > 对象：`产品/2.3.1/prototype/`（71 个文件，41 个 HTML）
 > 对照：`产品/2.3.1/需求文档V2.3.1.md` + `AI商企视界V2.3.1功能清单.xlsx` 中「版本 = 2.3.1」的 21 条（序号 139–159）
-> 回归依据：`产品/2.3.0/反验/02-prototype-walkthrough.md`、`03-phase1-conclusion.md`
+> 回归依据：`开发过程/2.3.0/反验/02-prototype-walkthrough.md`、`03-phase1-conclusion.md`
 > 性质：只读验证。未修改原型、未修改任何业务代码。
 
 ## 1. 方法与环境
