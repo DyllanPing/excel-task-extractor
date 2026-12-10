@@ -13,7 +13,7 @@ const os = require('os');
 const PRODUCT_ROOT = path.resolve(__dirname, '..', '..');
 const GLOBAL_SKILLS = path.join(os.homedir(), '.trae-cn', 'skills');
 const LAYERS = ['01-原型', '02-需求', '03-发版', '04-交付'];
-const NON_VERSION_DIRS = new Set(['.trae', '_archive', '_baseline', '竞品分析', 'node_modules']);
+const NON_VERSION_DIRS = new Set(['.trae', '_archive', '_templates', '_retro', '竞品分析', 'node_modules']);
 const TOOL_ARTIFACTS = ['node_modules', 'package.json', 'package-lock.json', '.uploads', '.iga', '.trae-html-share-packages'];
 
 const errors = [];
@@ -32,7 +32,7 @@ function exists(p) {
 }
 
 // 1. 单源文件存在性
-for (const f of ['CONTEXT.md', 'DATA-CONTRACT.md', '_baseline/README.md', '.trae/rules.md']) {
+for (const f of ['CONTEXT.md', 'DATA-CONTRACT.md', '.trae/rules.md']) {
   if (!exists(path.join(PRODUCT_ROOT, f))) err(`单源文件缺失: ${f}`);
 }
 

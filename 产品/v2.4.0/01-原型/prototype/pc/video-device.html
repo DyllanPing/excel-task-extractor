@@ -368,7 +368,7 @@
                     <div class="readonly-bar" id="readonlyBar">ⓘ 当前为总部账号，设备数据只读；数据范围为企业绑定并集，不提供新增、编辑、算法配置等写操作。</div>
 
                     <!-- ===================== 管理员 / 地市管理员 ===================== -->
-                    <div id="admin2iew" class="vd-layout">
+                    <div id="adminView" class="vd-layout">
                         <div class="box vd-aside">
                             <div class="aside-head"><span class="t">组织列表</span><span class="n" id="orgCount">6 台设备</span></div>
                             <div class="aside-search"><input id="orgSearch" placeholder="查询组织名称" oninput="filterOrgTree()"></div>
@@ -438,7 +438,7 @@
                                         <span class="gi on" data-grid="4" title="四画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg></span>
                                         <span class="gi" data-grid="9" title="九画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></span>
                                     </div>
-                                    <div class="segment" id="admin2iewSeg">
+                                    <div class="segment" id="adminViewSeg">
                                         <span class="seg on" data-av="list">列表</span>
                                         <span class="seg" data-av="grid">宫格</span>
                                     </div>
@@ -573,7 +573,7 @@
                     </div>
 
                     <!-- ===================== 企业用户 ===================== -->
-                    <div id="ent2iew" class="vd-layout" style="display:none;">
+                    <div id="entView" class="vd-layout" style="display:none;">
                         <div class="box vd-aside">
                             <div class="aside-head"><span class="t">设备树</span><span class="n" id="entCount">5 台设备</span></div>
                             <div class="tree" id="entTree" style="padding-top:4px;"></div>
@@ -1024,6 +1024,8 @@
     </div>
 </div>
 
+
+
 <script src="../js/site.js"></script>
 <script src="../js/ui.js"></script>
 <script src="../js/shell.js"></script>
@@ -1058,7 +1060,7 @@
     var scopePrefix = '';   /* 地市管理员数据范围：只返回属地市设备 */
     var editingDevice = null;
     var draftAlgo = null;
-    var admin2iew = 'list';   /* 管理员视图：list | grid */
+    var adminView = 'list';   /* 管理员视图：list | grid */
     var adminPlaying = null;  /* 管理员宫格进入的单路播放设备 id */
     var adminGridMode = 4;    /* 管理员宫格画面数：4 | 9 */
     var adminPolling = false; /* 管理员轮巡开关 */
@@ -1071,13 +1073,13 @@
         var isSup = role === 'sup';
         curRole = role;
         /* 地市管理员不支持查看画面：隐藏列表/宫格切换，固定列表视图 */
-        document.getElementById('admin2iewSeg').style.display = isCity ? 'none' : '';
+        document.getElementById('adminViewSeg').style.display = isCity ? 'none' : '';
         document.getElementById('adminGridSeg').style.display = isCity ? 'none' : '';
         document.getElementById('adminSaveCfg').style.display = isCity ? 'none' : '';
         document.getElementById('adminSaveSep').style.display = isCity ? 'none' : '';
-        if (isCity) admin2iew = 'list';
-        document.getElementById('admin2iew').style.display = (isEnt || isSup) ? 'none' : 'grid';
-        document.getElementById('ent2iew').style.display = isEnt ? 'grid' : 'none';
+        if (isCity) adminView = 'list';
+        document.getElementById('adminView').style.display = (isEnt || isSup) ? 'none' : 'grid';
+        document.getElementById('entView').style.display = isEnt ? 'grid' : 'none';
         document.getElementById('supView').style.display = isSup ? 'grid' : 'none';
         adminPlaying = null;
         stopPlayerClock();
@@ -1100,7 +1102,7 @@
         if (isEnt) {
             currentEntDeviceId = null;
             currentEntDevice = null;
-            ent2iew = 'grid';
+            entView = 'grid';
             document.querySelectorAll('#viewSeg .seg').forEach(function (s) { s.classList.toggle('on', s.getAttribute('data-view') === 'grid'); });
             renderEntBody();
         } else {
@@ -1119,11 +1121,11 @@
             renderSupBody();
         }
         if (!isEnt) renderAdminTable();
-        fit2ideoArea();
+        fitVideoArea();
     }
-    document.getElementById('admin2iewSeg').addEventListener('click', function (e) {
+    document.getElementById('adminViewSeg').addEventListener('click', function (e) {
         var seg = e.target.closest('.seg');
-        if (seg) setAdmin2iew(seg.getAttribute('data-av'));
+        if (seg) setAdminView(seg.getAttribute('data-av'));
     });
     document.getElementById('adminGridSeg').addEventListener('click', function (e) {
         var seg = e.target.closest('.gi');
@@ -1153,8 +1155,8 @@
         var start = (adminPage - 1) * adminPageSize;
         var pageRows = rows.slice(start, start + adminPageSize);
         document.getElementById('orgCount').textContent = rows.length + ' 台设备';
-        document.getElementById('adminListBox').style.display = (admin2iew === 'list' && !adminPlaying) ? '' : 'none';
-        document.getElementById('adminGridBox').style.display = (admin2iew === 'grid' && !adminPlaying) ? '' : 'none';
+        document.getElementById('adminListBox').style.display = (adminView === 'list' && !adminPlaying) ? '' : 'none';
+        document.getElementById('adminGridBox').style.display = (adminView === 'grid' && !adminPlaying) ? '' : 'none';
         document.getElementById('adminPlayerBox').style.display = adminPlaying ? '' : 'none';
         syncAdminBar(!!adminPlaying);
         document.getElementById('adminTableBody').innerHTML = pageRows.map(function (d, i) {
@@ -1185,7 +1187,7 @@
                 '</tr>';
         }).join('') || '<tr><td colspan="14" style="text-align:center;color:#99a0ab;padding:40px;">暂无符合条件的设备</td></tr>';
         renderAdminPager(maxPage);
-        if (admin2iew === 'grid' && !adminPlaying) renderAdminGrid(rows);
+        if (adminView === 'grid' && !adminPlaying) renderAdminGrid(rows);
     }
 
     /* 分页器：总数 / 页码 / 每页条数 */
@@ -1238,17 +1240,17 @@
     function syncAdminBar(single) {
         /* 单路播放：顶栏保持宫格模式原样，仅高亮单画面；单画面无轮巡 */
         setActiveAdminGrid(single ? 1 : adminGridMode);
-        var showPoll = admin2iew === 'grid' && curRole !== 'city';
+        var showPoll = adminView === 'grid' && curRole !== 'city';
         var showPollSetting = showPoll && adminPolling && !single;
         document.getElementById('adminPollGroup').style.display = showPoll ? '' : 'none';
         document.getElementById('adminPollSetting').style.display = showPollSetting ? '' : 'none';
         document.getElementById('adminPollSep').style.display = showPollSetting ? '' : 'none';
     }
-    function setAdmin2iew(v) {
-        admin2iew = v;
+    function setAdminView(v) {
+        adminView = v;
         adminPlaying = null;
         stopPlayerClock();
-        document.querySelectorAll('#admin2iewSeg .seg').forEach(function (s) {
+        document.querySelectorAll('#adminViewSeg .seg').forEach(function (s) {
             s.classList.toggle('on', s.getAttribute('data-av') === v);
         });
         renderAdminTable();
@@ -1265,11 +1267,11 @@
             return;
         }
         adminGridMode = n;
-        admin2iew = 'grid';
+        adminView = 'grid';
         adminPlaying = null;
         stopPlayerClock();
         setActiveAdminGrid(n);
-        document.querySelectorAll('#admin2iewSeg .seg').forEach(function (s) {
+        document.querySelectorAll('#adminViewSeg .seg').forEach(function (s) {
             s.classList.toggle('on', s.getAttribute('data-av') === 'grid');
         });
         renderAdminTable();
@@ -1296,7 +1298,7 @@
         var pages = Math.max(1, Math.ceil(rows.length / adminGridMode));
         document.getElementById('adminGridBody').innerHTML =
             '<div class="vgrid ' + cls + '">' + tiles.join('') + '</div>' + gridPager(1, pages);
-        fit2ideoArea();
+        fitVideoArea();
     }
     function renderAdminPlayerActs(d) {
         document.getElementById('adminPlayerActs').innerHTML =
@@ -1311,8 +1313,8 @@
         var d = findDevice(id);
         if (!d || d.status !== '在线') { __pcToast('该设备当前离线，无法播放', 'warn'); return; }
         adminPlaying = id;
-        admin2iew = 'grid';
-        document.querySelectorAll('#admin2iewSeg .seg').forEach(function (s) {
+        adminView = 'grid';
+        document.querySelectorAll('#adminViewSeg .seg').forEach(function (s) {
             s.classList.toggle('on', s.getAttribute('data-av') === 'grid');
         });
         document.getElementById('adminListBox').style.display = 'none';
@@ -1323,7 +1325,7 @@
         setAdminPlayType('fact');
         syncAdminBar(true);
         startPlayerClock('adminEpTs');
-        fit2ideoArea();
+        fitVideoArea();
         __pcToast('正在播放：' + d.name, 'info');
     }
     function closeAdminPlayer() {
@@ -1687,9 +1689,9 @@
         });
     }
     function findPushDevice(id) {
-        var ent2iewEl = document.getElementById('ent2iew');
+        var entViewEl = document.getElementById('entView');
         var playerEl = document.getElementById('entPlayer');
-        if (currentEntDevice && currentEntDevice.id === id && ent2iewEl && ent2iewEl.style.display !== 'none' && playerEl && playerEl.style.display !== 'none') {
+        if (currentEntDevice && currentEntDevice.id === id && entViewEl && entViewEl.style.display !== 'none' && playerEl && playerEl.style.display !== 'none') {
             return currentEntDevice;
         }
         return findDevice(id);
@@ -1730,6 +1732,8 @@
         { id: '商企增强包-2026', no: 'AI202609300000002002', name: '商企增强包-2026', avail: '1/2', start: '2026-09-30 00:00:00', end: '2027-09-29 23:59:59', algos: ['queue', 'zone', 'left', 'move', 'wander', 'clean'] }
     ];
     var draftPkg = '';   /* 抽屉内当前选择的资源包 */
+
+    /* ===== 算法配置抽屉 ===== */
     function pkgById(id) {
         return AI_PACKAGES.filter(function (p) { return p.id === id; })[0] || null;
     }
@@ -2445,7 +2449,7 @@
         ]},
         { name: '杭州果多美', devices: [] }
     ];
-    var currentGroup = 0, gridMode = 4, ent2iew = 'grid', polling = false;
+    var currentGroup = 0, gridMode = 4, entView = 'grid', polling = false;
     var currentEntDeviceId = null;
     var currentEntDevice = null;
 
@@ -2553,7 +2557,7 @@
     function renderEntBody() {
         document.getElementById('entPlayer').style.display = 'none';
         stopPlayerClock();
-        if (ent2iew === 'list') {
+        if (entView === 'list') {
             document.getElementById('entGrid').style.display = 'none';
             document.getElementById('entList').style.display = '';
             setActiveGrid(gridMode);
@@ -2581,7 +2585,7 @@
         var pages = Math.max(1, Math.ceil(currentDevices().length / gridMode));
         document.getElementById('entGrid').innerHTML =
             '<div class="vgrid ' + cls + '">' + tiles.join('') + '</div>' + gridPager(1, pages);
-        fit2ideoArea();
+        fitVideoArea();
     }
     function setActiveGrid(n) {
         document.querySelectorAll('#gridSeg .gi').forEach(function (s) { s.classList.toggle('on', +s.getAttribute('data-grid') === n); });
@@ -2589,7 +2593,7 @@
     function syncEntBar(single) {
         /* 单路播放：顶栏保持宫格模式原样，仅高亮单画面；单画面无轮巡 */
         setActiveGrid(single ? 1 : gridMode);
-        var showPoll = ent2iew === 'grid';
+        var showPoll = entView === 'grid';
         var showPollSetting = showPoll && polling && !single;
         document.getElementById('entPollGroup').style.display = showPoll ? '' : 'none';
         document.getElementById('entPollSetting').style.display = showPollSetting ? '' : 'none';
@@ -2603,7 +2607,7 @@
         gridMode = n;
         currentEntDeviceId = null;
         currentEntDevice = null;
-        ent2iew = 'grid';
+        entView = 'grid';
         document.querySelectorAll('#viewSeg .seg').forEach(function (s) { s.classList.toggle('on', s.getAttribute('data-view') === 'grid'); });
         renderEntBody();
     }
@@ -2615,8 +2619,8 @@
         if (currentEntDeviceId && currentEntDevice && currentEntDevice.id === list[idx].id) return;
         playDevice(currentGroup, idx);
     }
-    function set2iew(v) {
-        ent2iew = v;
+    function setEntView(v) {
+        entView = v;
         currentEntDeviceId = null;
         currentEntDevice = null;
         document.querySelectorAll('#viewSeg .seg').forEach(function (s) { s.classList.toggle('on', s.getAttribute('data-view') === v); });
@@ -2638,7 +2642,7 @@
         renderEntTree();
         renderEntPlayerActs(d);
         startPlayerClock('epTs');
-        fit2ideoArea();
+        fitVideoArea();
         __pcToast('正在播放：' + d.name, 'info');
     }
     function renderEntPlayerActs(d) {
@@ -2651,9 +2655,9 @@
             '<button class="ep-btn plain" onclick="openAlgo(\'' + dev.id + '\')">算法配置</button>';
     }
     function refreshCurrentPlayer() {
-        var ent2iewEl = document.getElementById('ent2iew');
+        var entViewEl = document.getElementById('entView');
         var box = document.getElementById('entPlayer');
-        if (!currentEntDeviceId || !ent2iewEl || ent2iewEl.style.display === 'none') return;
+        if (!currentEntDeviceId || !entViewEl || entViewEl.style.display === 'none') return;
         if (box && box.style.display !== 'none') {
             renderEntPlayerActs(findPushDevice(currentEntDeviceId));
         }
@@ -2665,9 +2669,9 @@
         __pcConfirm(on ? '关闭音频' : '打开音频', '确定' + (on ? '关闭' : '打开') + '设备「' + d.name + '」的音频吗？', function () {
             audioOff[id] = on;
             __pcToast('已' + (on ? '关闭' : '打开') + '该设备音频');
-            if (document.getElementById('ent2iew').style.display !== 'none') {
+            if (document.getElementById('entView').style.display !== 'none') {
                 if (currentEntDeviceId) refreshCurrentPlayer();
-                else if (ent2iew === 'list') renderEntList();
+                else if (entView === 'list') renderEntList();
                 else renderEntGrid();
             }
         });
@@ -2717,7 +2721,7 @@
     });
     document.getElementById('viewSeg').addEventListener('click', function (e) {
         var seg = e.target.closest('.seg');
-        if (seg) set2iew(seg.getAttribute('data-view'));
+        if (seg) setEntView(seg.getAttribute('data-view'));
     });
 
     /* ===================== 总部账号：企业 → 门店 → 设备（演示数据） ===================== */
@@ -2999,7 +3003,7 @@
             ? (show[0] ? show[0].ent.short + ' · ' + show[0].store + ' · ' + show[0].name : supScopeName())
             : supScopeName();
         syncSupBar();
-        fit2ideoArea();
+        fitVideoArea();
     }
 
     function escSup(v) {
@@ -3129,7 +3133,7 @@
 
     /* ===================== 初始化 ===================== */
     /* 按视口高度收敛视频区域，任何窗口宽度下都不出现纵向滚动条 */
-    function fit2ideoArea() {
+    function fitVideoArea() {
         var limit = window.innerHeight - 24;
         var fit = function (el, extra) {
             if (!el || !el.getBoundingClientRect().width) return;
@@ -3142,12 +3146,12 @@
         fit(document.querySelector('#entPlayer .ep-player'), 0);
         fit(document.querySelector('#adminPlayerBox .ep-player'), 0);
     }
-    window.addEventListener('resize', fit2ideoArea);
+    window.addEventListener('resize', fitVideoArea);
 
     renderAdminTable();
     renderEntTree();
     renderEntBody();
-    fit2ideoArea();
+    fitVideoArea();
 
     (function initRoleView() {
         var role = (window.Site && Site.currentRole) ? Site.currentRole() : 'enterprise';

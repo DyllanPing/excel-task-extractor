@@ -36,7 +36,7 @@
             tops: ["home", "video", "resource", "account", "ai", "patrol"],
             /* 巡店管家：只开放报表、告警与工单，点检配置 / 门店管理 / 用户列表不开放 */
             sides: {
-                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "alarmlist", "autoconfig", "workorders"],
+                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "alarmlist", "workorders", "autoconfig"],
                 account: []
             },
             overrides: { patrol: "work-orders.html" }
@@ -54,7 +54,7 @@
              * 2.3.1 已交付的总部账号创建/绑定不在本版重复，账号管理入口不开放 */
             tops: ["home", "video", "warn", "resource", "analysis", "patrol"],
             sides: {
-                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "inspection", "storemgmt", "users", "autoconfig", "workorders"]
+                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "inspection", "storemgmt", "users", "workorders", "autoconfig"]
             },
             overrides: { patrol: "work-orders.html" }
         },
@@ -63,7 +63,7 @@
             home: "index.html",
             tops: ["home", "video", "resource", "analysis", "patrol"],
             sides: {
-                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "alarmlist", "autoconfig", "inspection", "storemgmt", "users", "workorders"]
+                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "alarmlist", "inspection", "storemgmt", "users", "workorders", "autoconfig"]
             }
         }
     };
@@ -89,9 +89,9 @@
                 group: "告警与工单",
                 icon: ICON.alarm,
                 items: [
-                    { key: "alarmlist", text: "告警查询", href: "alarm-list.html" },
-                    { key: "autoconfig", text: "AI巡检配置", href: "alarm-work-order-config.html" },
-                    { key: "workorders", text: "工单管理", href: "work-orders.html" }
+                    { key: "alarmlist", text: "AI 告警列表", href: "alarm-list.html" },
+                    { key: "workorders", text: "工单列表", href: "work-orders.html" },
+                    { key: "autoconfig", text: "告警配置", href: "alarm-work-order-config.html" }
                 ]
             },
             {

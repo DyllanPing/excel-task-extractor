@@ -234,7 +234,7 @@
     function mount() {
         /* 告警相关页面并入巡店菜单，但不挂企业切换器（页面自带筛选与只读态） */
         var side = document.body.getAttribute("data-side") || "";
-        if (side === "alarmlist" || side === "autoconfig") { cleanup(); return; }
+        if (side === "alarmlist") { cleanup(); return; }
         var head = document.querySelector(".main .page-head");
         if (!head) return;
         var wrap = head.querySelector(".patrol-ent");

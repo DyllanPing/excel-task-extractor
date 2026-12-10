@@ -309,16 +309,14 @@
     }
 
     /* 总部账号只读：只隐藏写操作入口，查询 / 筛选 / 导出 / 查看详情保持可用
-     * AI巡检配置为总部可写页面，单独豁免 */
+     * 视频设备算法配置同样只读，不开放任何写操作 */
     function applyRoleReadonly(role, top) {
-        var configPage = document.body.getAttribute('data-side') === 'autoconfig';
-        document.body.classList.toggle('role-readonly', role === 'supervisor' && !configPage);
+        document.body.classList.toggle('role-readonly', role === 'supervisor');
         if (document.getElementById('vbwRoCss')) return;
         var st = document.createElement('style');
         st.id = 'vbwRoCss';
         st.textContent = [
             '.vbw-ro-tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;background:#f2f3f5;color:var(--text-3);font-size:12px;white-space:nowrap;align-self:center}',
-            '.vbw-ro-tag.is-config{background:var(--brand-soft);color:var(--blue)}',
             'body.role-readonly .page-head .btn.primary{display:none!important}',
             'body.role-readonly [data-ro-hide]{display:none!important}',
             'body.role-readonly #storeListContainer .btn.sm{display:none!important}',
@@ -376,11 +374,8 @@
             var head = document.querySelector('.main .page-head');
             if (head && !head.querySelector('.vbw-ro-tag')) {
                 var tag = document.createElement('span');
-                var isConfig = document.body.getAttribute('data-side') === 'autoconfig';
-                tag.className = 'vbw-ro-tag' + (isConfig ? ' is-config' : '');
-                tag.textContent = isConfig
-                    ? '总部账号 · 可配置 · 数据范围：已绑定企业'
-                    : '总部账号 · 只读视图 · 数据范围：已绑定企业';
+                tag.className = 'vbw-ro-tag';
+                tag.textContent = '总部账号 · 数据范围：已绑定企业';
                 head.appendChild(tag);
             }
         }

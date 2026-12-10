@@ -137,6 +137,7 @@
         if (getPlatform() !== "pc") {
             /* APP 手机壳：让 phone.html 的 fit() 按剩余宽度重新计算缩放 */
             window.dispatchEvent(new Event("resize"));
+            notifyLayout();
             return;
         }
         var app = document.querySelector(".app");
@@ -145,6 +146,7 @@
             app.style.transform = "";
             app.style.transformOrigin = "";
             app.style.height = "";
+            notifyLayout();
             return;
         }
         var w = window.innerWidth;
@@ -154,6 +156,12 @@
         app.style.transformOrigin = "top left";
         app.style.transform = "translateX(" + pw + "px) scale(" + scale + ")";
         app.style.height = h + "px";
+        notifyLayout();
+    }
+
+    /* 布局变化（面板展开 / 折叠）后通知页面徽章重新定位 */
+    function notifyLayout() {
+        try { window.dispatchEvent(new Event("reqp:layout")); } catch (e) {}
     }
 
     /* ============ 目录树构建 ============ */
@@ -523,7 +531,7 @@
             if (others.length) meta.push("同时涉及：" + esc(others.join(" / ")));
         }
 
-        return '<div class="reqp-item">' +
+        return '<div class="reqp-item" data-no="' + esc(req.no) + '">' +
             '<div class="reqp-item-h">' +
             '  <span class="reqp-id">#' + esc(req.no) + "</span>" +
             '  <span class="reqp-item-t">' + esc(req.point) + "</span>" +
@@ -547,6 +555,24 @@
                 var hit = reqs.some(function (r) { return reqMatchRole(r, f.key); });
                 var cls = "reqp-role-chip" + (hit ? " has" : " empty") + (roleFilter === f.key ? " on" : "");
                 return '<button type="button" class="' + cls + '" data-rf="' + f.key + '">' + esc(f.label) + "</button>";
+            }).join("") +
+            "</div>";
+    }
+
+    /* 当前角色无权限时：仍展示角色筛选条，用深浅标出能查看该页面的角色 */
+    function pageRoleChips(node, platform) {
+        return '<div class="reqp-roles" role="group" aria-label="可查看该页面的角色">' +
+            '<span class="reqp-roles-label">只看</span>' +
+            ROLE_FILTERS.map(function (f) {
+                var hit = true;
+                if (f.key !== "all") {
+                    var keys = f.roles || [f.key];
+                    hit = keys.some(function (r) {
+                        return pageVisible(node.meta, r === "county" ? "city" : r, platform);
+                    });
+                }
+                var cls = "reqp-role-chip is-static" + (hit ? " has" : " empty");
+                return '<span class="' + cls + '">' + esc(f.label) + "</span>";
             }).join("") +
             "</div>";
     }
@@ -605,7 +631,10 @@
 
         var pageHidden = isPage && state === "hidden";
         if (pageHidden) {
-            var pageRoles = (node.meta.roles || []).map(function (r) { return esc(roleName(r)); });
+            var pageRoles = ALL_ROLES.filter(function (r) {
+                return pageVisible(node.meta, r, platform);
+            }).map(function (r) { return esc(roleName(r)); });
+            head += pageRoleChips(node, platform);
             head += '<div class="reqp-detail-stats">' +
                 (pageRoles.length ? "该页面仅对 " + pageRoles.join(" / ") + " 开放" : "当前角色无权限访问此页面") +
                 "</div>";
@@ -785,7 +814,7 @@
             var t = e.target;
             if (t.closest && t.closest(".reqp-fold")) { setCollapsed(true, true); return; }
             if (t.closest && t.closest(".reqp-tab")) { setCollapsed(false, true); return; }
-            var chip = t.closest && t.closest(".reqp-role-chip");
+            var chip = t.closest && t.closest(".reqp-role-chip[data-rf]");
             if (chip) {
                 roleFilter = chip.getAttribute("data-rf") || "all";
                 renderAll(false);
@@ -888,7 +917,66 @@
         setCollapsed(!rootEl.classList.contains("collapsed"), true);
     }
 
-    window.ReqPanel = { init: init, refresh: refresh, toggle: toggle };
+    function reqNoMatch(r, no) {
+        return String(r && r.no) === String(no);
+    }
+
+    /* 需求可能挂在同文件的其他页面节点上（如报表总览 / 巡店管家），优先同平台页面节点 */
+    function findNodeWithReq(no, platform) {
+        var best = null;
+        (treeRoot || []).forEach(function (root) {
+            (function walk(n) {
+                var has = (n.reqs || []).some(function (r) { return reqNoMatch(r, no); });
+                if (has) {
+                    var score = 0;
+                    if (n.platform === platform) score += 4;
+                    if (n.type === "page") score += 2;
+                    if (!best || score > best.score) best = { node: n, score: score };
+                }
+                n.children.forEach(walk);
+            })(root);
+        });
+        return best ? best.node : null;
+    }
+
+    /* 页面上的需求徽章点击后：展开面板 → 选中当前页 → 高亮对应需求卡 */
+    function focusReq(no) {
+        if (!rootEl) mount();
+        if (!rootEl) return false;
+        setCollapsed(false, true);
+        roleFilter = "all";
+        var platform = getPlatform();
+        var node = findCurrentPageNode(platform);
+        var has = node && (node.reqs || []).some(function (r) { return reqNoMatch(r, no); });
+        if (!has) {
+            var alt = findNodeWithReq(no, platform);
+            if (alt) node = alt;
+        }
+        if (node) {
+            selectedKey = node.key;
+            expandAncestors(node);
+            persistExpanded();
+        }
+        detailSig = "";
+        renderAll(true);
+        if (!detailEl) return false;
+        var cards = detailEl.querySelectorAll(".reqp-item");
+        var card = null;
+        for (var i = 0; i < cards.length; i++) {
+            if (String(cards[i].getAttribute("data-no")) === String(no)) { card = cards[i]; break; }
+        }
+        if (!card) return false;
+        for (i = 0; i < cards.length; i++) cards[i].classList.remove("is-focus");
+        card.classList.add("is-focus");
+        try {
+            card.scrollIntoView({ block: "nearest", inline: "nearest" });
+        } catch (e) {
+            card.scrollIntoView();
+        }
+        return true;
+    }
+
+    window.ReqPanel = { init: init, refresh: refresh, toggle: toggle, focusReq: focusReq };
 
     window.addEventListener("resize", function () {
         if (getPlatform() === "pc") applyLayout();

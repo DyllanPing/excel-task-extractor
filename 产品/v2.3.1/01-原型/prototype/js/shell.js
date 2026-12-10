@@ -41,6 +41,17 @@
         (document.head || document.documentElement).appendChild(mapScript);
     }
 
+    /* ============ 页面需求徽章：与需求面板同页加载，SPA 换页后重建 ============ */
+    function loadBadgeAssets() {
+        if (window.ReqBadges) { window.ReqBadges.refresh(); return; }
+        if (document.getElementById("reqbJs")) return;
+        var s = document.createElement("script");
+        s.id = "reqbJs";
+        try { s.src = new URL("req-badges.js", SELF_SRC).href; } catch (e) { s.src = "req-badges.js"; }
+        s.onload = function () { if (window.ReqBadges) window.ReqBadges.refresh(); };
+        (document.head || document.documentElement).appendChild(s);
+    }
+
     /* ============ 巡店管家企业切换器（仅平台 / 总部 / 地市账号） ============ */
     function loadPatrolEnt() {
         if (window.PatrolEnt) { window.PatrolEnt.refresh(); return; }
@@ -409,6 +420,7 @@
     mountShell(bootRole, document.body.getAttribute('data-top') || 'home',
         resolveSide(document.body.getAttribute('data-side') || ''));
     loadReqPanelAssets();
+    loadBadgeAssets();
 
     /* ============ SPA 无刷新导航 v2（换页单帧完成：消除骨架闪现 / 整页回退 / 定时器残留） ============ */
     var navLock = false, pendingHref = null, navEpoch = 0;
@@ -541,6 +553,7 @@
                         initShellExtras();
                         if (window.AppShell) window.AppShell.syncDates();
                         if (window.ReqPanel) window.ReqPanel.refresh();
+                        if (window.ReqBadges) window.ReqBadges.refresh();
                         applySupEmptyReport(currentRole());
                     } catch (err) {
                         /* 页面脚本异常只记录不回退：骨架已换上，整页跳转反而放大闪烁 */

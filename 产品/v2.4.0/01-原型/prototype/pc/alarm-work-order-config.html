@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI商企视界 - AI巡检配置</title>
+    <title>AI商企视界 - 告警配置</title>
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/pc.css?v=20261207">
@@ -30,6 +30,7 @@
         .aip-search .clear:hover{background:#f2f3f5;color:var(--text-2)}
         .aip-input,.aip-select{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--text);background:#fff;font-family:inherit;box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
         .aip-input{width:240px}
+        .aip-input-sm{width:180px}
         .aip-search .aip-input{padding-left:32px;padding-right:30px}
         .aip-select{width:132px}
         .aip-input::placeholder{color:#b3b9c2}
@@ -39,32 +40,52 @@
         .aip-scope b{color:var(--text-2);font-weight:500}
         .aip-table-wrap{overflow-x:auto}
         .aip-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
-        .aip-table th,.aip-table td{padding:11px 12px;border-bottom:1px solid #f2f4f7;text-align:left;vertical-align:middle}
+        .aip-table th,.aip-table td{padding:12px 16px;border-bottom:1px solid #f2f4f7;text-align:left;vertical-align:middle}
         .aip-table th{background:var(--fill);color:var(--text-3);font-weight:500;font-size:12px;white-space:nowrap;border-bottom:none}
-        .aip-table th:first-child{padding-left:16px;border-radius:8px 0 0 8px}
-        .aip-table th:last-child{padding-right:20px;border-radius:0 8px 8px 0}
-        .aip-table td:first-child{padding-left:16px}
-        .aip-table td:last-child{padding-right:20px}
+        .aip-table th:first-child,.aip-table td:first-child{padding-left:20px;border-radius:8px 0 0 8px}
+        .aip-table th:last-child,.aip-table td:last-child{padding-right:20px;border-radius:0 8px 8px 0}
         .aip-table tbody tr{transition:background .15s}
         .aip-table tbody tr.aip-row:hover{background:#fbfcfe}
         .aip-table tbody tr:last-child td{border-bottom:none}
-        .aip-table .aip-check{width:52px;padding-left:16px;padding-right:0;text-align:left;cursor:pointer}
+        .aip-table .aip-check{width:52px;padding-left:20px;padding-right:0;text-align:left;cursor:pointer}
+        .aip-num-cell{text-align:right!important}
+        .aip-count-num{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+        .aip-count-num.is-ok{color:var(--good)}
+        .aip-count-num.is-warn{color:var(--warn)}
         .aip-check input{width:15px;height:15px;cursor:pointer;vertical-align:-2px;accent-color:var(--blue)}
-        .aip-col-num{width:88px;text-align:right!important}
-        .aip-col-change{width:140px}
-        .aip-col-act{width:88px;text-align:right!important}
+        .aip-col-num{width:80px;text-align:right!important}
+        .aip-col-algos{width:200px}
+        .aip-col-change{width:150px}
+        .aip-col-act{width:76px;text-align:right!important}
         .aip-act{border:none;background:none;padding:0;font:inherit;font-size:13px;color:var(--blue);cursor:pointer;white-space:nowrap}
         .aip-act:hover{text-decoration:underline}
         .aip-act:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
-        .aip-col-order{width:150px}
-        .aip-col-win{width:250px}
-        .aip-col-part{width:260px}
+        .aip-col-order{width:80px}
+        /* 企业列表：检测区域 / 告警状态 / 未开启原因 复用算法配置页样式 */
+        .aip-col-ent{width:19%}
+        .aip-col-region{width:16%}
+        .aip-col-state{width:10%}
+        .aip-col-reason{width:24%}
+        .aip-col-algos{width:19%}
+        .aip-col-act{width:7%}
+        .aip-batch-actions{display:flex;align-items:center;gap:8px;margin-left:2px}
+        .aip-batch-actions .aip-sel{font-size:12px;color:var(--text-3);white-space:nowrap}
+        .aip-batch-actions .aip-sel b{color:var(--text-2);font-weight:600}
         .aip-ent-link{border:none;background:none;padding:0;font:inherit;font-weight:600;color:var(--text);cursor:pointer;text-align:left}
         .aip-ent-link:hover{color:var(--blue);text-decoration:underline}
         .aip-ent-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
         .aip-sub{font-size:12px;color:var(--text-3);margin-top:3px;line-height:1.5}
         .aip-num{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-2)}
         .aip-num-unit{font-size:12px;color:var(--text-3);margin-left:2px}
+        .aip-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+        .aip-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;background:var(--brand-soft);color:var(--blue);font-size:11px;white-space:nowrap}
+        .aip-tag.warn{background:var(--warn-soft);color:var(--warn)}
+        .aip-tag.danger{background:#fef0f0;color:#d93026}
+        .aip-tag.muted{background:#f2f3f5;color:var(--text-3)}
+        .aip-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c9ced8;margin-right:6px;vertical-align:1px}
+        .aip-dot.on{background:var(--good)}
+        .aip-upd{display:flex;align-items:center;gap:8px}
+        .aip-avatar{width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--blue);font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
         .aip-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:64px 20px;text-align:center;color:var(--text-3);font-size:13px}
         .aip-pager{padding:12px 20px}
         .aip-pager .pgs{display:flex;align-items:center;gap:6px}
@@ -74,34 +95,21 @@
         .aip-crumb a{color:var(--blue);cursor:pointer}
         .aip-crumb a:hover{text-decoration:underline}
         .aip-detail-name{font-size:16px;font-weight:600;color:var(--text)}
-        .aip-master{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #eef1f5;border-radius:10px;padding:8px 12px}
-        .aip-master label{font-size:12px;color:var(--text-2)}
         .aip-status{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;background:#f2f3f5;color:var(--text-3);font-size:11px;white-space:nowrap}
         .aip-status.on{background:var(--good-soft);color:var(--good)}
-        .aip-banner{margin:0 20px 12px;padding:10px 14px;border-radius:8px;background:var(--warn-soft);border:1px solid #ffe0b2;color:var(--warn);font-size:12px;line-height:1.6}
         .aip-section{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 10px}
         .aip-section-title{font-size:13px;font-weight:600;color:var(--text)}
         .aip-section-hint{font-size:12px;color:var(--text-3)}
         .aip-algo{font-size:13px;font-weight:500;color:var(--text)}
-        .aip-algo-desc{font-size:12px;color:var(--text-3);margin-top:3px}
-        .aip-win{width:76px;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-family:inherit;box-sizing:border-box;text-align:right;font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
-        .aip-win:hover{border-color:#ccd2dc}
-        .aip-win:focus-visible{border-color:var(--blue);box-shadow:0 0 0 3px rgba(45,104,246,.12);outline:none}
-        .aip-win:disabled{background:#f7f8fa;color:var(--text-3);cursor:not-allowed}
-        .aip-win-group{display:inline-flex;align-items:center;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
-        .aip-win-group:hover{border-color:#ccd2dc}
-        .aip-win-group:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(45,104,246,.12)}
-        .aip-win-group .aip-win{width:54px;height:30px;border:none;border-radius:0;text-align:right;padding:0 2px 0 8px}
-        .aip-win-group .aip-win:focus-visible{box-shadow:none}
-        .aip-win-group .unit{padding:0 10px 0 2px;font-size:12px;color:var(--text-3)}
-        .aip-win-line{display:flex;align-items:center;gap:6px}
-        .aip-save-slot{display:inline-flex;width:44px;justify-content:flex-end}
-        .aip-save{height:28px;padding:0 10px;font-size:12px}
+        .aip-algo-desc{font-size:12px;color:var(--text-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .aip-detail-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .aip-part-note{font-size:12px;color:var(--text-3)}
         .aip-part{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
         .aip-part-main{display:inline-flex;align-items:center;gap:3px;border:none;background:none;padding:0;font:inherit;font-size:13px;font-weight:500;color:var(--blue);cursor:pointer}
         .aip-part-main:hover{text-decoration:underline}
         .aip-part-main:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
         .aip-part-main svg{width:14px;height:14px}
+        .aip-part-main[disabled]{color:var(--text-3);cursor:not-allowed;text-decoration:none}
         .aip-part-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
         .aip-foot-note{padding:12px 20px 16px;font-size:12px;color:var(--text-3);line-height:1.6}
         .aip-row-muted td{background:#fcfcfd}
@@ -117,9 +125,6 @@
         .aip-modal-close:hover{background:#f2f3f5;color:var(--text-2)}
         .aip-modal-close:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
         .aip-modal-body{padding:18px 20px;overflow-y:auto}
-        .aip-field{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;color:var(--text-2)}
-        .aip-field label{width:88px;flex:0 0 88px;color:var(--text-3)}
-        .aip-field .aip-select,.aip-field .aip-win-group{width:220px}
         .aip-impact{background:#f7f9fc;border:1px solid #eef1f6;border-radius:8px;overflow:hidden;font-size:12px;color:var(--text-2);line-height:1.6;min-height:76px}
         .aip-impact-row{display:flex;gap:12px;padding:10px 12px}
         .aip-impact-row + .aip-impact-row{border-top:1px solid #eef1f6}
@@ -127,38 +132,103 @@
         .aip-impact b{color:var(--text)}
         .aip-modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #f2f4f7;background:#fcfcfd}
         .aip-modal-foot .btn{height:34px;padding:0 16px;font-size:13px}
-        .aip-drawer-mask{justify-content:flex-end;align-items:stretch}
-        .aip-drawer{width:560px;max-width:94vw;background:#fff;height:100%;display:flex;flex-direction:column;box-shadow:-16px 0 48px rgba(17,24,39,.14)}
-        .aip-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-bottom:1px solid #f2f4f7}
-        .aip-drawer-title{font-size:16px;font-weight:600;color:var(--text)}
-        .aip-drawer-tools{display:flex;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid #f5f6f8}
-        .aip-drawer-tools .aip-search{flex:1;min-width:0}
-        .aip-drawer-tools .aip-search .aip-input{width:100%}
+        .aip-switch{position:relative;display:inline-block;width:32px;height:18px;padding:0;border:none;border-radius:5px;background:#d6dae2;cursor:pointer;vertical-align:middle;transition:background .16s}
+        .aip-switch::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:3px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.2);transition:transform .16s}
+        .aip-switch.on{background:var(--blue)}
+        .aip-switch.on::after{transform:translateX(14px)}
+        .aip-switch:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+        .aip-switch[disabled]{opacity:.45;cursor:not-allowed}
+        .aip-switch.is-static{cursor:default}
+        .aip-switch.is-static[disabled]{opacity:.45}
+        .aip-table .aip-sub>td{padding-top:8px;padding-bottom:8px;background:#fafbfc;border-bottom:1px solid #f2f4f7}
+        .aip-table .aip-sub>td:first-child{padding-left:42px}
+        .aip-table .aip-sub:last-child>td{border-bottom:1px solid #eceff4}
+        .aip-sub-name{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;color:var(--text-2)}
+        .aip-sub-name .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .aip-part-text{font-size:12px;color:var(--text-2);white-space:nowrap}
+        .aip-part-text b{color:var(--text);font-weight:500}
+        .aip-part-text .muted{color:var(--text-3)}
+        .aip-col-rules{width:200px}
+        .aip-col-pkg{width:170px}
+        .aip-sub-head{font-size:12px;color:var(--text-3);margin-bottom:8px}
         .aip-seg{display:inline-flex;flex:0 0 auto;background:#f2f3f5;border-radius:8px;padding:2px}
         .aip-seg button{height:26px;padding:0 10px;border:none;border-radius:6px;background:none;font:inherit;font-size:12px;color:var(--text-2);cursor:pointer;white-space:nowrap}
         .aip-seg button:hover{color:var(--text)}
         .aip-seg button.on{background:#fff;color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(16,24,40,.08)}
         .aip-seg button:focus-visible{outline:2px solid var(--blue);outline-offset:0}
-        .aip-drawer-list{flex:1;overflow:auto;padding:4px 20px 16px;overscroll-behavior:contain}
-        .aip-store-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #f4f5f8}
-        .aip-store-row:last-child{border-bottom:none}
-        .aip-store-name{font-size:13px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .aip-store-ctrl{display:flex;align-items:center;gap:12px}
-        .aip-store-win{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-        .aip-store-tag{font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:6px;white-space:nowrap}
-        .aip-store-tag a{color:var(--blue);cursor:pointer}
-        .aip-store-tag a:hover{text-decoration:underline}
-        .aip-drawer-foot{padding:12px 20px;border-top:1px solid #f2f4f7;font-size:12px;color:var(--text-3);line-height:1.6;background:#fcfcfd}
-        .aip-drawer .switch{flex:0 0 40px;width:40px;height:22px;border-radius:11px}
-        .aip-drawer .switch .knob{width:18px;height:18px}
-        .aip-drawer .switch.on .knob{left:20px}
-        .aip-drawer .switch[disabled]{opacity:.5;cursor:not-allowed}
-        .aip-table .switch{flex:0 0 40px;width:40px;height:22px;border-radius:11px}
-        .aip-table .switch .knob{width:18px;height:18px}
-        .aip-table .switch.on .knob{left:20px}
-        .aip-empty-drawer{padding:40px 0;text-align:center;color:var(--text-3);font-size:13px}
+        /* 批量配置算法弹窗 */
+        .aip-modal.wide{width:600px}
+        .aip-batch-scope{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#f7f9fc;border:1px solid #eef1f6;border-radius:8px;font-size:12px;color:var(--text-2);margin-bottom:14px;line-height:1.6}
+        .aip-batch-scope b{color:var(--text)}
+        .aip-batch-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px}
+        .aip-batch-table th{background:var(--fill);color:var(--text-3);font-weight:500;font-size:12px;padding:8px 10px;text-align:left;white-space:nowrap}
+        .aip-batch-table th:first-child{border-radius:8px 0 0 8px}
+        .aip-batch-table th:last-child{border-radius:0 8px 8px 0}
+        .aip-batch-table td{padding:9px 10px;border-bottom:1px solid #f2f4f7;vertical-align:middle}
+        .aip-batch-table tbody tr:last-child td{border-bottom:none}
+        .aip-batch-table tbody tr:hover{background:#fbfcfe}
+        .aip-batch-table .chk{width:40px;padding-left:6px;padding-right:0;cursor:pointer}
+        .aip-batch-table .chk input{width:15px;height:15px;accent-color:var(--blue);cursor:pointer;vertical-align:-2px}
+        .aip-batch-table .nm{font-size:13px;color:var(--text);font-weight:500}
+        .aip-batch-table .ds{font-size:12px;color:var(--text-3);margin-top:2px}
+        .aip-batch-table .algo-cell{display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .aip-batch-table .algo-main{min-width:0}
+        .aip-batch-table .st{font-size:12px;color:var(--text-3);white-space:nowrap}
+        .aip-batch-table .st.on{color:var(--blue)}
+        .aip-batch-opts{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 12px;background:#f7f9fc;border:1px solid #eef1f6;border-radius:8px;margin-bottom:12px;font-size:13px;color:var(--text-2)}
+        .aip-batch-opts .lbl{font-size:12px;color:var(--text-3)}
+        .aip-batch-opts .sep{width:1px;height:16px;background:#e5e8ee}
+        .aip-batch-hint{margin-left:auto;font-size:12px;color:var(--text-3)}
+        .aip-algo-empty{padding:22px 12px;text-align:center;color:var(--text-3);font-size:12px}
         .switch:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-        @media (prefers-reduced-motion: reduce){.aip-undo,.aip-table tbody tr,.aip-input,.aip-select,.aip-win,.aip-win-group{transition:none!important}}
+        @media (prefers-reduced-motion: reduce){.aip-undo,.aip-table tbody tr,.aip-input,.aip-select{transition:none!important}}
+        /* 2.4：资源包门禁 / 算法分组 / 规则与告警状态 */
+        .aip-col-rule{width:150px}
+        .aip-col-eff{width:220px}
+        .aip-detail-table{min-width:940px}
+        .aip-detail-table .aip-col-switch{width:13%}
+        .aip-detail-table .aip-col-rule{width:18%}
+        .aip-detail-table .aip-col-eff{width:14%}
+        .aip-detail-table .aip-col-reason{width:26%}
+        .aip-detail-table .aip-col-act{width:8%}
+        /* 检测区域：总量与已配置门店分两行展示 */
+        .aip-region{display:flex;flex-direction:column;gap:3px}
+        .aip-region-row{display:flex;align-items:baseline;gap:6px;font-size:12px;line-height:1.4;white-space:nowrap;color:var(--text-3)}
+        .aip-region-lbl{flex:0 0 auto;width:64px;color:var(--text-3)}
+        .aip-region-row b{font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+        .aip-region-unit{color:var(--text-3)}
+        /* 告警状态：已开启 / 未开启 两行 */
+        .aip-eff{display:flex;flex-direction:column;gap:4px}
+        .aip-eff-n{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-3);white-space:nowrap;line-height:1.4}
+        .aip-eff-n i{width:6px;height:6px;border-radius:50%;background:#c9ced8;flex:0 0 auto}
+        .aip-eff-n b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+        .aip-eff-n.is-ok i{background:var(--good)}
+        .aip-eff-n.is-ok b{color:var(--good)}
+        .aip-eff-n.is-warn i{background:var(--warn)}
+        .aip-eff-n.is-warn b{color:var(--warn)}
+        .aip-health-reason{font-size:12px;color:var(--text-3);line-height:1.5}
+        .aip-rsn{white-space:nowrap}
+        .aip-rsn-sep{margin:0 6px;color:#c9ced8}
+        .aip-health-reason b{color:var(--text-2);font-weight:600}
+        .aip-health-reason.is-off{color:var(--warn)}
+        .aip-part-text{font-size:13px;color:var(--text-2)}
+        .aip-part-text b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+        .aip-part-text.is-empty{color:var(--text-3)}
+        .aip-part-text.is-warn{color:var(--warn)}
+        .aip-part-text.is-muted{color:var(--text-3)}
+        .aip-tag.good{background:var(--good-soft);color:var(--good)}
+        .aip-stat-note.alert{color:var(--warn)}
+        .aip-stat-note b{color:var(--text);font-weight:600}
+        .aip-store-table{min-width:860px}
+        .aip-store-table .aip-col-state{width:22%}
+        .aip-store-table .aip-col-rule{width:16%}
+        .aip-store-table .aip-col-pkg{width:18%}
+        .aip-store-table .aip-col-order{width:12%}
+        .aip-group-row td{background:#fafbfd!important;color:var(--text-2);font-size:12px;font-weight:600;padding:8px 16px}
+        .aip-group-row .cap{font-weight:400;color:var(--text-3);margin-left:8px}
+        .aip-stat-note{font-size:12px;color:var(--text-3);margin-top:3px}
+        .aip-status.warn{background:var(--warn-soft);color:var(--warn)}
+        .aip-sub .aip-tag{vertical-align:1px;margin-left:4px}
     </style>
 </head>
 <body data-top="patrol" data-side="autoconfig">
@@ -170,8 +240,8 @@
                 <div class="content">
                     <div class="page active">
                         <div class="page-head">
-                            <h2>AI巡检配置</h2>
-                            <span class="page-sub">巡店管家 · 配置 AI 识别算法在哪些门店自动生成工单，以及合并窗口与门店例外</span>
+                            <h2>告警配置</h2>
+                            <span class="page-sub">巡店管家 · 按算法开启自动建单；规则来自门店摄像头，门店参与单独设置</span>
                         </div>
                         <div id="aipRoot"></div>
                         <div class="aip-undo" id="aipUndo" role="status" aria-live="polite"></div>
@@ -181,6 +251,7 @@
         </div>
     </div>
 
+    <script src="../js/algo-library.js"></script>
     <script src="../js/site.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/shell.js"></script>
@@ -189,12 +260,12 @@
         "use strict";
 
         var PAGE_SIZE = 8;
-        var ALGOS = [
-            { id: "a1", name: "未佩戴口罩识别", desc: "检测员工未按规定佩戴口罩" },
-            { id: "a2", name: "垃圾桶满溢识别", desc: "检测垃圾桶满溢、垃圾外溢" },
-            { id: "a3", name: "人员离岗识别", desc: "检测岗位无人值守超过阈值" },
-            { id: "a4", name: "地面湿滑识别", desc: "检测地面水渍、油污与湿滑" }
-        ];
+        var LIB = window.ALGO_LIB;
+        /* 统一算法库：取 8 个告警算法参与自动建单 */
+        var ALGOS = LIB ? LIB.alarmKeys().map(function (k) {
+            var a = LIB.algos[k];
+            return { id: k, name: a.name, short: a.name.replace(/识别$/, ""), desc: a.cap, group: a.group };
+        }) : [];
         var STORE_NAMES = [
             "五一广场店", "友阿国际店", "步步高新天地店", "大汉悦中心店",
             "城南公园店", "江北店", "西湖桥店", "火车站店",
@@ -202,9 +273,26 @@
             "北塔店", "大祥店", "经开区店", "高崇山店"
         ];
         var STORE_COUNTS = [12, 10, 8, 9, 11, 7, 6, 12, 9, 8];
+        /* 演示种子：已开启自动建单的算法下标（按 ALGOS 顺序），其余默认关闭 */
+        var SEED_ON = [
+            [0, 2, 4, 5],
+            [4, 5],
+            [],
+            [0, 7],
+            [],
+            [2, 3],
+            [],
+            [4],
+            [4, 5],
+            []
+        ];
 
         var root = document.getElementById("aipRoot");
         if (!root) return;
+        if (!LIB) {
+            root.innerHTML = '<div class="aip-card"><div class="aip-empty">算法库未加载，请刷新页面重试</div></div>';
+            return;
+        }
         var undoEl = document.getElementById("aipUndo");
         var data = buildData();
         var state = {
@@ -213,10 +301,11 @@
             page: 1,
             kw: "",
             status: "all",
-            algo: "all",
+            algoKw: "",
             selected: {},
             entId: "",
-            drawer: null,
+            openAlgo: "",
+            storeAlgo: "",
             modal: null
         };
         var undoTimer = null;
@@ -241,6 +330,21 @@
         }
         function ownEntId() { return "E1001"; }
 
+        /* 资源包按门店：active 有效 / expired 到期 / none 未开通 */
+        function storePkg(i, s) {
+            if ((i + s) % 11 === 0) return { state: "none", expire: "" };
+            if ((i * 3 + s * 2) % 9 === 0) return { state: "expired", expire: "2026-11-30" };
+            return { state: "active", expire: "2027-" + pad((s % 9) + 1) + "-28" };
+        }
+        function storeActive(s) { return s.pkg.state === "active"; }
+
+        /* 规则来自门店摄像头的检测区域配置：按「门店 + 算法」记录区域数，0 表示该门店未配置 */
+        function storeRuleCount(i, ai, s) {
+            var h = (i * 31 + ai * 17 + s * 7 + ai * s) % 10;
+            if (h < 2) return 0;
+            return (h % 4) + 1;
+        }
+
         function buildData() {
             var catalog = (window.Site && Site.SUP_ENT_CATALOG) || [];
             var by = ["王敏", "李强", "周婷", "平台管理员"];
@@ -251,30 +355,32 @@
                 for (var s = 0; s < n; s++) {
                     stores.push({
                         id: e.id + "-s" + (s + 1),
-                        name: Site.entShort(e.id) + "（" + STORE_NAMES[s % STORE_NAMES.length] + "）"
+                        name: Site.entShort(e.id) + "（" + STORE_NAMES[s % STORE_NAMES.length] + "）",
+                        pkg: storePkg(i, s)
                     });
                 }
                 var cfg = {
                     id: e.id,
                     name: e.name,
                     short: Site.entShort(e.id),
-                    master: i !== 2 && i !== 7,
                     stores: stores,
                     algos: {},
                     updatedBy: by[i % by.length],
                     updatedAt: "12-" + pad((i % 9) + 1) + " 1" + (i % 9) + ":3" + (i % 6)
                 };
+                var seed = SEED_ON[i] || [];
                 ALGOS.forEach(function (a, ai) {
-                    var on = ai === 0 ? (i % 4 !== 3) : ai === 1 ? (i % 3 === 0) : ai === 2 ? (i % 5 === 0) : false;
-                    cfg.algos[a.id] = { on: on, win: (i === 1 && ai === 0) ? 45 : 30, ov: {} };
+                    var on = seed.indexOf(ai) !== -1;
+                    var rules = {};
+                    stores.forEach(function (st, s) { rules[st.id] = storeRuleCount(i, ai, s); });
+                    cfg.algos[a.id] = { on: on, rules: rules, ov: {} };
                 });
                 if (i === 0) {
-                    cfg.algos.a1.ov[stores[2].id] = { on: false };
-                    cfg.algos.a1.ov[stores[5].id] = { on: false };
-                    cfg.algos.a2.ov[stores[1].id] = { win: 45 };
+                    cfg.algos.mask.ov[stores[2].id] = { on: false };
+                    cfg.algos.mask.ov[stores[5].id] = { on: false };
+                    cfg.algos.trash.ov[stores[1].id] = { on: false };
                 }
-                if (i === 1) cfg.algos.a1.ov[stores[0].id] = { on: false };
-                if (i === 3) cfg.algos.a1.ov[stores[3].id] = { win: 60 };
+                if (i === 1) cfg.algos.mask.ov[stores[0].id] = { on: false };
                 out[e.id] = cfg;
             });
             return out;
@@ -298,27 +404,128 @@
             ALGOS.forEach(function (a) { if (cfg.algos[a.id] && cfg.algos[a.id].on) n++; });
             return n;
         }
-        function exceptionStoreCount(cfg) {
-            var set = {};
+        /* 已开启但参与门店都没有规则：开关打开也不会产生告警 */
+        function pendingAlgoCount(cfg) {
+            var n = 0;
             ALGOS.forEach(function (a) {
                 var algo = cfg.algos[a.id];
-                if (!algo) return;
-                Object.keys(algo.ov || {}).forEach(function (sid) {
-                    var o = algo.ov[sid] || {};
-                    if (o.on === false || o.win != null) set[sid] = 1;
+                if (algo && algo.on && !alarmStoreCount(cfg, algo)) n++;
+            });
+            return n;
+        }
+        /* 企业维度门店告警覆盖：门店在任一已开启算法下“有规则 + 资源包有效”即计为已开启 */
+        function entAlarmStats(cfg) {
+            var total = cfg.stores.length;
+            var algos = ALGOS.filter(function (a) { return cfg.algos[a.id] && cfg.algos[a.id].on; });
+            var normal = 0;
+            cfg.stores.forEach(function (s) {
+                var ok = algos.some(function (a) {
+                    var algo = cfg.algos[a.id];
+                    var o = algo.ov[s.id] || {};
+                    if (o.on === false) return false;
+                    if (((algo.rules && algo.rules[s.id]) || 0) <= 0) return false;
+                    return storeActive(s);
+                });
+                if (ok) normal++;
+            });
+            return { total: total, normal: normal, abnormal: total - normal, algos: algos.length };
+        }
+        /* 企业维度未开启原因：按门店去重统计，优先级与门店状态一致 */
+        function entReasonCounts(cfg) {
+            var c = { pkgNone: 0, pkgExpired: 0, algoOff: 0, pushOff: 0 };
+            var onAlgos = ALGOS.filter(function (a) { return cfg.algos[a.id] && cfg.algos[a.id].on; });
+            cfg.stores.forEach(function (s) {
+                if (!onAlgos.length) { c.pushOff++; return; }
+                var ok = onAlgos.some(function (a) {
+                    var algo = cfg.algos[a.id];
+                    var o = algo.ov[s.id] || {};
+                    return o.on !== false && ((algo.rules && algo.rules[s.id]) || 0) > 0 && storeActive(s);
+                });
+                if (ok) return;
+                if (s.pkg.state === "none") { c.pkgNone++; return; }
+                if (s.pkg.state === "expired") { c.pkgExpired++; return; }
+                var hasRule = onAlgos.some(function (a) {
+                    var algo = cfg.algos[a.id];
+                    return ((algo.rules && algo.rules[s.id]) || 0) > 0;
+                });
+                if (!hasRule) c.algoOff++; else c.pushOff++;
+            });
+            return c;
+        }
+        /* 企业维度检测区域：已开启算法下的区域总数与有规则门店数 */
+        function entRuleStats(cfg) {
+            var devices = 0, storeSet = {}, total = cfg.stores.length;
+            ALGOS.forEach(function (a) {
+                var algo = cfg.algos[a.id];
+                if (!algo || !algo.on) return;
+                Object.keys(algo.rules || {}).forEach(function (sid) {
+                    var n = algo.rules[sid] || 0;
+                    if (n > 0) { devices += n; storeSet[sid] = 1; }
                 });
             });
-            return Object.keys(set).length;
+            return { devices: devices, stores: Object.keys(storeSet).length, total: total };
+        }
+        var STORE_STATES = {
+            normal: "已开启",
+            pkgNone: "未开通资源包",
+            pkgExpired: "资源包已到期",
+            algoOff: "未配置检测区域",
+            pushOff: "未开启自动建单"
+        };
+        function storeStateOf(algo, s) {
+            var o = algo.ov[s.id] || {};
+            if (!algo.on || o.on === false) return "pushOff";
+            if (s.pkg.state === "none") return "pkgNone";
+            if (s.pkg.state === "expired") return "pkgExpired";
+            if (((algo.rules && algo.rules[s.id]) || 0) <= 0) return "algoOff";
+            return "normal";
+        }
+        function algoStateCounts(cfg, algo) {
+            var c = { normal: 0, pkgNone: 0, pkgExpired: 0, algoOff: 0, pushOff: 0, total: cfg.stores.length };
+            cfg.stores.forEach(function (s) { c[storeStateOf(algo, s)]++; });
+            return c;
+        }
+        function stateReasons(c) {
+            var parts = [];
+            if (c.pkgNone) parts.push('<span class="aip-rsn">未开通资源包 <b>' + c.pkgNone + '</b></span>');
+            if (c.pkgExpired) parts.push('<span class="aip-rsn">资源包已到期 <b>' + c.pkgExpired + '</b></span>');
+            if (c.algoOff) parts.push('<span class="aip-rsn">未配置检测区域 <b>' + c.algoOff + '</b></span>');
+            if (c.pushOff) parts.push('<span class="aip-rsn">未开启自动建单 <b>' + c.pushOff + '</b></span>');
+            return parts.join('<span class="aip-rsn-sep">·</span>');
+        }
+        function storeStateHtml(k) {
+            if (k === "normal") return '<span class="aip-tag good">已开启</span>';
+            return '<span class="aip-tag ' + (k === "pushOff" ? "danger" : "warn") + '">' + STORE_STATES[k] + '</span>';
         }
         function algoStats(cfg, algo) {
             var total = cfg.stores.length;
-            var off = 0, win = 0;
+            var off = 0;
             cfg.stores.forEach(function (s) {
                 var o = algo.ov[s.id] || {};
                 if (o.on === false) off++;
-                if (o.win != null) win++;
             });
-            return { total: total, off: off, win: win };
+            return { total: total, off: off };
+        }
+        /* 检测区域：有规则的门店数与检测区域总数（规则来自门店摄像头） */
+        function ruleStats(cfg, algo) {
+            var stores = 0, devices = 0;
+            cfg.stores.forEach(function (s) {
+                var n = (algo.rules && algo.rules[s.id]) || 0;
+                if (n > 0) { stores++; devices += n; }
+            });
+            return { stores: stores, devices: devices, total: cfg.stores.length };
+        }
+        /* 真正会产生告警的门店：参与、有规则且门店资源包有效 */
+        function alarmStoreCount(cfg, algo) {
+            var n = 0;
+            cfg.stores.forEach(function (s) {
+                var o = algo.ov[s.id] || {};
+                if (o.on === false) return;
+                if (((algo.rules && algo.rules[s.id]) || 0) <= 0) return;
+                if (!storeActive(s)) return;
+                n++;
+            });
+            return n;
         }
         function touch(cfg) {
             cfg.updatedBy = roleName();
@@ -344,7 +551,7 @@
                 '  <div class="aip-bar">' +
                 '    <div class="aip-bar-l">' +
                 '      <span class="aip-bar-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16"/><path d="M5 10V6.5L6.5 4h11L19 6.5V10"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></span>' +
-                '      <span class="aip-bar-title">企业巡检配置</span>' +
+                '      <span class="aip-bar-title">企业告警配置</span>' +
                 '      <span class="aip-bar-count">共 ' + ids.length + ' 家</span>' +
                 '    </div>' +
                 '    <div class="aip-bar-r" id="aipBarActs"></div>' +
@@ -354,26 +561,31 @@
                 '      <span class="aip-filter-label" id="aipKwLabel">企业</span>' +
                 '      <label class="aip-search">' +
                 '        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>' +
-                '        <input class="aip-input" id="aipKw" type="text" autocomplete="off" spellcheck="false" placeholder="输入企业名称…" aria-labelledby="aipKwLabel" value="' + esc(state.kw) + '">' +
+                '        <input class="aip-input" id="aipKw" type="text" autocomplete="off" spellcheck="false" placeholder="企业名称或简称…" aria-labelledby="aipKwLabel" value="' + esc(state.kw) + '">' +
                 '        <button class="clear" type="button" data-act="clear-kw" aria-label="清除搜索"' + (state.kw ? "" : " hidden") + '>×</button>' +
                 '      </label>' +
                 '    </div>' +
+                (state.role === "supervisor" ? '' :
+                '    <div class="aip-filter-item aip-batch-actions" id="aipBatchActs">' +
+                '      <span class="aip-sel" id="aipSelCount">已选 <b>0</b> 家</span>' +
+                '      <button type="button" class="btn sm primary" data-act="batch-open" disabled>批量配置算法</button>' +
+                '      <button type="button" class="btn sm" data-act="clear-sel" disabled>取消选择</button>' +
+                '    </div>') +
                 '    <div class="aip-filter-item">' +
-                '      <label class="aip-filter-label" for="aipStatus">状态</label>' +
+                '      <label class="aip-filter-label" for="aipStatus">算法状态</label>' +
                 '      <select class="aip-select" id="aipStatus" data-act="filter-status">' +
                 '        <option value="all"' + (state.status === "all" ? " selected" : "") + '>全部状态</option>' +
-                '        <option value="on"' + (state.status === "on" ? " selected" : "") + '>已开启</option>' +
-                '        <option value="off"' + (state.status === "off" ? " selected" : "") + '>已关闭</option>' +
+                '        <option value="full"' + (state.status === "full" ? " selected" : "") + '>已全部开启</option>' +
+                '        <option value="partial"' + (state.status === "partial" ? " selected" : "") + '>部分开启</option>' +
+                '        <option value="off"' + (state.status === "off" ? " selected" : "") + '>未开启</option>' +
                 '      </select>' +
                 '    </div>' +
                 '    <div class="aip-filter-item">' +
-                '      <label class="aip-filter-label" for="aipAlgo">算法</label>' +
-                '      <select class="aip-select" id="aipAlgo" data-act="filter-algo">' +
-                '        <option value="all"' + (state.algo === "all" ? " selected" : "") + '>全部算法</option>' +
-                ALGOS.map(function (a) {
-                    return '<option value="' + a.id + '"' + (state.algo === a.id ? " selected" : "") + '>' + esc(a.name) + '</option>';
-                }).join("") +
-                '      </select>' +
+                '      <label class="aip-filter-label" for="aipAlgoKw">算法关键词</label>' +
+                '      <input class="aip-input aip-input-sm" id="aipAlgoKw" list="aipAlgoOpts" autocomplete="off" spellcheck="false" placeholder="筛选已开启的算法…" value="' + esc(state.algoKw) + '">' +
+                '      <datalist id="aipAlgoOpts">' +
+                ALGOS.map(function (a) { return '<option value="' + esc(a.name) + '"></option>'; }).join("") +
+                '      </datalist>' +
                 '    </div>' +
                 '    <span class="spacer"></span>' +
                 '    <button type="button" class="btn sm" id="aipResetFilter" data-act="reset-filter">重置筛选</button>' +
@@ -384,7 +596,7 @@
         }
 
         function hasFilters() {
-            return !!(state.kw.trim() || state.status !== "all" || state.algo !== "all");
+            return !!(state.kw.trim() || state.status !== "all" || state.algoKw.trim());
         }
         function scopeText() {
             return state.role === "supervisor" ? "数据范围：绑定企业" : "数据范围：全部企业";
@@ -421,9 +633,15 @@
             return ids.filter(function (id) {
                 var cfg = data[id];
                 if (kw && cfg.name.toLowerCase().indexOf(kw) === -1 && cfg.short.toLowerCase().indexOf(kw) === -1) return false;
-                if (state.status === "on" && !cfg.master) return false;
-                if (state.status === "off" && cfg.master) return false;
-                if (state.algo !== "all" && !(cfg.algos[state.algo] && cfg.algos[state.algo].on)) return false;
+                var onCount = enabledAlgoCount(cfg);
+                if (state.status === "full" && onCount !== ALGOS.length) return false;
+                if (state.status === "partial" && (onCount === 0 || onCount === ALGOS.length)) return false;
+                if (state.status === "off" && onCount > 0) return false;
+                var akw = state.algoKw.trim().toLowerCase();
+                if (akw && !ALGOS.some(function (a) {
+                    return cfg.algos[a.id].on &&
+                        (a.name.toLowerCase().indexOf(akw) >= 0 || (a.desc || "").toLowerCase().indexOf(akw) >= 0);
+                })) return false;
                 return true;
             });
         }
@@ -440,18 +658,20 @@
             var allSel = pageIds.length > 0 && pageIds.every(function (id) { return state.selected[id]; });
             var html = "";
             var sel = selectedIds();
+            var ro = state.role === "supervisor";
 
             var actsEl = document.getElementById("aipBarActs");
             if (actsEl) {
-                actsEl.innerHTML = sel.length
-                    ? '<span class="aip-sel">已选 <b>' + sel.length + '</b> 家</span>' +
-                      '<span class="aip-bar-sep" aria-hidden="true"></span>' +
-                      '<button type="button" class="btn sm primary" data-act="batch-enable">批量启用算法</button>' +
-                      '<button type="button" class="btn sm" data-act="batch-disable">批量停用算法</button>' +
-                      '<button type="button" class="btn sm" data-act="batch-win">批量设置合并窗口</button>' +
-                      '<span class="aip-bar-sep" aria-hidden="true"></span>' +
-                      '<button type="button" class="btn sm" data-act="clear-sel">取消选择</button>'
-                    : '<span class="aip-scope">' + esc(scopeText()) + '</span>';
+                actsEl.innerHTML = '<span class="aip-scope">' + esc(scopeText()) + '</span>';
+            }
+            var batchEl = document.getElementById("aipBatchActs");
+            if (batchEl) {
+                var selCnt = batchEl.querySelector("#aipSelCount");
+                if (selCnt) selCnt.innerHTML = '已选 <b>' + sel.length + '</b> 家';
+                var bOpen = batchEl.querySelector('[data-act="batch-open"]');
+                var bClear = batchEl.querySelector('[data-act="clear-sel"]');
+                if (bOpen) bOpen.disabled = !sel.length;
+                if (bClear) bClear.disabled = !sel.length;
             }
             var resetBtn = document.getElementById("aipResetFilter");
             if (resetBtn) resetBtn.hidden = !hasFilters();
@@ -461,20 +681,28 @@
                     (hasFilters() ? '<button class="btn sm" data-act="reset-filter">清除筛选条件</button>' : '') + '</div>';
             } else {
                 html += '<div class="aip-table-wrap"><table class="aip-table"><thead><tr>' +
-                    '<th class="aip-check"><input type="checkbox" data-act="sel-all" aria-label="选择本页全部企业"' + (allSel ? " checked" : "") + '></th>' +
-                    '<th>企业</th><th class="aip-col-num">门店数</th><th class="aip-col-num">启用算法</th><th class="aip-col-num">门店例外</th><th class="aip-col-change">最近变更</th><th class="aip-col-act">操作</th>' +
+                    (ro ? '' : '<th class="aip-check"><input type="checkbox" data-act="sel-all" aria-label="选择本页全部企业"' + (allSel ? " checked" : "") + '></th>') +
+                    '<th class="aip-col-ent">企业</th><th class="aip-col-region">检测区域</th><th class="aip-col-state">告警状态</th><th class="aip-col-reason">未开启原因</th><th class="aip-col-algos">已开启算法</th><th class="aip-col-act">操作</th>' +
                     '</tr></thead><tbody>';
                 pageIds.forEach(function (id) {
                     var cfg = data[id];
-                    var ex = exceptionStoreCount(cfg);
+                    var hs = entAlarmStats(cfg);
+                    var rc = entReasonCounts(cfg);
+                    var reasonText = stateReasons(rc);
+                    var ons = ALGOS.filter(function (a) { return cfg.algos[a.id].on; });
+                    var pending = pendingAlgoCount(cfg);
                     html += '<tr class="aip-row">' +
-                        '<td class="aip-check"><input type="checkbox" data-act="sel" data-id="' + id + '" aria-label="选择' + esc(cfg.name) + '"' + (state.selected[id] ? " checked" : "") + '></td>' +
-                        '<td><button type="button" class="aip-ent-link" data-act="open-ent" data-id="' + id + '">' + esc(cfg.name) + '</button><div class="aip-sub">' + esc(cfg.short) + ' · ' + id + '</div></td>' +
-                        '<td class="aip-num">' + cfg.stores.length + '</td>' +
-                        '<td class="aip-num">' + enabledAlgoCount(cfg) + '/' + ALGOS.length + '</td>' +
-                        '<td class="aip-num">' + (ex ? ex + '<span class="aip-num-unit">家</span>' : "—") + '</td>' +
-                        '<td><div>' + esc(cfg.updatedBy) + '</div><div class="aip-sub">' + esc(cfg.updatedAt) + '</div></td>' +
-                        '<td class="aip-col-act"><button type="button" class="aip-act" data-act="open-ent" data-id="' + id + '" aria-label="配置' + esc(cfg.name) + '的AI巡检">配置</button></td>' +
+                        (ro ? '' : '<td class="aip-check"><input type="checkbox" data-act="sel" data-id="' + id + '" aria-label="选择' + esc(cfg.name) + '"' + (state.selected[id] ? " checked" : "") + '></td>') +
+                        '<td><button type="button" class="aip-ent-link" data-act="open-ent" data-id="' + id + '"><span class="aip-dot' + (ons.length ? " on" : "") + '" aria-hidden="true"></span>' + esc(cfg.name) + '</button><div class="aip-sub">' + esc(cfg.short) + ' · ' + id + '</div></td>' +
+                        '<td>' + regionHtml(entRuleStats(cfg)) + '</td>' +
+                        '<td>' + effectHtml(hs.total, hs.normal) + '</td>' +
+                        '<td>' + (reasonText ? '<div class="aip-health-reason">' + reasonText + '</div>' : '<span class="aip-part-text is-empty">—</span>') + '</td>' +
+                        '<td><div class="aip-tags">' + (ons.length
+                            ? ons.slice(0, 2).map(function (a) { return '<span class="aip-tag">' + esc(a.short) + '</span>'; }).join("") +
+                              (ons.length > 2 ? '<span class="aip-tag muted">+' + (ons.length - 2) + '</span>' : "")
+                            : '<span class="aip-tag muted">未开启</span>') +
+                          (pending ? '<span class="aip-tag warn" title="算法已开启，但参与门店均无规则或资源包不可用">' + pending + ' 个不告警</span>' : "") + '</div></td>' +
+                        '<td class="aip-col-act"><button type="button" class="aip-act" data-act="open-ent" data-id="' + id + '" aria-label="' + (ro ? "查看" : "配置") + esc(cfg.name) + '的告警配置">' + (ro ? "查看" : "配置") + '</button></td>' +
                         '</tr>';
                 });
                 html += '</tbody></table></div>';
@@ -484,225 +712,271 @@
             box.innerHTML = html;
         }
 
-        /* ============ 企业详情 ============ */
+        /* ============ 企业详情（算法 → 门店） ============ */
+
+        function regionHtml(rs) {
+            return '<div class="aip-region">' +
+                '<div class="aip-region-row"><span class="aip-region-lbl">总检测区域</span><b>' + rs.devices + '</b><span class="aip-region-unit">个</span></div>' +
+                '<div class="aip-region-row"><span class="aip-region-lbl">已配置门店</span><b>' + rs.stores + '</b><span class="aip-region-unit">/ ' + rs.total + ' 家</span></div>' +
+                '</div>';
+        }
+
+        function rulesCell(cfg, algo) {
+            return regionHtml(ruleStats(cfg, algo));
+        }
+
+        /* 告警状态：仅展示已开启 / 未开启门店数 */
+        function effectHtml(total, normal) {
+            var bad = total - normal;
+            return '<div class="aip-eff">' +
+                '<span class="aip-eff-n' + (normal ? ' is-ok' : '') + '"><i></i>已开启 <b>' + normal + '</b></span>' +
+                '<span class="aip-eff-n' + (bad ? ' is-warn' : '') + '"><i></i>未开启 <b>' + bad + '</b></span>' +
+                '</div>';
+        }
+
+        function effectCell(cfg, algo) {
+            var c = algoStateCounts(cfg, algo);
+            return effectHtml(c.total, c.normal);
+        }
+
+        /* 未开启原因：算法关闭说明原因，无未开启门店时留空 */
+        function effectReasonCell(cfg, algo) {
+            if (!algo.on) return '<span class="aip-health-reason">AI 自动建单未开启</span>';
+            var c = algoStateCounts(cfg, algo);
+            if (c.total - c.normal <= 0) return '<span class="aip-part-text is-empty">—</span>';
+            if (!ruleStats(cfg, algo).devices) return '<span class="aip-health-reason">未配置检测区域</span>';
+            return '<div class="aip-health-reason">' + stateReasons(c) + '</div>';
+        }
+
         function renderDetail() {
             var cfg = data[state.entId];
             if (!cfg) { state.view = "list"; renderList(); return; }
-            var back = state.role === "enterprise" ? "" :
+            var ro = state.role === "supervisor";
+            var entMode = state.role === "enterprise";
+            /* 进入单个算法：展示该算法全部门店参与配置 */
+            if (state.storeAlgo) { renderStoreConfig(cfg); return; }
+            var back = entMode ? "" :
                 '<div class="aip-crumb"><a data-act="back">企业列表</a> / ' + esc(cfg.name) + '</div>';
-            var scopeTag = state.role === "enterprise" ? "我的企业" : state.role === "supervisor" ? "绑定企业" : "全部企业";
-            var rows = ALGOS.map(function (a) {
-                var algo = cfg.algos[a.id];
-                var muted = !cfg.master || !algo.on;
-                var st = algoStats(cfg, algo);
-                var partMain, partTags;
-                if (!algo.on) {
-                    partMain = "管理 " + st.total + " 家门店";
-                    partTags = '<span class="tag tag-default">算法未启用</span>';
-                } else {
-                    partMain = (st.total - st.off) + "/" + st.total + " 家参与";
-                    partTags = (st.off ? '<span class="tag tag-default">' + st.off + " 家关闭</span>" : "") +
-                        (st.win ? '<span class="tag tag-primary">' + st.win + " 家窗口覆盖</span>" : "") +
-                        (!st.off && !st.win ? '<span class="aip-sub">无例外</span>' : "");
-                }
-                return '<tr class="' + (muted ? "aip-row-muted" : "") + '">' +
-                    '<td><div class="aip-algo">' + esc(a.name) + '</div><div class="aip-algo-desc">' + esc(a.desc || "") + '</div></td>' +
-                    '<td><button type="button" class="switch' + (algo.on ? " on" : "") + '" role="switch" aria-checked="' + (algo.on ? "true" : "false") + '" data-act="toggle-algo" data-algo="' + a.id + '" aria-label="' + esc(a.name) + '自动建单"><span class="knob"></span></button>' +
-                    ' <span class="aip-status' + (algo.on ? " on" : "") + '" aria-hidden="true">' + (algo.on ? "已开启" : "已关闭") + '</span></td>' +
-                    '<td><div class="aip-win-line"><div class="aip-win-group"><input class="aip-win" type="number" inputmode="numeric" min="5" max="120" step="1" value="' + algo.win + '" data-ent="' + cfg.id + '" data-algo="' + a.id + '" aria-label="' + esc(a.name) + '合并窗口（分钟）"><span class="unit">分钟</span></div>' +
-                    '<span class="aip-save-slot"><button type="button" class="btn sm aip-save" data-act="save-win" data-ent="' + cfg.id + '" data-algo="' + a.id + '" hidden>保存</button></span></div></td>' +
-                    '<td><div class="aip-part"><button type="button" class="aip-part-main" data-act="open-drawer" data-algo="' + a.id + '" aria-label="管理' + esc(a.name) + '门店例外">' + partMain +
-                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>' +
-                    '<div class="aip-part-tags">' + partTags + '</div></div></td>' +
-                    '</tr>';
-            }).join("");
+            var scopeTag = state.role === "enterprise" ? "我的企业" : ro ? "绑定企业" : "全部企业";
+            var onCount = enabledAlgoCount(cfg);
+            var rows = "";
+            LIB.groups.forEach(function (g) {
+                var groupAlgos = g.algos.filter(function (k) { return LIB.algos[k] && LIB.algos[k].alarm; });
+                if (!groupAlgos.length) return;
+                rows += '<tr class="aip-group-row"><td colspan="6">' + esc(g.name) + '<span class="cap">' + esc(g.cap) + '</span></td></tr>';
+                groupAlgos.forEach(function (key) {
+                    var meta = LIB.algos[key];
+                    var algo = cfg.algos[key];
+                    var toggle = ro
+                        ? '<span class="aip-switch is-static' + (algo.on ? " on" : "") + '" title="' + (algo.on ? "已开启" : "已关闭") + '"></span>'
+                        : '<button type="button" class="aip-switch' + (algo.on ? " on" : "") + '" role="switch" data-act="toggle-algo" data-algo="' + key + '" aria-checked="' + (algo.on ? "true" : "false") + '" aria-label="' + (algo.on ? "关闭" : "开启") + esc(meta.name) + '自动建单" title="' + esc(algo.on ? "点击关闭" : "点击开启") + '"></button>';
+                    rows += '<tr class="' + (algo.on ? "" : "aip-row-muted") + '">' +
+                        '<td><span class="aip-algo">' + esc(meta.name) + '</span><div class="aip-algo-desc">' + esc(meta.cap || "") + '</div></td>' +
+                        '<td>' + toggle + '</td>' +
+                        '<td>' + rulesCell(cfg, algo) + '</td>' +
+                        '<td>' + effectCell(cfg, algo) + '</td>' +
+                        '<td>' + effectReasonCell(cfg, algo) + '</td>' +
+                        '<td class="aip-col-act"><button type="button" class="aip-part-main" data-act="open-store-config" data-algo="' + key + '">门店详情</button></td>' +
+                        '</tr>';
+                });
+            });
+
+            var statusHtml =
+                '<span class="aip-status' + (onCount ? " on" : "") + '" title="按算法开关统计，不含门店、摄像头与资源包维度">' + onCount + ' / ' + ALGOS.length + ' 个算法已开启</span>';
 
             root.innerHTML =
                 '<div class="aip-card">' +
                 '  <div class="aip-detail-head">' +
                 '    <div>' + back +
                 '      <div class="aip-detail-name">' + esc(cfg.name) + '</div>' +
-                '      <div class="aip-sub">' + cfg.stores.length + ' 家门店 · ' + ALGOS.length + ' 个算法 · 最近变更 ' + esc(cfg.updatedBy) + ' ' + esc(cfg.updatedAt) + ' · ' + esc(scopeTag) + '</div>' +
+                '      <div class="aip-sub">' + cfg.stores.length + ' 家门店 · ' + ALGOS.length + ' 个告警算法 · 最近变更 ' + esc(cfg.updatedBy) + ' ' + esc(cfg.updatedAt) + ' · ' + esc(scopeTag) + '</div>' +
                 '    </div>' +
-                '    <div class="aip-master"><label>AI巡检总开关</label>' +
-                '      <button type="button" class="switch' + (cfg.master ? " on" : "") + '" role="switch" aria-checked="' + (cfg.master ? "true" : "false") + '" data-act="toggle-master" aria-label="AI巡检总开关"><span class="knob"></span></button>' +
-                '      <span class="aip-status' + (cfg.master ? " on" : "") + '" aria-hidden="true">' + (cfg.master ? "已开启" : "已关闭") + '</span>' +
+                '    <div class="aip-detail-actions">' + statusHtml +
+                (ro || entMode ? '' : '<button type="button" class="btn sm" data-act="batch-open-ent">批量配置算法</button>') +
                 '    </div>' +
                 '  </div>' +
-                (!cfg.master ? '<div class="aip-banner">AI巡检总开关已关闭，以下配置暂不生效；重新开启后将按当前配置恢复。</div>' : "") +
-                '  <div class="aip-section"><span class="aip-section-title">算法配置</span><span class="aip-section-hint">' + (cfg.master ? "开关即时保存 · 合并窗口修改后需保存" : "总开关已关闭，以下配置暂不生效") + '</span></div>' +
-                '  <div class="aip-table-wrap"><table class="aip-table"><thead><tr>' +
-                '    <th>算法</th><th class="aip-col-order">自动建单</th><th class="aip-col-win">合并窗口</th><th class="aip-col-part">门店参与</th>' +
+                '  <div class="aip-section"><span class="aip-section-title">算法配置</span><span class="aip-section-hint">' +
+                'AI 自动建单为算法级开关；检测区域与资源包按门店统计，门店参与在「门店详情」中调整' + '</span></div>' +
+                '  <div class="aip-table-wrap"><table class="aip-table aip-detail-table"><thead><tr>' +
+                '    <th>算法</th><th class="aip-col-switch">AI 自动建单</th><th class="aip-col-rule">检测区域</th><th class="aip-col-eff">告警状态</th><th class="aip-col-reason">未开启原因</th><th class="aip-col-act">操作</th>' +
                 '  </tr></thead><tbody>' + rows + '</tbody></table></div>' +
-                '  <div class="aip-foot-note">合并窗口为企业默认值，门店可单独覆盖；点击「门店参与」查看门店例外。企业总开关关闭时，全部算法停止自动建单。</div>' +
+                '  <div class="aip-foot-note">检测区域按门店统计：门店摄像头未配置检测区域、或门店资源包已到期 / 未开通时，该门店不产生告警。关闭某门店后该门店不参与该算法自动建单，其余门店不受影响。</div>' +
                 '</div>';
         }
 
-        /* ============ 门店例外抽屉 ============ */
-        function openDrawer(algoId) {
-            state.drawer = { algoId: algoId, kw: "", filter: "all" };
-            var d = document.getElementById("aipDrawer");
-            if (d) d.parentNode.removeChild(d);
-            root.insertAdjacentHTML("beforeend",
-                '<div class="aip-mask aip-drawer-mask" id="aipDrawerMask">' +
-                '  <aside class="aip-drawer" id="aipDrawer" role="dialog" aria-modal="true" aria-labelledby="aipDrawerTitle">' +
-                '    <div class="aip-drawer-head">' +
-                '      <div><div class="aip-drawer-title" id="aipDrawerTitle"></div><div class="aip-sub" id="aipDrawerSub"></div></div>' +
-                '      <button type="button" class="aip-modal-close" data-act="close-drawer" aria-label="关闭门店例外">×</button>' +
+        /* ============ 企业角色：单个算法的全部门店配置 ============ */
+        var storeCtx = null;
+        function renderStoreConfig(cfg) {
+            var key = state.storeAlgo;
+            var meta = LIB.algos[key];
+            var algo = cfg.algos[key];
+            if (!meta || !algo) { state.storeAlgo = ""; renderDetail(); return; }
+            storeCtx = { cfg: cfg, algo: algo };
+            var ro = state.role === "supervisor";
+            var st = algoStats(cfg, algo);
+            var rs = ruleStats(cfg, algo);
+            var counts = algoStateCounts(cfg, algo);
+
+            var statusHtml = !algo.on
+                ? '<span class="aip-status">自动建单未开启</span>'
+                : '<span class="aip-status on">已开启 ' + counts.normal + ' / ' + st.total + ' 家门店</span>';
+
+            root.innerHTML =
+                '<div class="aip-card">' +
+                '  <div class="aip-detail-head">' +
+                '    <div>' +
+                '      <div class="aip-crumb"><a data-act="back-algo">算法配置</a> / ' + esc(cfg.name) + '</div>' +
+                '      <div class="aip-detail-name">' + esc(meta.name) + ' · 门店详情</div>' +
+                '      <div class="aip-sub">' + esc(meta.cap || "") + ' · ' + st.total + ' 家门店 · 已配规则 ' + rs.stores + ' 家 · 最近变更 ' + esc(cfg.updatedBy) + ' ' + esc(cfg.updatedAt) + ' · ' + (state.role === "enterprise" ? "我的企业" : ro ? "绑定企业" : "全部企业") + '</div>' +
                 '    </div>' +
-                '    <div class="aip-drawer-tools">' +
-                '      <label class="aip-search">' +
-                '        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>' +
-                '        <input class="aip-input" id="aipStoreKw" type="text" autocomplete="off" spellcheck="false" placeholder="搜索门店…" aria-label="搜索门店">' +
-                '      </label>' +
-                '      <div class="aip-seg" role="group" aria-label="门店筛选">' +
-                '        <button type="button" data-act="drawer-filter" data-filter="all" class="on">全部</button>' +
-                '        <button type="button" data-act="drawer-filter" data-filter="ex">仅看例外</button>' +
-                '      </div>' +
-                '      <button type="button" class="btn sm" data-act="reset-all" id="aipResetAll">恢复全部继承</button>' +
-                '    </div>' +
-                '    <div class="aip-drawer-list" id="aipDrawerList"></div>' +
-                '    <div class="aip-drawer-foot">关闭后该门店不参与此算法的自动建单，其他门店不受影响；企业关闭算法时，门店不能单独开启。</div>' +
-                '  </aside>' +
-                '</div>');
-            var a = algoById(algoId);
-            document.getElementById("aipDrawerTitle").textContent = "门店例外 · " + a.name;
-            var mask = document.getElementById("aipDrawerMask");
-            mask.addEventListener("keydown", function (ev) {
-                if (ev.key === "Escape") { ev.stopPropagation(); closeDrawer(); }
-            });
-            renderDrawerList();
-            var kwEl = document.getElementById("aipStoreKw");
-            if (kwEl) kwEl.focus();
+                '    <div class="aip-detail-actions">' + statusHtml + '</div>' +
+                '  </div>' +
+                '  <div class="aip-section"><span class="aip-section-title">门店参与设置</span><span class="aip-section-hint">' +
+                (algo.on ? '规则与资源包读取自门店，不能在此修改；此处只调整门店是否自动建单' : '企业自动建单未开启，全部门店均不自动建单') + '</span></div>' +
+                '  <div id="aipStoreList"></div>' +
+                '</div>';
+            renderStoreTable();
         }
 
-        function renderDrawerList() {
-            if (!state.drawer) return;
-            var cfg = data[state.entId];
-            var algo = cfg.algos[state.drawer.algoId];
-            var stat = algoStats(cfg, algo);
-            var sub = document.getElementById("aipDrawerSub");
-            if (sub) sub.textContent = stat.total + " 家门店 · 默认 " + algo.win + " 分钟" +
-                (stat.off ? " · " + stat.off + " 家关闭" : "") + (stat.win ? " · " + stat.win + " 家覆盖" : "");
-            var seg = document.querySelectorAll('[data-act="drawer-filter"]');
-            Array.prototype.forEach.call(seg, function (b) {
-                b.classList.toggle("on", b.getAttribute("data-filter") === state.drawer.filter);
-            });
-            var resetBtn = document.getElementById("aipResetAll");
-            if (resetBtn) resetBtn.disabled = !(stat.off || stat.win);
-            var list = document.getElementById("aipDrawerList");
-            if (!list) return;
-            var kw = state.drawer.kw.trim();
-            var stores = cfg.stores.filter(function (s) {
-                if (kw && s.name.indexOf(kw) === -1) return false;
-                if (state.drawer.filter === "ex") {
-                    var o = algo.ov[s.id] || {};
-                    return o.on === false || o.win != null;
-                }
-                return true;
-            });
-            if (!stores.length) {
-                list.innerHTML = '<div class="aip-empty-drawer">' +
-                    (state.drawer.filter === "ex" ? "当前没有门店例外" : "没有符合条件的门店") + '</div>';
-                return;
-            }
-            list.innerHTML = stores.map(function (s) {
+        function renderStoreTable() {
+            var host = document.getElementById("aipStoreList");
+            if (!host || !storeCtx) return;
+            var cfg = storeCtx.cfg, algo = storeCtx.algo;
+            var ro = state.role === "supervisor";
+            var rows = cfg.stores.map(function (s) {
                 var o = algo.ov[s.id] || {};
                 var off = o.on === false;
-                var win = o.win != null ? o.win : algo.win;
-                var tag = off ? '<span class="tag tag-default">已关闭</span>' :
-                    (o.win != null ? '<span class="tag tag-primary">窗口覆盖</span>' : '<span class="tag tag-default">继承默认</span>');
-                var reset = o.win != null ? '<a data-act="reset-win" data-store="' + s.id + '">恢复继承</a>' : '';
-                return '<div class="aip-store-row">' +
-                    '<div class="aip-store-name" title="' + esc(s.name) + '">' + esc(s.name) + '</div>' +
-                    '<div class="aip-store-ctrl">' +
-                    '  <button type="button" class="switch' + (off ? "" : " on") + '" role="switch" aria-checked="' + (off ? "false" : "true") + '" data-act="toggle-store" data-store="' + s.id + '" aria-label="' + esc(s.name) + '参与自动建单"><span class="knob"></span></button>' +
-                    '  <div class="aip-store-win">' +
-                    '    <div class="aip-win-group"><input class="aip-win aip-swin" type="number" inputmode="numeric" min="5" max="120" step="1" value="' + win + '" data-store="' + s.id + '" aria-label="' + esc(s.name) + '合并窗口（分钟）"' + (off ? " disabled" : "") + '><span class="unit">分钟</span></div>' +
-                    '    <div class="aip-store-tag">' + tag + (reset ? " · " + reset : "") + '</div>' +
-                    '  </div>' +
-                    '</div></div>';
+                var pk = s.pkg;
+                var usable = storeActive(s);
+                var ruleN = (algo.rules && algo.rules[s.id]) || 0;
+                var ruleHtml = ruleN > 0
+                    ? '<span class="aip-part-text"><b>' + ruleN + '</b> 个检测区域</span>'
+                    : '<span class="aip-part-text is-empty">未配置检测区域</span>';
+                var pkgHtml = pk.state === "active"
+                    ? '<span class="aip-part-text">有效至 ' + esc(pk.expire) + '</span>'
+                    : '<span class="aip-part-text is-' + (pk.state === "expired" ? "warn" : "muted") + '">' +
+                      (pk.state === "expired" ? "资源包已到期" : "未开通资源包") + '</span>';
+                var canEdit = algo.on && usable && !ro;
+                var title = ro ? "总部只读"
+                    : !algo.on ? "自动建单未开启，无法调整门店"
+                    : usable ? (off ? "点击开启自动建单" : "点击关闭自动建单")
+                    : (pk.state === "expired" ? "门店资源包已到期，无法自动建单" : "门店未开通资源包，无法自动建单");
+                var toggle = ro
+                    ? '<span class="aip-switch is-static' + (off ? "" : " on") + '" title="' + (off ? "已关闭" : "已开启") + '"></span>'
+                    : '<button type="button" class="aip-switch' + (off ? "" : " on") + '" role="switch" data-act="toggle-store" data-store="' + s.id + '" aria-checked="' + (off ? "false" : "true") + '"' +
+                      (canEdit ? "" : ' disabled aria-disabled="true"') + ' aria-label="' + esc(s.name) + (off ? "开启" : "关闭") + '自动建单" title="' + esc(title) + '"></button>';
+                return '<tr' + (off ? ' class="aip-row-muted"' : '') + '>' +
+                    '<td><div class="aip-sub-name"><span class="nm" title="' + esc(s.name) + '">' + esc(s.name) + '</span></div></td>' +
+                    '<td>' + storeStateHtml(storeStateOf(algo, s)) + '</td>' +
+                    '<td>' + ruleHtml + '</td>' +
+                    '<td>' + pkgHtml + '</td>' +
+                    '<td>' + toggle + '</td>' +
+                    '</tr>';
             }).join("");
-        }
-
-        function closeDrawer() {
-            var algoId = state.drawer ? state.drawer.algoId : "";
-            var d = document.getElementById("aipDrawer");
-            if (d) d.parentNode.removeChild(d);
-            state.drawer = null;
-            renderDetail();
-            var trigger = algoId ? root.querySelector('[data-act="open-drawer"][data-algo="' + algoId + '"]') : null;
-            if (trigger) trigger.focus();
+            host.innerHTML = '<div class="aip-table-wrap"><table class="aip-table aip-store-table"><thead><tr>' +
+                '    <th>门店</th><th class="aip-col-state">告警状态</th><th class="aip-col-rule">检测区域</th><th class="aip-col-pkg">资源包</th><th class="aip-col-order">AI 自动建单</th>' +
+                '  </tr></thead><tbody>' + rows + '</tbody></table></div>' +
+                '  <div class="aip-foot-note">状态判定顺序：未开启自动建单（企业开关或门店参与已关闭）→ 未开通资源包 → 资源包已到期 → 未配置检测区域 → 已开启。资源包与规则读取自门店，此处不可修改。</div>';
         }
 
         function cleanupOv(algo, sid) {
             var o = algo.ov[sid];
             if (!o) return;
-            if (o.on !== false && o.win == null) delete algo.ov[sid];
+            if (o.on !== false) delete algo.ov[sid];
         }
 
-        /* ============ 批量弹窗 ============ */
-        function openBatch(mode) {
-            var ids = selectedIds();
+        /* ============ 批量配置算法弹窗 ============ */
+        function batchCurState(algo) {
+            var on = 0;
+            state.modal.ids.forEach(function (id) { if (data[id].algos[algo.id].on) on++; });
+            if (on === 0) return "未开启";
+            return on === state.modal.ids.length ? "已开启" : "部分开启";
+        }
+
+        function openBatch(scope) {
+            var ids = scope === "ent" ? [state.entId] : selectedIds();
             if (!ids.length) { UI.toast("请先选择企业", "warn"); return; }
-            state.modal = { mode: mode, ids: ids, algoId: ALGOS[0].id, lastFocus: document.activeElement };
-            var title = mode === "enable" ? "批量启用算法" : mode === "disable" ? "批量停用算法" : "批量设置合并窗口";
-            var okText = mode === "enable" ? "确认启用" : mode === "disable" ? "确认停用" : "确认设置";
-            var body = '<div class="aip-field"><label for="aipBatchAlgo">算法</label><select class="aip-select" id="aipBatchAlgo" aria-label="选择算法">' +
-                ALGOS.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + '</option>'; }).join("") +
-                '</select></div>';
-            if (mode === "win") {
-                body += '<div class="aip-field"><label for="aipBatchWin">企业默认窗口</label><div class="aip-win-group"><input class="aip-win" id="aipBatchWin" type="number" inputmode="numeric" min="5" max="120" step="1" value="30" aria-label="企业默认合并窗口（分钟）"><span class="unit">分钟</span></div></div>';
-            }
-            body += '<div class="aip-impact" id="aipImpact" aria-live="polite"></div>';
+            state.modal = { scope: scope, ids: ids, lastFocus: document.activeElement };
+            var cfg = data[ids[0]];
+            var target = scope === "ent"
+                ? '<b>' + esc(cfg.name) + '</b> · ' + cfg.stores.length + ' 家门店'
+                : '已选 <b>' + ids.length + '</b> 家企业 · 共 <b>' +
+                    ids.reduce(function (n, id) { return n + data[id].stores.length; }, 0) + '</b> 家门店';
+            var body =
+                '<div class="aip-batch-scope"><span>目标</span><span>' + target + '</span></div>' +
+                '<div class="aip-sub-head">勾选要开启自动建单的算法，不勾选的算法将被关闭</div>' +
+                '<table class="aip-batch-table"><thead><tr><th class="chk"></th><th>算法</th></tr></thead>' +
+                '<tbody id="aipAlgoList">' +
+                ALGOS.map(function (a) {
+                    var checked = batchCurState(a) !== "未开启";
+                    return '<tr>' +
+                        '<td class="chk"><input type="checkbox" data-act="algo-check" data-algo="' + a.id + '" aria-label="开启' + esc(a.name) + '"' + (checked ? " checked" : "") + '></td>' +
+                        '<td><div class="algo-cell"><div class="algo-main"><div class="nm">' + esc(a.name) + '</div><div class="ds">' + esc(a.desc || "") + '</div></div>' +
+                        '<span class="st' + (checked ? " on" : "") + '">' + (checked ? "开启" : "关闭") + '</span></div></td>' +
+                        '</tr>';
+                }).join("") +
+                '</tbody></table>' +
+                '<div class="aip-batch-opts">' +
+                '  <span class="aip-batch-hint">勾选即开启自动建单，不勾选即关闭</span>' +
+                '</div>' +
+                '<div class="aip-impact" id="aipImpact" aria-live="polite"></div>';
             var mask = document.createElement("div");
             mask.className = "aip-mask";
             mask.id = "aipModalMask";
             mask.innerHTML =
-                '<div class="aip-modal" id="aipModal" role="dialog" aria-modal="true" aria-labelledby="aipModalTitle">' +
-                '  <div class="aip-modal-head"><span id="aipModalTitle">' + title + '</span><button type="button" class="aip-modal-close" data-act="close-modal" aria-label="关闭">×</button></div>' +
+                '<div class="aip-modal wide" id="aipModal" role="dialog" aria-modal="true" aria-labelledby="aipModalTitle">' +
+                '  <div class="aip-modal-head"><span id="aipModalTitle">批量配置算法</span><button type="button" class="aip-modal-close" data-act="close-modal" aria-label="关闭">×</button></div>' +
                 '  <div class="aip-modal-body">' + body + '</div>' +
-                '  <div class="aip-modal-foot"><button type="button" class="btn" data-act="close-modal">取消</button><button type="button" class="btn primary" data-act="confirm-batch">' + okText + '</button></div>' +
+                '  <div class="aip-modal-foot"><button type="button" class="btn" data-act="close-modal">取消</button><button type="button" class="btn primary" data-act="confirm-batch">保存</button></div>' +
                 '</div>';
             root.appendChild(mask);
+            ALGOS.forEach(function (a) {
+                var on = 0;
+                ids.forEach(function (id) { if (data[id].algos[a.id].on) on++; });
+                if (on > 0 && on < ids.length) {
+                    var b = document.querySelector('#aipAlgoList input[data-algo="' + a.id + '"]');
+                    if (b) b.indeterminate = true;
+                }
+            });
             updateImpact();
             mask.addEventListener("keydown", function (ev) {
                 if (ev.key === "Escape") { ev.stopPropagation(); closeModal(); }
             });
-            var first = document.getElementById("aipBatchAlgo");
+            var first = document.querySelector('#aipAlgoList input[type="checkbox"]');
             if (first) first.focus();
+        }
+
+        function batchCheckedAlgos() {
+            var out = [];
+            var boxes = document.querySelectorAll('#aipAlgoList input[type="checkbox"]');
+            Array.prototype.forEach.call(boxes, function (b) {
+                if (b.checked) out.push(b.getAttribute("data-algo"));
+            });
+            return out;
         }
 
         function updateImpact() {
             var el = document.getElementById("aipImpact");
             if (!el || !state.modal) return;
-            var m = state.modal;
-            var select = document.getElementById("aipBatchAlgo");
-            if (select) m.algoId = select.value;
-            var a = algoById(m.algoId);
-            var stores = 0, overrides = 0, offMaster = 0;
-            m.ids.forEach(function (id) {
-                var cfg = data[id];
-                stores += cfg.stores.length;
-                var algo = cfg.algos[m.algoId];
-                Object.keys(algo.ov || {}).forEach(function (sid) { if (algo.ov[sid].win != null) overrides++; });
-                if (!cfg.master) offMaster++;
+            Array.prototype.forEach.call(document.querySelectorAll('#aipAlgoList input[type="checkbox"]'), function (b) {
+                var st = b.parentNode.parentNode.querySelector('.st');
+                if (!st) return;
+                st.textContent = b.checked ? "开启" : "关闭";
+                st.classList.toggle("on", b.checked);
             });
-            var scopeMsg, ruleMsg;
-            if (m.mode === "enable") {
-                scopeMsg = '将启用「<b>' + esc(a.name) + '</b>」：<b>' + m.ids.length + '</b> 家企业 / <b>' + stores + '</b> 家门店。';
-            } else if (m.mode === "disable") {
-                scopeMsg = '将停用「<b>' + esc(a.name) + '</b>」：<b>' + m.ids.length + '</b> 家企业 / <b>' + stores + '</b> 家门店。';
+            var m = state.modal;
+            var onIds = batchCheckedAlgos();
+            var stores = m.ids.reduce(function (n, id) { return n + data[id].stores.length; }, 0);
+            var onCount = onIds.length, offCount = ALGOS.length - onCount;
+            var scopeMsg;
+            if (!offCount) {
+                scopeMsg = '提交后开启全部 <b>' + ALGOS.length + '</b> 个算法：<b>' + m.ids.length + '</b> 家企业 / <b>' + stores + '</b> 家门店。';
+            } else if (!onCount) {
+                scopeMsg = '提交后关闭全部 <b>' + ALGOS.length + '</b> 个算法：<b>' + m.ids.length + '</b> 家企业 / <b>' + stores + '</b> 家门店。';
             } else {
-                var winEl = document.getElementById("aipBatchWin");
-                var w = winEl ? winEl.value : 30;
-                scopeMsg = '将把「<b>' + esc(a.name) + '</b>」的企业默认窗口设为 <b>' + esc(w) + '</b> 分钟：<b>' + m.ids.length + '</b> 家企业 / <b>' + stores + '</b> 家门店。';
+                scopeMsg = '提交后开启 <b>' + onCount + '</b> 个算法、关闭 <b>' + offCount + '</b> 个算法：<b>' + m.ids.length + '</b> 家企业 / <b>' + stores + '</b> 家门店。';
             }
-            ruleMsg = '仅作用于本页所选企业，已有门店例外本次不会覆盖' +
-                (m.mode === "win" && overrides ? '（其中 <b>' + overrides + '</b> 家门店设置了窗口覆盖）' : '') + '。';
-            if (m.mode === "enable" && offMaster) {
-                ruleMsg += ' 其中 <b>' + offMaster + '</b> 家企业总开关已关闭，启用后仍不生效。';
-            }
+            var ruleMsg = '只改所选企业的算法级默认开关，门店单独关闭的保持不变；企业关闭算法后门店不能单独开启；门店资源包状态与检测规则不受影响，资源包不可用或无规则的门店不产生告警。';
             el.innerHTML = '<div class="aip-impact-row"><span class="aip-impact-label">影响范围</span><span>' + scopeMsg + '</span></div>' +
                 '<div class="aip-impact-row"><span class="aip-impact-label">执行规则</span><span>' + ruleMsg + '</span></div>';
         }
@@ -720,30 +994,27 @@
         function confirmBatch() {
             if (!state.modal) return;
             var m = state.modal;
-            var algo = null;
-            var win = 0;
-            if (m.mode === "win") {
-                var el = document.getElementById("aipBatchWin");
-                win = el ? parseInt(el.value, 10) : NaN;
-                if (!(win >= 5 && win <= 120)) { UI.toast("合并窗口需为 5–120 分钟的整数", "warn"); return; }
-            }
+            var onMap = {};
+            batchCheckedAlgos().forEach(function (id) { onMap[id] = true; });
             var t = nowShort();
+            var checkedCount = Object.keys(onMap).length;
             m.ids.forEach(function (id) {
                 var cfg = data[id];
-                var a = cfg.algos[m.algoId];
-                if (m.mode === "enable") a.on = true;
-                else if (m.mode === "disable") a.on = false;
-                else a.win = win;
+                ALGOS.forEach(function (a) {
+                    cfg.algos[a.id].on = !!onMap[a.id];
+                });
                 cfg.updatedBy = roleName();
                 cfg.updatedAt = t;
             });
-            var name = algoById(m.algoId).name;
-            var txt = m.mode === "win" ? "已将 " + m.ids.length + " 家企业的「" + name + "」窗口设为 " + win + " 分钟" :
-                m.mode === "enable" ? "已为 " + m.ids.length + " 家企业启用「" + name + "」" :
-                    "已为 " + m.ids.length + " 家企业停用「" + name + "」";
+            var offCount = ALGOS.length - checkedCount;
+            var txt = "已开启 " + checkedCount + " 个算法、关闭 " + offCount + " 个算法（" + m.ids.length + " 家企业）";
             closeModal(true);
-            clearSelection();
-            renderListBody();
+            if (m.scope === "ent") {
+                renderDetail();
+            } else {
+                clearSelection();
+                renderListBody();
+            }
             UI.toast(txt);
         }
 
@@ -762,34 +1033,15 @@
             undoFn = null;
         }
         function refreshCurrent() {
-            if (state.drawer) { renderDrawerList(); return; }
             if (state.view === "detail") renderDetail();
             else renderListBody();
-        }
-
-        function saveDetailWin(entId, algoId, input) {
-            var cfg = data[entId];
-            var algo = cfg.algos[algoId];
-            var v = parseInt(input.value, 10);
-            if (!(v >= 5 && v <= 120)) {
-                UI.toast("合并窗口需为 5–120 分钟的整数", "warn");
-                input.value = algo.win;
-                return;
-            }
-            if (v === algo.win) return;
-            var old = algo.win;
-            algo.win = v;
-            touch(cfg);
-            renderDetail();
-            UI.toast("合并窗口已保存：" + old + " → " + v + " 分钟");
         }
 
         /* ============ 事件 ============ */
         root.addEventListener("click", function (e) {
             var t = e.target;
             if (t.classList && t.classList.contains("aip-mask")) {
-                if (t.classList.contains("aip-drawer-mask")) closeDrawer();
-                else closeModal();
+                closeModal();
                 return;
             }
             /* 勾选格整格可点，避免点空白处误入企业详情 */
@@ -815,20 +1067,27 @@
                 return;
             }
             if (act === "reset-filter") {
-                state.kw = ""; state.status = "all"; state.algo = "all"; state.page = 1; clearSelection(); renderList();
+                state.kw = ""; state.status = "all"; state.algoKw = ""; state.page = 1; clearSelection(); renderList();
                 return;
             }
-            if (act === "drawer-filter") {
-                if (!state.drawer) return;
-                state.drawer.filter = el.getAttribute("data-filter");
-                renderDrawerList();
-                return;
-            }
-
-            if (act === "back") { state.view = "list"; clearSelection(); renderList(); return; }
+            if (act === "back") { state.view = "list"; state.openAlgo = ""; state.storeAlgo = ""; clearSelection(); renderList(); return; }
             if (act === "open-ent") {
                 state.entId = el.getAttribute("data-id");
                 state.view = "detail";
+                state.openAlgo = "";
+                state.storeAlgo = "";
+                renderDetail();
+                return;
+            }
+            if (act === "open-store-config") {
+                state.storeAlgo = el.getAttribute("data-algo");
+                state.openAlgo = state.storeAlgo;
+                renderDetail();
+                return;
+            }
+            if (act === "back-algo") {
+                state.storeAlgo = "";
+                state.openAlgo = "";
                 renderDetail();
                 return;
             }
@@ -838,10 +1097,8 @@
                 return;
             }
             if (act === "clear-sel") { clearSelection(); renderListBody(); return; }
-            if (act === "batch-enable" || act === "batch-disable" || act === "batch-win") {
-                openBatch(act === "batch-enable" ? "enable" : act === "batch-disable" ? "disable" : "win");
-                return;
-            }
+            if (act === "batch-open") { if (state.role !== "supervisor") openBatch("list"); return; }
+            if (act === "batch-open-ent") { if (state.role !== "supervisor") openBatch("ent"); return; }
             if (act === "close-modal") { closeModal(); return; }
             if (act === "confirm-batch") { confirmBatch(); return; }
             if (act === "undo") {
@@ -850,43 +1107,33 @@
                 if (fn) { fn(); UI.toast("已撤销"); }
                 return;
             }
-            if (act === "toggle-master") {
-                var cfg = data[state.entId];
-                var prev = { v: cfg.master, by: cfg.updatedBy, at: cfg.updatedAt };
-                cfg.master = !cfg.master;
-                touch(cfg);
-                renderDetail();
-                showUndo((cfg.master ? "已开启" : "已关闭") + "AI巡检总开关", function () {
-                    cfg.master = prev.v; cfg.updatedBy = prev.by; cfg.updatedAt = prev.at;
-                    refreshCurrent();
-                });
-                return;
-            }
             if (act === "toggle-algo") {
+                if (state.role === "supervisor") return;
                 var c1 = data[state.entId];
                 var aid = el.getAttribute("data-algo");
                 var a1 = c1.algos[aid];
                 var p1 = { v: a1.on, by: c1.updatedBy, at: c1.updatedAt };
                 a1.on = !a1.on;
+                if (!a1.on && state.openAlgo === aid) state.openAlgo = "";
+                if (!a1.on && state.storeAlgo === aid) state.storeAlgo = "";
                 touch(c1);
                 renderDetail();
-                showUndo((a1.on ? "已启用" : "已停用") + "「" + algoById(aid).name + "」", function () {
+                showUndo((a1.on ? "已启用" : "已停用") + "「" + algoById(aid).name + "」自动建单", function () {
                     a1.on = p1.v; c1.updatedBy = p1.by; c1.updatedAt = p1.at;
                     refreshCurrent();
                 });
                 return;
             }
-            if (act === "save-win") {
-                var inp = el.closest("td") ? el.closest("td").querySelector(".aip-win") : null;
-                if (inp) saveDetailWin(el.getAttribute("data-ent"), el.getAttribute("data-algo"), inp);
-                return;
-            }
-            if (act === "open-drawer") { openDrawer(el.getAttribute("data-algo")); return; }
-            if (act === "close-drawer") { closeDrawer(); return; }
             if (act === "toggle-store") {
+                if (state.role === "supervisor") return;
                 var c2 = data[state.entId];
-                var a2 = c2.algos[state.drawer.algoId];
+                var a2 = c2.algos[state.openAlgo];
                 var sid = el.getAttribute("data-store");
+                var store = c2.stores.filter(function (x) { return x.id === sid; })[0];
+                if (!store || !storeActive(store)) {
+                    UI.toast("该门店资源包已到期或未开通，无法参与自动建单", "warn");
+                    return;
+                }
                 var snapshot = JSON.stringify(a2.ov);
                 var prevBy = c2.updatedBy, prevAt = c2.updatedAt;
                 var o = a2.ov[sid] || {};
@@ -895,33 +1142,11 @@
                 if (!a2.ov[sid]) a2.ov[sid] = o;
                 cleanupOv(a2, sid);
                 touch(c2);
-                renderDrawerList();
-                showUndo((o.on === false ? "已关闭门店参与" : "已恢复门店参与"), function () {
+                renderDetail();
+                showUndo((o.on === false ? "已关闭该门店的自动建单" : "已恢复该门店的自动建单"), function () {
                     a2.ov = JSON.parse(snapshot);
                     c2.updatedBy = prevBy; c2.updatedAt = prevAt;
                     refreshCurrent();
-                });
-                return;
-            }
-            if (act === "reset-win") {
-                var c3 = data[state.entId];
-                var a3 = c3.algos[state.drawer.algoId];
-                var sid3 = el.getAttribute("data-store");
-                if (a3.ov[sid3]) { delete a3.ov[sid3].win; cleanupOv(a3, sid3); }
-                touch(c3);
-                renderDrawerList();
-                UI.toast("已恢复继承企业默认窗口");
-                return;
-            }
-            if (act === "reset-all") {
-                var c4 = data[state.entId];
-                var a4 = c4.algos[state.drawer.algoId];
-                if (!Object.keys(a4.ov || {}).length) { UI.toast("当前没有门店例外", "warn"); return; }
-                UI.confirm("恢复全部继承", "将清除「" + algoById(state.drawer.algoId).name + "」下所有门店例外，门店将全部继承企业默认配置。", function () {
-                    a4.ov = {};
-                    touch(c4);
-                    renderDrawerList();
-                    UI.toast("已恢复全部继承");
                 });
                 return;
             }
@@ -932,10 +1157,7 @@
             if (t.id === "aipStatus") {
                 state.status = t.value; state.page = 1; clearSelection(); renderListBody(); return;
             }
-            if (t.id === "aipAlgo") {
-                state.algo = t.value; state.page = 1; clearSelection(); renderListBody(); return;
-            }
-            if (t.id === "aipBatchAlgo" || t.id === "aipBatchWin") {
+            if (t.getAttribute("data-act") === "algo-check") {
                 updateImpact();
                 return;
             }
@@ -952,24 +1174,6 @@
                 renderListBody();
                 return;
             }
-            if (t.classList && t.classList.contains("aip-swin")) {
-                var cfg = data[state.entId];
-                var algo = cfg.algos[state.drawer.algoId];
-                var sid = t.getAttribute("data-store");
-                var v = parseInt(t.value, 10);
-                if (!(v >= 5 && v <= 120)) {
-                    UI.toast("合并窗口需为 5–120 分钟的整数", "warn");
-                    t.value = (algo.ov[sid] && algo.ov[sid].win != null) ? algo.ov[sid].win : algo.win;
-                    return;
-                }
-                var o = algo.ov[sid] || (algo.ov[sid] = {});
-                if (v === algo.win) delete o.win;
-                else o.win = v;
-                cleanupOv(algo, sid);
-                touch(cfg);
-                renderDrawerList();
-                UI.toast("门店窗口已保存");
-            }
         });
 
         root.addEventListener("input", function (e) {
@@ -980,39 +1184,8 @@
                 if (clr) clr.hidden = !t.value;
                 renderListBody(); return;
             }
-            if (t.id === "aipStoreKw" && state.drawer) {
-                state.drawer.kw = t.value; renderDrawerList(); return;
-            }
-            if (t.id === "aipBatchWin") { updateImpact(); return; }
-            if (t.classList && t.classList.contains("aip-win") && t.closest("td")) {
-                var entId = t.getAttribute("data-ent");
-                var algoId = t.getAttribute("data-algo");
-                var cfg = data[entId];
-                var algo = cfg && cfg.algos[algoId];
-                var btn = t.closest("td").querySelector('[data-act="save-win"]');
-                if (btn && algo) btn.hidden = String(t.value) === String(algo.win);
-            }
-        });
-
-        root.addEventListener("keydown", function (e) {
-            var t = e.target;
-            if (!t.classList || !t.classList.contains("aip-win")) return;
-            var algoId = t.getAttribute("data-algo");
-            if (!t.classList.contains("aip-swin") && !algoId) return;
-            if (e.key === "Enter") {
-                e.preventDefault();
-                if (t.classList.contains("aip-swin")) { t.blur(); }
-                else {
-                    var td = t.closest("td");
-                    var btn = td && td.querySelector('[data-act="save-win"]');
-                    if (btn) btn.click();
-                }
-            } else if (e.key === "Escape" && !t.classList.contains("aip-swin")) {
-                var cfg = data[state.entId];
-                var a = cfg && cfg.algos[t.getAttribute("data-algo")];
-                if (a) t.value = a.win;
-                var b = t.closest("td") && t.closest("td").querySelector('[data-act="save-win"]');
-                if (b) b.hidden = true;
+            if (t.id === "aipAlgoKw") {
+                state.algoKw = t.value; state.page = 1; clearSelection(); renderListBody(); return;
             }
         });
 

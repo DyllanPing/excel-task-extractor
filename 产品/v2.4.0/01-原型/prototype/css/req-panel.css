@@ -126,6 +126,10 @@
 .reqp-role-chip.has { color: var(--text-2, #5f6673); border-color: #dbe3f2; background: #f7f9fd; }
 .reqp-role-chip.empty { opacity: .55; }
 .reqp-role-chip:hover { border-color: #c6dcff; color: var(--blue, #2d68f6); }
+/* 无权限页面的示意角色条：只做展示，不可点击 */
+.reqp-role-chip.is-static { cursor: default; }
+.reqp-role-chip.is-static:hover { border-color: #e8ebf0; color: var(--text-3, #99a0ab); }
+.reqp-role-chip.is-static.has:hover { border-color: #dbe3f2; color: var(--text-2, #5f6673); }
 .reqp-role-chip.on {
     background: var(--blue, #2d68f6);
     border-color: var(--blue, #2d68f6);

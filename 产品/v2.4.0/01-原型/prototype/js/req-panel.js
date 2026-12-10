@@ -551,6 +551,24 @@
             "</div>";
     }
 
+    /* 当前角色无权限时：仍展示角色筛选条，用深浅标出能查看该页面的角色 */
+    function pageRoleChips(node, platform) {
+        return '<div class="reqp-roles" role="group" aria-label="可查看该页面的角色">' +
+            '<span class="reqp-roles-label">只看</span>' +
+            ROLE_FILTERS.map(function (f) {
+                var hit = true;
+                if (f.key !== "all") {
+                    var keys = f.roles || [f.key];
+                    hit = keys.some(function (r) {
+                        return pageVisible(node.meta, r === "county" ? "city" : r, platform);
+                    });
+                }
+                var cls = "reqp-role-chip is-static" + (hit ? " has" : " empty");
+                return '<span class="' + cls + '">' + esc(f.label) + "</span>";
+            }).join("") +
+            "</div>";
+    }
+
     /* 模块聚合：递归收集下属页面需求，按编号去重
      * bypassRole=true 时忽略页面权限，仅用于判断「是否有需求被角色挡住」 */
     function collectModuleReqs(node, role, bypassRole) {
@@ -605,7 +623,10 @@
 
         var pageHidden = isPage && state === "hidden";
         if (pageHidden) {
-            var pageRoles = (node.meta.roles || []).map(function (r) { return esc(roleName(r)); });
+            var pageRoles = ALL_ROLES.filter(function (r) {
+                return pageVisible(node.meta, r, platform);
+            }).map(function (r) { return esc(roleName(r)); });
+            head += pageRoleChips(node, platform);
             head += '<div class="reqp-detail-stats">' +
                 (pageRoles.length ? "该页面仅对 " + pageRoles.join(" / ") + " 开放" : "当前角色无权限访问此页面") +
                 "</div>";
@@ -785,7 +806,7 @@
             var t = e.target;
             if (t.closest && t.closest(".reqp-fold")) { setCollapsed(true, true); return; }
             if (t.closest && t.closest(".reqp-tab")) { setCollapsed(false, true); return; }
-            var chip = t.closest && t.closest(".reqp-role-chip");
+            var chip = t.closest && t.closest(".reqp-role-chip[data-rf]");
             if (chip) {
                 roleFilter = chip.getAttribute("data-rf") || "all";
                 renderAll(false);

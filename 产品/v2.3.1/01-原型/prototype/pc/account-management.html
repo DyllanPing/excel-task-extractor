@@ -8,30 +8,56 @@
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/pc.css?v=20261123">
     <style>
+        .acct-layout{display:flex;gap:16px;align-items:flex-start}
+        .acct-left{width:300px;flex:none;margin-bottom:0}
+        .acct-left .box-title{font-size:16px;margin-bottom:14px}
+        .org-search input{width:100%;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box}
+        .org-tree{margin-top:12px;max-height:calc(100vh - 310px);overflow:auto}
+        .org-node{display:flex;align-items:center;gap:4px;height:32px;padding-right:10px;border-radius:7px;font-size:13px;color:var(--text-2);cursor:pointer;white-space:nowrap}
+        .org-node:hover{background:#f7faff}
+        .org-node.on{background:var(--brand-soft);color:var(--brand);font-weight:500}
+        .org-node .caret{width:14px;flex:none;text-align:center;font-size:11px;color:var(--text-3)}
+        .org-empty{padding:20px;text-align:center;color:var(--text-3);font-size:13px}
+        .acct-right{flex:1;min-width:0}
+        .acct-filter-box{margin-bottom:16px}
+        .acct-filter{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+        .acct-filter .fi{display:flex;align-items:center;gap:8px}
+        .acct-filter .fi label{font-size:13px;color:var(--text-2);white-space:nowrap}
+        .acct-filter .fi input,.acct-filter .fi select{width:170px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--text);background:#fff;font-family:inherit;outline:none;box-sizing:border-box}
+        .acct-filter .acts{margin-left:auto;display:flex;gap:8px}
+        .acct-tip{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;color:var(--text-3);line-height:1.6}
         .row-act{display:flex;gap:12px;flex-wrap:wrap}
         .row-act .lnk{font-size:13px;color:var(--blue);cursor:pointer;white-space:nowrap}
         .row-act .lnk.danger{color:var(--bad)}
-        .row-act .lnk.off{color:#c0c4cc;cursor:default}
         .pager{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:14px 20px;font-size:12px;color:var(--text-3)}
-        .pager .pg{min-width:28px;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text-2);cursor:pointer;font-family:inherit}
-        .pager .pg.on{border-color:var(--blue);color:var(--blue);background:var(--brand-soft)}
         .modal-body .form-row{display:block;margin-bottom:14px}
         .modal-body .form-row label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px}
         .modal-body .form-row input{width:100%;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--text);background:#fff;font-family:inherit;outline:none;box-sizing:border-box}
+        .modal-body .form-row select{width:100%;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--text);background:#fff;font-family:inherit;outline:none;box-sizing:border-box}
         .modal-body .form-row .required{color:var(--bad)}
         .form-tip{font-size:12px;color:var(--text-3);line-height:1.6;margin-top:6px}
         .bind-tools{display:flex;align-items:center;gap:10px;padding:0 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
         .bind-tools input{flex:1;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;outline:none}
         .bind-tools .lnk{font-size:12px;color:var(--blue);cursor:pointer;white-space:nowrap}
-        .bind-list{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:9px}
-        .bind-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #f2f3f5;cursor:pointer;font-size:13px}
-        .bind-item:last-child{border-bottom:0}
-        .bind-item:hover{background:#f7faff}
-        .bind-item input{width:16px;height:16px;accent-color:#2d68f6}
-        .bind-item .bi-main{flex:1;min-width:0}
-        .bind-item .bi-name{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .bind-item .bi-sub{font-size:12px;color:var(--text-3);margin-top:2px}
-        .bind-empty{padding:28px;text-align:center;color:var(--text-3);font-size:13px}
+        .bind-search{position:relative;flex:1}
+        .bind-search input{width:100%;height:36px;border:1px solid var(--line);border-radius:9px;padding:0 12px 0 34px;font:inherit;font-size:13px;outline:none;color:var(--text);background:#fff;box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+        .bind-search input:focus{border-color:#9dbaf8;box-shadow:0 0 0 3px rgba(45,104,246,.08)}
+        .bind-search::before{content:'';position:absolute;left:13px;top:11px;width:12px;height:12px;border:2px solid #9aa3b2;border-radius:50%;box-sizing:border-box;pointer-events:none}
+        .bind-search::after{content:'';position:absolute;left:23px;top:22px;width:6px;height:2px;background:#9aa3b2;transform:rotate(45deg);border-radius:1px;pointer-events:none}
+        .bind-quick{display:flex;align-items:center;gap:10px}
+        .bind-quick i{width:1px;height:12px;background:var(--line)}
+        .bind-summary{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px;font-size:12px;color:var(--text-3)}
+        .bind-summary b{color:var(--blue);font-size:13px;margin:0 1px}
+        .bind-list{max-height:336px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+        .bind-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+        .bind-item:hover{border-color:#c7d5f4;background:#fbfcff}
+        .bind-item.on{border-color:#9dbaf8;background:#f4f8ff;box-shadow:0 0 0 3px rgba(45,104,246,.06)}
+        .bind-item input{width:17px;height:17px;flex:none;accent-color:#2d68f6;cursor:pointer;margin:0}
+        .bind-item .bi-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+        .bind-item .bi-name{color:var(--text);font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .bind-item .bi-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3)}
+        .bind-item .bi-tag{height:18px;line-height:18px;padding:0 6px;border-radius:4px;background:#eef2f9;color:#5b6b8c;font-size:11px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+        .bind-empty{padding:36px 28px;text-align:center;color:var(--text-3);font-size:13px;border:1px dashed var(--line);border-radius:10px}
         .ent-chips{display:flex;flex-wrap:wrap;gap:6px;max-width:420px}
         .ent-chip{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:#f2f5fb;color:#4a5a7a;font-size:12px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
         .no-perm{padding:80px 20px;text-align:center;color:var(--text-3)}
@@ -48,40 +74,75 @@
                 <div class="page active" id="pageMain">
                     <div class="page-head">
                         <h2>账号管理</h2>
-                        <span class="page-sub">平台管理员 · 开通总部账号并绑定可见企业</span>
-                        <button class="btn primary" style="margin-left:auto;" onclick="openCreate()">+ 新建总部账号</button>
+                        <span class="page-sub">平台管理员 · 管理员账号与总部账号统一管理</span>
                     </div>
 
-                    <div class="box box-flush">
-                        <div class="box-head">
-                            <div class="filter-bar">
-                                <div class="search-box">
-                                    <input type="text" id="kw" placeholder="搜索姓名 / 手机号" oninput="renderTable()">
-                                </div>
-                                <select id="statusFilter" onchange="renderTable()">
-                                    <option value="">全部状态</option>
-                                    <option value="正常">正常</option>
-                                    <option value="停用">停用</option>
-                                </select>
+                    <div class="acct-layout">
+                        <div class="box acct-left">
+                            <div class="box-title">组织列表</div>
+                            <div class="org-search">
+                                <input type="text" id="orgKw" placeholder="查询组织名称" oninput="renderOrgTree()">
                             </div>
-                            <span style="font-size:12px;color:var(--text-3)">总部账号不配置区划，数据范围 = 绑定企业并集</span>
+                            <div class="org-tree" id="orgTree"></div>
                         </div>
-                        <div class="box-body" style="padding:0;">
-                            <table class="env-table">
-                                <thead>
-                                    <tr>
-                                        <th>姓名</th>
-                                        <th>手机号</th>
-                                        <th>账号类型</th>
-                                        <th>绑定企业</th>
-                                        <th>状态</th>
-                                        <th>创建时间</th>
-                                        <th>操作</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="accountBody"></tbody>
-                            </table>
-                            <div class="pager"><span>共 <b id="totalNum">0</b> 条</span></div>
+
+                        <div class="acct-right">
+                            <div class="box acct-filter-box">
+                                <div class="acct-filter">
+                                    <div class="fi">
+                                        <label>账号</label>
+                                        <input type="text" id="kw" placeholder="请输入账号 / 手机号" oninput="renderList()">
+                                    </div>
+                                    <div class="fi">
+                                        <label>姓名</label>
+                                        <input type="text" id="nameKw" placeholder="请输入姓名" oninput="renderList()">
+                                    </div>
+                                    <div class="fi">
+                                        <label>账号类型</label>
+                                        <select id="typeFilter" onchange="renderList()">
+                                            <option value="">全部</option>
+                                            <option value="管理员">管理员</option>
+                                            <option value="普通用户">普通用户</option>
+                                            <option value="云网小微用户">云网小微用户</option>
+                                            <option value="双身份用户">双身份用户</option>
+                                            <option value="总部账号">总部账号</option>
+                                        </select>
+                                    </div>
+                                    <div class="acts">
+                                        <button class="btn" onclick="resetFilters()">重 置</button>
+                                        <button class="btn primary" onclick="renderList()">查 询</button>
+                                    </div>
+                                </div>
+                                <div class="acct-tip">总部账号不归属区划，左侧选择具体区划时仅展示该区划下的管理员账号；选择「全部账号」可查看全部。</div>
+                            </div>
+
+                            <div class="box box-flush">
+                                <div class="box-head">
+                                    <div class="box-title">账号列表</div>
+                                    <div style="display:flex;gap:8px;">
+                                        <button class="btn" onclick="openAdminCreate()">+ 新增管理员账号</button>
+                                        <button class="btn primary" onclick="openCreate()">+ 新建总部账号</button>
+                                    </div>
+                                </div>
+                                <div class="box-body" style="padding:0;">
+                                    <table class="env-table">
+                                        <thead>
+                                            <tr>
+                                                <th>序号</th>
+                                                <th>账号</th>
+                                                <th>姓名</th>
+                                                <th>账号类型</th>
+                                                <th>数据范围</th>
+                                                <th>状态</th>
+                                                <th>创建时间</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="listBody"></tbody>
+                                    </table>
+                                    <div class="pager"><span>共 <b id="totalNum">0</b> 条</span></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -90,10 +151,43 @@
     </div>
 </div>
 
+<!-- 新增管理员账号 -->
+<div class="modal-overlay" id="adminModal" onclick="closeModal(event, 'adminModal')">
+    <div class="modal" style="width:520px;" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <span class="modal-title">新增管理员账号</span>
+            <span class="modal-close" onclick="closeModal(null, 'adminModal')">×</span>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <label>账号 / 手机号 <span class="required">*</span></label>
+                <input type="text" id="aUser" maxlength="50" placeholder="请输入账号">
+            </div>
+            <div class="form-row">
+                <label>姓名 <span class="required">*</span></label>
+                <input type="text" id="aName" maxlength="20" placeholder="请输入姓名">
+            </div>
+            <div class="form-row">
+                <label>密码 <span class="required">*</span></label>
+                <input type="password" id="aPwd" maxlength="20" placeholder="8-20 位，包含大小写字母、数字和特殊字符">
+            </div>
+            <div class="form-row">
+                <label>所属区域 <span class="required">*</span></label>
+                <select id="aRegion"></select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeModal(null, 'adminModal')">取消</button>
+            <button class="btn primary" onclick="submitAdmin()">确认</button>
+        </div>
+    </div>
+</div>
+
+<!-- 新建总部账号 -->
 <div class="modal-overlay" id="createModal" onclick="closeModal(event, 'createModal')">
     <div class="modal" style="width:520px;" onclick="event.stopPropagation()">
         <div class="modal-header">
-            <span class="modal-title" id="modalTitle">新建总部账号</span>
+            <span class="modal-title">新建总部账号</span>
             <span class="modal-close" onclick="closeModal(null, 'createModal')">×</span>
         </div>
         <div class="modal-body">
@@ -110,7 +204,7 @@
                 <label>初始密码 <span class="required">*</span></label>
                 <input type="password" id="fPwd" maxlength="20" placeholder="8-20 位，字母 + 数字">
             </div>
-            <div class="form-tip">总部账号创建后默认无绑定企业，请在列表操作列「绑定企业」中配置范围。</div>
+            <div class="form-tip">总部账号不选择区划，创建后默认无绑定企业，请在列表操作列「绑定企业」中配置数据范围。</div>
         </div>
         <div class="modal-footer">
             <button class="btn" onclick="closeModal(null, 'createModal')">取消</button>
@@ -119,17 +213,27 @@
     </div>
 </div>
 
+<!-- 绑定企业 -->
 <div class="modal-overlay" id="bindModal" onclick="closeModal(event, 'bindModal')">
-    <div class="modal" style="width:580px;" onclick="event.stopPropagation()">
+    <div class="modal" style="width:620px;" onclick="event.stopPropagation()">
         <div class="modal-header">
             <span class="modal-title" id="bindTitle">绑定企业</span>
             <span class="modal-close" onclick="closeModal(null, 'bindModal')">×</span>
         </div>
         <div class="modal-body">
             <div class="bind-tools">
-                <input type="text" id="bindKw" placeholder="搜索企业名称 / 编号" oninput="renderBindList()">
-                <span class="lnk" onclick="checkAll(true)">全选</span>
-                <span class="lnk" onclick="checkAll(false)">清空</span>
+                <div class="bind-search">
+                    <input type="text" id="bindKw" placeholder="搜索企业名称 / 编号" oninput="renderBindList()">
+                </div>
+                <div class="bind-quick">
+                    <span class="lnk" onclick="checkAll(true)">全选</span>
+                    <i></i>
+                    <span class="lnk" onclick="checkAll(false)">清空</span>
+                </div>
+            </div>
+            <div class="bind-summary">
+                <span>已选 <b id="bindCount">0</b> 家</span>
+                <span>共 <span id="bindTotal">0</span> 家企业可选</span>
             </div>
             <div class="bind-list" id="bindList"></div>
             <div class="form-tip">保存后即时生效：新增企业立即可见，解绑企业立即不可见，进行中的轮巡将中断。</div>
@@ -145,6 +249,139 @@
 <script src="../js/ui.js?v=20261123"></script>
 <script src="../js/shell.js?v=20261123"></script>
 <script>
+    function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    /* ===================== 管理员账号数据（演示） ===================== */
+    var REGIONS = [{
+        id: '430000', name: '湖南省', children: [
+            { id: '430100', name: '长沙市', children: [{ id: '430102', name: '芙蓉区' }, { id: '430103', name: '天心区' }] },
+            { id: '430500', name: '邵阳市', children: [{ id: '430502', name: '双清区' }, { id: '430503', name: '大祥区' }] }
+        ]
+    }];
+
+    var adminRows = [
+        { id: 1, username: 'admin', name: '丁平洋', role: '管理员', region: '湖南省-长沙市', regionPath: ['430000', '430100'], time: '2025-11-02 10:20' },
+        { id: 2, username: 'cs_yunwei', name: '黎璞', role: '云网小微用户', region: '湖南省-长沙市-芙蓉区', regionPath: ['430000', '430100', '430102'], time: '2025-11-08 15:42' },
+        { id: 3, username: 'sy_admin', name: '聂洋', role: '管理员', region: '湖南省-邵阳市', regionPath: ['430000', '430500'], time: '2025-11-12 09:05' },
+        { id: 4, username: '13900005678', name: '贺新安', role: '普通用户', region: '湖南省-邵阳市-双清区', regionPath: ['430000', '430500', '430502'], time: '2025-11-19 16:30' },
+        { id: 5, username: '0739_ops', name: '黎书启', role: '双身份用户', region: '湖南省-邵阳市-大祥区', regionPath: ['430000', '430500', '430503'], time: '2025-11-25 11:12' }
+    ];
+    var selectedOrg = 'all';
+    var expanded = { '430000': true, '430100': true, '430500': true };
+
+    function renderOrgTree() {
+        var kw = (document.getElementById('orgKw').value || '').trim();
+        var html = '<div class="org-node' + (selectedOrg === 'all' ? ' on' : '') + '" data-id="all" data-has-child="0" style="padding-left:12px">' +
+            '<span class="caret"></span>全部账号</div>';
+        function walk(nodes, level) {
+            nodes.forEach(function (n) {
+                var childHit = (n.children || []).some(function (c) { return !kw || c.name.indexOf(kw) !== -1; });
+                if (kw && n.name.indexOf(kw) === -1 && !childHit) return;
+                var hasChild = n.children && n.children.length;
+                var open = expanded[n.id] !== false || !!kw;
+                html += '<div class="org-node' + (selectedOrg === n.id ? ' on' : '') + '" data-id="' + n.id + '" data-has-child="' + (hasChild ? 1 : 0) + '" style="padding-left:' + (12 + (level + 1) * 16) + 'px">' +
+                    '<span class="caret">' + (hasChild ? (open ? '▾' : '▸') : '') + '</span>' + esc(n.name) + '</div>';
+                if (hasChild && open) walk(n.children, level + 1);
+            });
+        }
+        walk(REGIONS, 0);
+        document.getElementById('orgTree').innerHTML = html;
+    }
+
+    document.getElementById('orgTree').addEventListener('click', function (e) {
+        var row = e.target.closest ? e.target.closest('.org-node') : null;
+        if (!row) return;
+        var id = row.getAttribute('data-id');
+        if (e.target.classList.contains('caret') && row.getAttribute('data-has-child') === '1') {
+            expanded[id] = expanded[id] === false;
+            renderOrgTree();
+            return;
+        }
+        selectedOrg = id;
+        renderOrgTree();
+        renderList();
+    });
+
+    function findRegion(id, nodes, path, names) {
+        nodes = nodes || REGIONS;
+        path = path || [];
+        names = names || [];
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            var nextPath = path.concat(n.id);
+            var nextNames = names.concat(n.name);
+            if (n.id === id) return { path: nextPath, label: nextNames.slice(1).join('-') };
+            if (n.children) {
+                var found = findRegion(id, n.children, nextPath, nextNames);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    function fillRegionSelect() {
+        var out = '';
+        function walk(nodes, prefix) {
+            nodes.forEach(function (n) {
+                var fullName = prefix ? prefix + '-' + n.name : n.name;
+                if (n.id !== '430000') out += '<option value="' + n.id + '">' + esc(fullName) + '</option>';
+                if (n.children) walk(n.children, fullName);
+            });
+        }
+        walk(REGIONS, '');
+        document.getElementById('aRegion').innerHTML = out;
+    }
+
+    function openAdminCreate() {
+        document.getElementById('aUser').value = '';
+        document.getElementById('aName').value = '';
+        document.getElementById('aPwd').value = '';
+        fillRegionSelect();
+        document.getElementById('adminModal').classList.add('active');
+    }
+
+    function submitAdmin() {
+        var username = document.getElementById('aUser').value.trim();
+        var name = document.getElementById('aName').value.trim();
+        var pwd = document.getElementById('aPwd').value;
+        var regionId = document.getElementById('aRegion').value;
+        if (!username) { UI.toast('请输入账号', 'warn'); return; }
+        if (!name) { UI.toast('请输入姓名', 'warn'); return; }
+        if (pwd.length < 8) { UI.toast('密码至少 8 位', 'warn'); return; }
+        if (!regionId) { UI.toast('请选择所属区域', 'warn'); return; }
+        var region = findRegion(regionId);
+        adminRows.unshift({
+            id: Date.now(),
+            username: username,
+            name: name,
+            role: '管理员',
+            region: region ? region.label : '',
+            regionPath: region ? region.path : [],
+            time: '2026-12-10 10:00'
+        });
+        document.getElementById('adminModal').classList.remove('active');
+        renderList();
+        UI.toast('管理员账号已创建');
+    }
+
+    function editAdmin(id) {
+        var row = adminRows.filter(function (x) { return x.id === id; })[0];
+        if (!row) return;
+        UI.toast('演示环境：编辑「' + row.name + '」');
+    }
+
+    function resetAdminPwd(id) {
+        var row = adminRows.filter(function (x) { return x.id === id; })[0];
+        if (!row) return;
+        UI.confirm('重置密码', '确认将账号「' + row.username + '」的密码重置？', function () {
+            UI.toast('密码已重置');
+        });
+    }
+
     /* ===================== 总部账号数据（演示） ===================== */
     var ENTERPRISES = Site.SUP_ENT_CATALOG;
 
@@ -154,7 +391,7 @@
         { id: 3, name: '李总（已停用）', phone: '13700007979', status: '停用', time: '2025-12-10 11:02', ents: [] }
     ];
 
-    /* 绑定与启停持久化：其余页面读取同一份状态，实现“保存后即时生效” */
+    /* 绑定与启停状态持久化：其余页面读取同一份状态，实现“保存后即时生效” */
     var ACCOUNTS_KEY = 'bizvision.sup.accounts';
     var CURRENT_KEY = 'bizvision.sup.currentId';
     function loadAccountsDemo() {
@@ -177,60 +414,93 @@
     if (restoredAccounts) accounts = restoredAccounts;
     saveAccountsDemo();
 
-    var role = '';
-    try { role = (window.Site && Site.currentRole && Site.currentRole()) || 'enterprise'; } catch (e) { role = 'enterprise'; }
-
     function entById(id) {
         for (var i = 0; i < ENTERPRISES.length; i++) if (ENTERPRISES[i].id === id) return ENTERPRISES[i];
         return null;
     }
 
-    function esc(v) {
-        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-        });
+    function hqScopeText(a) {
+        if (!a.ents.length) return '<span style="color:var(--text-3);font-size:12px;">未绑定企业</span>';
+        var names = a.ents.map(function (id) { var e = entById(id); return e ? e.name : id; }).join('、');
+        return '<span title="' + esc(names) + '" style="cursor:default;border-bottom:1px dotted var(--line);">' + a.ents.length + ' 家企业</span>';
     }
 
-    function renderTable() {
+    function typeTag(type) {
+        if (type === '总部账号') return '<span class="tag tag-primary">总部账号</span>';
+        if (type === '管理员') return '<span class="tag tag-success">管理员</span>';
+        return '<span class="tag tag-default">' + esc(type) + '</span>';
+    }
+
+    function buildRows() {
+        var rows = adminRows.map(function (r) {
+            return {
+                kind: 'admin', id: r.id, account: r.username, name: r.name, type: r.role,
+                scope: esc(r.region), status: '正常', time: r.time, regionPath: r.regionPath
+            };
+        });
+        accounts.forEach(function (a) {
+            rows.push({
+                kind: 'hq', id: a.id, account: a.phone, name: a.name, type: '总部账号',
+                scope: hqScopeText(a), status: a.status, time: a.time, regionPath: []
+            });
+        });
+        rows.sort(function (x, y) { return x.time < y.time ? 1 : (x.time > y.time ? -1 : 0); });
+        return rows;
+    }
+
+    function renderList() {
         var kw = (document.getElementById('kw').value || '').trim().toLowerCase();
-        var st = document.getElementById('statusFilter').value;
-        var list = accounts.filter(function (a) {
-            if (st && a.status !== st) return false;
-            if (!kw) return true;
-            return (a.name + ' ' + a.phone).toLowerCase().indexOf(kw) !== -1;
+        var name = (document.getElementById('nameKw').value || '').trim();
+        var type = document.getElementById('typeFilter').value;
+        var list = buildRows().filter(function (r) {
+            if (selectedOrg !== 'all') {
+                if (r.kind !== 'admin' || r.regionPath.indexOf(selectedOrg) === -1) return false;
+            }
+            if (type && r.type !== type) return false;
+            if (kw && r.account.toLowerCase().indexOf(kw) === -1) return false;
+            if (name && r.name.indexOf(name) === -1) return false;
+            return true;
         });
         document.getElementById('totalNum').textContent = list.length;
-        document.getElementById('accountBody').innerHTML = list.map(function (a) {
-            var chips = a.ents.length
-                ? '<div class="ent-chips">' + a.ents.map(function (id) {
-                    var e = entById(id);
-                    return '<span class="ent-chip" title="' + esc(e ? e.name : id) + '">' + esc(e ? e.short : id) + '</span>';
-                }).join('') + '</div>'
-                : '<span style="color:var(--text-3);font-size:12px;">未绑定企业</span>';
-            var status = a.status === '正常' ? '<span class="tag tag-success">正常</span>' : '<span class="tag tag-default">停用</span>';
+        document.getElementById('listBody').innerHTML = list.map(function (r, i) {
+            var status = r.status === '正常'
+                ? '<span class="tag tag-success">正常</span>'
+                : '<span class="tag tag-default">停用</span>';
+            var acts = r.kind === 'admin'
+                ? '<span class="lnk" onclick="editAdmin(' + r.id + ')">编辑</span>' +
+                  '<span class="lnk" onclick="resetAdminPwd(' + r.id + ')">重置密码</span>'
+                : '<span class="lnk" onclick="openBind(' + r.id + ')">绑定企业</span>' +
+                  '<span class="lnk" onclick="resetPwd(' + r.id + ')">重置密码</span>' +
+                  '<span class="lnk ' + (r.status === '正常' ? 'danger' : '') + '" onclick="toggleStatus(' + r.id + ')">' + (r.status === '正常' ? '停用' : '启用') + '</span>';
             return '<tr>' +
-                '<td>' + esc(a.name) + '</td>' +
-                '<td>' + esc(a.phone) + '</td>' +
-                '<td><span class="tag tag-primary">总部账号</span></td>' +
-                '<td>' + chips + '</td>' +
+                '<td>' + (i + 1) + '</td>' +
+                '<td>' + esc(r.account) + '</td>' +
+                '<td>' + esc(r.name) + '</td>' +
+                '<td>' + typeTag(r.type) + '</td>' +
+                '<td>' + r.scope + '</td>' +
                 '<td>' + status + '</td>' +
-                '<td>' + esc(a.time) + '</td>' +
-                '<td><div class="row-act">' +
-                    '<span class="lnk" onclick="openBind(' + a.id + ')">绑定企业</span>' +
-                    '<span class="lnk" onclick="resetPwd(' + a.id + ')">重置密码</span>' +
-                    '<span class="lnk ' + (a.status === '正常' ? 'danger' : '') + '" onclick="toggleStatus(' + a.id + ')">' + (a.status === '正常' ? '停用' : '启用') + '</span>' +
-                '</div></td>' +
+                '<td>' + esc(r.time) + '</td>' +
+                '<td><div class="row-act">' + acts + '</div></td>' +
             '</tr>';
-        }).join('') || '<tr><td colspan="7" style="text-align:center;color:#99a0ab;padding:40px;">暂无总部账号</td></tr>';
+        }).join('') || '<tr><td colspan="8" style="text-align:center;color:#99a0ab;padding:40px;">暂无账号数据</td></tr>';
     }
 
+    function resetFilters() {
+        document.getElementById('kw').value = '';
+        document.getElementById('nameKw').value = '';
+        document.getElementById('typeFilter').value = '';
+        selectedOrg = 'all';
+        renderOrgTree();
+        renderList();
+    }
+
+    /* ===================== 新建总部账号 ===================== */
     function closeModal(e, id) {
         if (e && e.target !== e.currentTarget && !e.target.classList.contains('modal-close') && e.target.tagName !== 'BUTTON') return;
         document.getElementById(id).classList.remove('active');
     }
 
     function openCreate() {
-        document.getElementById('modalTitle').textContent = '新建总部账号';
         document.getElementById('fName').value = '';
         document.getElementById('fPhone').value = '';
         document.getElementById('fPwd').value = '';
@@ -247,7 +517,7 @@
         accounts.unshift({ id: Date.now(), name: name, phone: phone, status: '正常', time: '2025-12-20 09:30', ents: [] });
         saveAccountsDemo();
         closeModal(null, 'createModal');
-        renderTable();
+        renderList();
         UI.toast('总部账号已创建，请继续绑定企业');
     }
 
@@ -269,18 +539,20 @@
                 a.status = off ? '停用' : '正常';
                 markCurrent(a.id);
                 saveAccountsDemo();
-                renderTable();
+                renderList();
                 UI.toast('账号状态已更新');
             });
     }
 
     /* ===================== 绑定企业 ===================== */
     var bindingId = null;
+    var bindDraft = [];
 
     function openBind(id) {
         var a = accounts.filter(function (x) { return x.id === id; })[0];
         if (!a) return;
         bindingId = id;
+        bindDraft = a.ents.slice();
         document.getElementById('bindTitle').textContent = '绑定企业 · ' + a.name;
         document.getElementById('bindKw').value = '';
         renderBindList();
@@ -288,55 +560,68 @@
     }
 
     function renderBindList() {
-        var a = accounts.filter(function (x) { return x.id === bindingId; })[0];
-        if (!a) return;
         var kw = (document.getElementById('bindKw').value || '').trim().toLowerCase();
         var list = ENTERPRISES.filter(function (e) {
-            return !kw || (e.name + e.id).toLowerCase().indexOf(kw) !== -1;
+            return !kw || (e.name + e.id + (e.short || '')).toLowerCase().indexOf(kw) !== -1;
         });
         document.getElementById('bindList').innerHTML = list.map(function (e) {
-            var on = a.ents.indexOf(e.id) !== -1;
-            return '<label class="bind-item">' +
-                '<input type="checkbox" value="' + e.id + '"' + (on ? ' checked' : '') + '>' +
+            var on = bindDraft.indexOf(e.id) !== -1;
+            return '<label class="bind-item' + (on ? ' on' : '') + '">' +
+                '<input type="checkbox" value="' + e.id + '"' + (on ? ' checked' : '') + ' onchange="onBindToggle(this)">' +
                 '<span class="bi-main"><span class="bi-name">' + esc(e.name) + '</span>' +
-                '<span class="bi-sub">企业编号 ' + e.id + '</span></span>' +
+                '<span class="bi-meta"><span class="bi-tag">' + esc(e.short || e.name) + '</span>' + e.id + '</span></span>' +
             '</label>';
-        }).join('') || '<div class="bind-empty">未找到匹配企业</div>';
+        }).join('') || '<div class="bind-empty">未找到匹配企业，换个关键词试试</div>';
+        document.getElementById('bindTotal').textContent = ENTERPRISES.length;
+        updateBindCount();
+    }
+
+    function onBindToggle(el) {
+        var id = el.value;
+        if (el.checked) {
+            if (bindDraft.indexOf(id) === -1) bindDraft.push(id);
+        } else {
+            bindDraft = bindDraft.filter(function (x) { return x !== id; });
+        }
+        var row = el.closest ? el.closest('.bind-item') : null;
+        if (row) row.classList.toggle('on', el.checked);
+        updateBindCount();
+    }
+
+    function updateBindCount() {
+        document.getElementById('bindCount').textContent = bindDraft.length;
     }
 
     function checkAll(on) {
         var boxes = document.querySelectorAll('#bindList input[type=checkbox]');
-        Array.prototype.forEach.call(boxes, function (b) { b.checked = on; });
+        Array.prototype.forEach.call(boxes, function (b) {
+            b.checked = on;
+            onBindToggle(b);
+        });
     }
 
     function saveBind() {
         var a = accounts.filter(function (x) { return x.id === bindingId; })[0];
         if (!a) return;
-        var boxes = document.querySelectorAll('#bindList input[type=checkbox]');
-        var next = [];
-        Array.prototype.forEach.call(boxes, function (b) { if (b.checked) next.push(b.value); });
-        /* 搜索态下保存：未展示的企业保持原绑定 */
-        a.ents.forEach(function (id) {
-            var shown = false;
-            Array.prototype.forEach.call(boxes, function (b) { if (b.value === id) shown = true; });
-            if (!shown && next.indexOf(id) === -1) next.push(id);
-        });
-        a.ents = next;
+        a.ents = bindDraft.slice();
         markCurrent(a.id);
         saveAccountsDemo();
         closeModal(null, 'bindModal');
-        renderTable();
-        UI.toast(next.length ? '绑定已保存，总部账号范围即时生效' : '已清空绑定，总部账号进入空态');
+        renderList();
+        UI.toast(a.ents.length ? '绑定已保存，总部账号范围即时生效' : '已清空绑定，总部账号进入空态');
     }
 
     /* 非平台角色直接访问：不展示账号数据 */
+    var role = '';
+    try { role = (window.Site && Site.currentRole && Site.currentRole()) || 'enterprise'; } catch (e) { role = 'enterprise'; }
     if (role !== 'platform') {
         document.getElementById('pageMain').innerHTML =
             '<div class="no-perm"><b>该模块仅平台管理员可见</b>当前角色为' +
             esc((Site.PC_ROLES[role] && Site.PC_ROLES[role].name) || '企业账号') +
             '，账号管理不开放。请使用平台账号登录。</div>';
     } else {
-        renderTable();
+        renderOrgTree();
+        renderList();
     }
 </script>
 </body>

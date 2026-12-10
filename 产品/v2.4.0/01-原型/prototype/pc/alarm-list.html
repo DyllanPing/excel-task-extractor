@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI商企视界 - 告警查询</title>
+    <title>AI商企视界 - AI 告警列表</title>
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/pc.css?v=20261110">
@@ -41,11 +41,11 @@
                 <div class="content">
                     <div class="page active">
                         <div class="page-head">
-                            <h2>告警查询</h2>
-                            <span class="page-sub">巡店管家 · AI 告警记录查询、下发工单与处理状态跟踪</span>
+                            <h2>AI 告警列表</h2>
+                            <span class="page-sub">巡店管家 · 开启算法即产生告警，算法开启「自动建单」后由系统自动生成工单；建单方式为告警产生时的配置快照</span>
                         </div>
 
-                        <div class="readonly-bar" id="readonlyBar">ⓘ 当前为总部账号，告警数据只读，不支持下发工单与误报标记；筛选维度为企业。</div>
+                        <div class="readonly-bar" id="readonlyBar">ⓘ 当前为总部账号，告警数据只读，不支持手工下发工单与误报标记；筛选维度为企业。</div>
 
                         <div class="box box-flush">
                             <div class="box-head" style="display:block;">
@@ -53,8 +53,8 @@
                                     <select id="fRegion"><option>全部区划</option><option>湖南省 / 长沙市</option><option>湖北省 / 武汉市</option><option>江西省 / 南昌市</option></select>
                                     <select id="fEnt" style="display:none;"><option>全部企业</option><option>长沙果多美商贸有限公司</option><option>武汉好又多连锁超市</option><option>南昌旺旺食品有限公司</option></select>
                                     <input type="text" id="fStore" placeholder="门店名称">
-                                    <select id="fAlgo"><option>全部算法</option><option>未佩戴口罩识别</option><option>垃圾桶满溢识别</option><option>人员离岗识别</option><option>地面湿滑识别</option></select>
-                                    <select id="fHandle"><option>全部处理状态</option><option>未处理</option><option>已转单</option><option>已处理</option><option>已忽略</option></select>
+                                    <select id="fAlgo"><option>全部算法</option></select>
+                                    <select id="fHandle"><option>全部处理状态</option><option>待处置</option><option>已转单</option><option>已处理</option></select>
                                     <input type="date" id="fDate" value="2025-12-04" style="width:150px;">
                                     <button class="btn primary sm" onclick="renderTable()">查询</button>
                                     <button class="btn sm" onclick="resetFilter()">重置</button>
@@ -72,6 +72,7 @@
                                             <th>企业</th>
                                             <th>告警时间</th>
                                             <th>处理状态</th>
+                                            <th>建单方式</th>
                                             <th>关联工单</th>
                                             <th>操作</th>
                                         </tr>
@@ -96,7 +97,7 @@
     <div class="modal-overlay" id="orderModal" onclick="closeModal(event, 'orderModal')">
         <div class="modal" style="width:520px;" onclick="event.stopPropagation()">
             <div class="modal-header">
-                <span class="modal-title">告警下发工单</span>
+                <span class="modal-title">手工下发工单</span>
                 <span class="modal-close" onclick="closeModal(null, 'orderModal')">×</span>
             </div>
             <div class="modal-body">
@@ -130,26 +131,49 @@
         </div>
     </div>
 
+    <script src="../js/algo-library.js"></script>
     <script src="../js/site.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/shell.js"></script>
     <script>
         var isSupervisor = (window.Site && Site.currentRole) ? Site.currentRole() === 'supervisor' : /(?:\?|&)role=supervisor/.test(location.search);
 
+        /* 算法筛选项统一来自 js/algo-library.js，与视频监控算法配置保持同一口径 */
+        (function initAlgoFilter() {
+            var sel = document.getElementById('fAlgo');
+            if (!sel || !window.ALGO_LIB) return;
+            ALGO_LIB.alarmKeys().forEach(function (k) {
+                var o = document.createElement('option');
+                o.textContent = ALGO_LIB.byKey(k).name;
+                sel.appendChild(o);
+            });
+        })();
+
         var alarms = [
-            { id: 'AL20251204080522103', algo: '未佩戴口罩识别', device: '入口收银区-01', store: '长沙果多美（五一广场店）', ent: '长沙果多美商贸有限公司', time: '2025-12-04 08:05:22', status: '未处理', order: '' },
-            { id: 'AL20251204081222418', algo: '垃圾桶满溢识别', device: '生鲜区-02', store: '长沙果多美（梅溪湖店）', ent: '长沙果多美商贸有限公司', time: '2025-12-04 08:12:22', status: '已转单', order: 'WO20251204000156' },
-            { id: 'AL20251204082011302', algo: '人员离岗识别', device: '收银区-03', store: '武汉好又多（光谷店）', ent: '武汉好又多连锁超市', time: '2025-12-04 08:20:11', status: '未处理', order: '' },
-            { id: 'AL20251204083109210', algo: '未佩戴口罩识别', device: '入口区-01', store: '南昌旺旺（红谷滩店）', ent: '南昌旺旺食品有限公司', time: '2025-12-04 08:31:09', status: '已处理', order: 'WO20251203000098' },
-            { id: 'AL20251204084412677', algo: '地面湿滑识别', device: '生鲜区-01', store: '郑州家园（金水店）', ent: '郑州家园便利连锁', time: '2025-12-04 08:44:12', status: '未处理', order: '' },
-            { id: 'AL20251204090218934', algo: '未戴帽子识别', device: '后厨-01', store: '开心每一天（岳麓店）', ent: '开心每一天商业管理', time: '2025-12-04 09:02:18', status: '已忽略', order: '' }
+            { id: 'AL20251204080522103', algo: '未佩戴口罩识别', device: '入口收银区-01', store: '长沙果多美（五一广场店）', ent: '长沙果多美商贸有限公司', time: '2025-12-04 08:05:22', status: '待处置', mode: '人工', order: '' },
+            { id: 'AL20251204081222418', algo: '垃圾桶满溢识别', device: '生鲜区-02', store: '长沙果多美（梅溪湖店）', ent: '长沙果多美商贸有限公司', time: '2025-12-04 08:12:22', status: '已转单', mode: 'AI 自动', order: 'WO20251204000156' },
+            { id: 'AL20251204082011302', algo: '人员离岗识别', device: '收银区-03', store: '武汉好又多（光谷店）', ent: '武汉好又多连锁超市', time: '2025-12-04 08:20:11', status: '待处置', mode: 'AI 自动', order: '' },
+            { id: 'AL20251204083109210', algo: '未佩戴口罩识别', device: '入口区-01', store: '南昌旺旺（红谷滩店）', ent: '南昌旺旺食品有限公司', time: '2025-12-04 08:31:09', status: '已处理', mode: 'AI 自动', order: 'WO20251203000098' },
+            { id: 'AL20251204084412677', algo: '地面湿滑识别', device: '生鲜区-01', store: '郑州家园（金水店）', ent: '郑州家园便利连锁', time: '2025-12-04 08:44:12', status: '待处置', mode: '人工', order: '' },
+            { id: 'AL20251204090218934', algo: '未佩戴口罩识别', device: '后厨-01', store: '开心每一天（岳麓店）', ent: '开心每一天商业管理', time: '2025-12-04 09:02:18', status: '待处置', mode: '人工', order: '' }
         ];
 
         function statusTag(s) {
-            if (s === '未处理') return '<span class="tag tag-warning">未处理</span>';
+            if (s === '待处置') return '<span class="tag tag-warning">待处置</span>';
             if (s === '已转单') return '<span class="tag tag-primary">已转单</span>';
             if (s === '已处理') return '<span class="tag tag-success">已处理</span>';
-            return '<span class="tag tag-default">已忽略</span>';
+            return '<span class="tag tag-default">' + s + '</span>';
+        }
+
+        /* 建单方式取告警产生时的自动建单配置快照；待处置 + AI 自动说明自动建单未生效，需人工排查 */
+        function modeTag(a) {
+            if (a.mode === 'AI 自动') {
+                var extra = a.status === '待处置'
+                    ? '<span class="tag tag-warning" style="margin-left:6px;" title="自动建单已开启但未生成工单，需排查门店规则、资源包或门店绑定">未生效</span>'
+                    : '';
+                return '<span class="tag tag-primary">AI 自动</span>' + extra;
+            }
+            return '<span class="tag tag-default">人工</span>';
         }
 
         function renderTable() {
@@ -167,8 +191,8 @@
                     actions = a.order
                         ? '<span class="lnk" onclick="viewOrder(\'' + a.order + '\')">查看工单</span>'
                         : '<span class="lnk muted">仅查看</span>';
-                } else if (a.status === '未处理') {
-                    actions = '<span class="lnk" onclick="openOrder(\'' + a.id + '\')">下发工单</span>';
+                } else if (a.status === '待处置') {
+                    actions = '<span class="lnk" onclick="openOrder(\'' + a.id + '\')">手工下发工单</span>';
                 } else if (a.order) {
                     actions = '<span class="lnk" onclick="viewOrder(\'' + a.order + '\')">查看工单</span>';
                 } else {
@@ -182,6 +206,7 @@
                     '<td>' + a.ent + '</td>' +
                     '<td>' + a.time + '</td>' +
                     '<td>' + statusTag(a.status) + '</td>' +
+                    '<td>' + modeTag(a) + '</td>' +
                     '<td>' + (a.order ? '<span class="lnk" onclick="viewOrder(\'' + a.order + '\')">' + a.order + '</span>' : '—') + '</td>' +
                     '<td><div class="row-act">' + actions + '</div></td>' +
                 '</tr>';
@@ -208,9 +233,9 @@
         /* 导出当前筛选结果（总部账号同样导出其数据范围） */
         function exportAlarms() {
             var list = filteredAlarms();
-            var rows = [['告警编号', '算法', '设备', '门店', '企业', '告警时间', '处理状态', '关联工单']];
+            var rows = [['告警编号', '算法', '设备', '门店', '企业', '告警时间', '处理状态', '建单方式', '关联工单']];
             list.forEach(function (a) {
-                rows.push([a.id, a.algo, a.device, a.store, a.ent, a.time, a.status, a.order || '']);
+                rows.push([a.id, a.algo, a.device, a.store, a.ent, a.time, a.status, a.mode, a.order || '']);
             });
             var csv = '\ufeff' + rows.map(function (r) {
                 return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
@@ -247,7 +272,7 @@
             var html = list.map(function (s) {
                 return '<option value="' + s.name + '">' + s.name + '（' + s.role + (s.def ? ' · 默认负责人' : '') + '）</option>';
             }).join('');
-            html += '<option value="__pending__">待指派（稍后在工单管理指定）</option>';
+            html += '<option value="__pending__">待指派（稍后在工单列表指定）</option>';
             document.getElementById('oAssignee').innerHTML = html;
         }
 

@@ -34,6 +34,24 @@
       "present": ["未检查"],
       "latestOnly": true,
       "severity": "warn"
+    },
+    {
+      "id": "INV-02",
+      "desc": "现场巡店入口必须为「门店定位→拍照签到→现场执行」，不得用门店列表页顶替（入口类结构变更须走 CONTEXT）",
+      "pathRegex": "/prototype/app/onsite-store-list\\.html$",
+      "excludePathRegex": "_archive",
+      "absent": ["现场巡店"],
+      "latestOnly": true,
+      "severity": "error"
+    },
+    {
+      "id": "INV-08",
+      "desc": "工单状态机为「待指派→待处理→处理中→待验收→已关闭」，新增「待审核/已驳回」等状态须走 CONTEXT 变更",
+      "pathRegex": "产品需求文档PRD\\.md$",
+      "excludePathRegex": "_archive",
+      "absent": ["待审核", "已驳回"],
+      "latestOnly": true,
+      "severity": "error"
     }
   ]
 }
