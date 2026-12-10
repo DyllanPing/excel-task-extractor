@@ -3,6 +3,9 @@
  * 目录层级：平台(PC/APP) → 一级模块 → 二级模块 → 页面 → 该页需求条目
  * 页面文件与角色可见性来自 map.pageFiles（file / period / top / side / roles）
  * 接入：PC 由 shell.js 自动加载；APP 由 app/phone.html 加载并在 iframe 切换后刷新
+ *
+ * 数字口径（全站唯一）：只有页面节点显示「关联需求 N 条」；模块节点不显示数字。
+ * 页面状态：有需求 / 无需求 / 纯后端 / 当前角色无权限。
  */
 (function () {
     "use strict";
@@ -10,6 +13,12 @@
     var ROLE_KEY = "vbw-proto-role";
     var COLLAPSE_KEY = "vbw-reqp-collapsed";
     var TREE_KEY_PREFIX = "vbw-reqp-tree-";
+    var TREE_W_KEY = "vbw-reqp-tree-w";
+    var SCROLL_KEY_PREFIX = "vbw-reqp-scroll-";
+    var DEFAULT_TREE_W = 210;
+    var MIN_TREE_W = 160;
+    var MIN_DETAIL_W = 260;
+
     var ROLE_LABEL = {
         platform: "平台管理员",
         city: "地市管理员",
@@ -19,12 +28,8 @@
 
     var rootEl = null;
     var pageEl = null;
-    var roleSelEl = null;
-    var rolesEl = null;
-    var tabNEl = null;
     var treeEl = null;
     var detailEl = null;
-    var footEl = null;
 
     var roleFilter = "all";
     var currentMap = null;
@@ -33,6 +38,9 @@
     var lastCurrentKey = "";
     var expanded = {};
     var expandedKey = "";
+    var treeSig = "";
+    var detailSig = "";
+    var lastTreeScroll = 0;
 
     var ROLE_FILTERS = [
         { key: "all", label: "全部" },
@@ -41,14 +49,24 @@
         { key: "supervisor", label: "总部" },
         { key: "enterprise", label: "企业" }
     ];
+    var ALL_ROLES = ["platform", "city", "supervisor", "enterprise"];
 
     var ICONS = {
         root: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
-        folder: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+        layer: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>',
+        grid: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
         page: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>',
         backend: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>'
     };
     var CARET = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+
+    /* 目录图标：平台=显示器，一级模块=层叠，二级模块=宫格，页面=文件，纯后端=服务端 */
+    function iconOf(node) {
+        if (node.type === "noproto") return ICONS.backend;
+        if (node.type === "page") return ICONS.page;
+        if (node.type === "root") return ICONS.root;
+        return node.type === "l1" ? ICONS.layer : ICONS.grid;
+    }
 
     function reqMatchRole(req, filterKey) {
         if (filterKey === "all") return true;
@@ -92,47 +110,9 @@
         return "enterprise";
     }
 
-    function currentTop() {
-        return (document.body && document.body.getAttribute("data-top")) || "";
-    }
-
-    /* 当前顶部模块缺失的角色在下拉中禁用，避免切换后没有对应模块 */
-    function syncRoleOptions() {
-        if (!roleSelEl || getPlatform() !== "pc") return;
-        var top = currentTop();
+    function roleName(key) {
         var pcRoles = (window.Site && window.Site.PC_ROLES) || null;
-        if (!pcRoles || !top) return;
-        Array.prototype.forEach.call(roleSelEl.options, function (opt) {
-            var cfg = pcRoles[opt.value];
-            var lack = !!(cfg && (cfg.tops || []).indexOf(top) === -1);
-            opt.disabled = lack;
-            var name = opt.getAttribute("data-name") || opt.textContent;
-            opt.textContent = name + (lack ? "（无此模块）" : "");
-        });
-    }
-
-    /* 切换角色：默认只替换 URL 的 role 参数并停留在当前页；
-       若当前入口存在角色专属页面（如账号管理 / 首页），直接切到该角色对应页 */
-    function switchRole(role) {
-        if (!ROLE_LABEL[role]) return;
-        var pcRoles = (window.Site && window.Site.PC_ROLES) || null;
-        var top = currentTop();
-        if (pcRoles && pcRoles[role] && top && (pcRoles[role].tops || []).indexOf(top) === -1) return;
-        try { localStorage.setItem(ROLE_KEY, role); } catch (e) {}
-        var next, want = "";
-        try {
-            if (window.Site && window.Site.rolePageFor) want = window.Site.rolePageFor(role, currentTop());
-        } catch (e) {}
-        try {
-            var u = new URL(location.href);
-            if (want) u = new URL(want, location.href);
-            u.searchParams.set("role", role);
-            next = u.href;
-        } catch (e) {
-            next = want || location.pathname;
-            next += (next.indexOf("?") === -1 ? "?" : "&") + "role=" + encodeURIComponent(role);
-        }
-        location.replace(next);
+        return (pcRoles && pcRoles[key] && pcRoles[key].name) || ROLE_LABEL[key] || key;
     }
 
     function setCollapsed(collapsed, persist) {
@@ -146,7 +126,7 @@
 
     function panelWidth() {
         var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--reqp-w"));
-        return isFinite(v) && v > 0 ? v : 344;
+        return isFinite(v) && v > 0 ? v : 520;
     }
 
     /* 展开时面板独占左侧，原型整体等比缩放；折叠时恢复原尺寸 */
@@ -189,31 +169,55 @@
 
     var TYPE_RANK = { root: 0, l1: 0, l2: 0, page: 1, noproto: 2 };
 
-    function buildTree(map, platform) {
+    /* 两棵平台树一起展示在左侧目录，页面跳转按所属平台走 */
+    function buildTree(map) {
+        return [buildPlatformTree(map, "pc"), buildPlatformTree(map, "app")];
+    }
+
+    function buildPlatformTree(map, platform) {
         var reqs = platformReqsOf(map, platform);
         var root = {
             type: "root", name: platform === "pc" ? "PC 端" : "APP 端", key: platform,
-            children: [], reqs: [], parent: null
+            platform: platform, children: [], reqs: [], parent: null
         };
         var modIndex = {};
         var pageIndex = {};
+        var pageNames = {};
 
         function ensureModule(l1, l2) {
             var k1 = platform + "/" + l1;
             var n = modIndex[k1];
             if (!n) {
-                n = { type: "l1", name: l1, key: k1, children: [], reqs: [], parent: root };
+                n = { type: "l1", name: l1, key: k1, platform: platform, children: [], reqs: [], parent: root };
                 modIndex[k1] = n;
                 root.children.push(n);
             }
             var k2 = k1 + "/" + l2;
             var m = modIndex[k2];
             if (!m) {
-                m = { type: "l2", name: l2, key: k2, children: [], reqs: [], parent: n };
+                m = { type: "l2", name: l2, key: k2, platform: platform, children: [], reqs: [], parent: n };
                 modIndex[k2] = m;
                 n.children.push(m);
             }
             return m;
+        }
+
+        function ensurePage(meta, l1, l2) {
+            var mod2 = ensureModule(l1, l2);
+            var k2 = mod2.key;
+            var name = meta.__name;
+            var pKey = k2 + "/p:" + name;
+            var pn = pageIndex[pKey];
+            if (!pn) {
+                pn = {
+                    type: "page", name: name, key: pKey, platform: platform, children: [], reqs: [],
+                    parent: mod2, meta: meta
+                };
+                pageIndex[pKey] = pn;
+                pageNames[name] = pn;
+                mod2.children.push(pn);
+            }
+            return pn;
         }
 
         reqs.forEach(function (r) {
@@ -225,8 +229,8 @@
                 var np = mod.noproto;
                 if (!np) {
                     np = mod.noproto = {
-                        type: "noproto", name: "后端 / 无原型需求", key: mod.key + "/__noproto",
-                        children: [], reqs: [], parent: mod
+                        type: "noproto", name: "后端需求", key: mod.key + "/__noproto",
+                        platform: platform, children: [], reqs: [], parent: mod
                     };
                     mod.children.push(np);
                 }
@@ -234,22 +238,25 @@
                 return;
             }
             pages.forEach(function (name) {
-                var meta = pageMeta(map, name);
-                var pl1 = meta.l1 || l1;
-                var pl2 = meta.l2 || l2;
-                var mod2 = ensureModule(pl1, pl2);
-                var pKey = mod2.key + "/p:" + name;
-                var pn = pageIndex[pKey];
-                if (!pn) {
-                    pn = {
-                        type: "page", name: name, key: pKey, children: [], reqs: [],
-                        parent: mod2, meta: meta
-                    };
-                    pageIndex[pKey] = pn;
-                    mod2.children.push(pn);
-                }
+                var raw = pageMeta(map, name);
+                var meta = {};
+                for (var k in raw) { if (Object.prototype.hasOwnProperty.call(raw, k)) meta[k] = raw[k]; }
+                meta.__name = name;
+                var pn = ensurePage(meta, meta.l1 || l1, meta.l2 || l2);
                 if (pn.reqs.indexOf(r) === -1) pn.reqs.push(r);
             });
+        });
+
+        /* pageFiles 中已登记但本平台尚无需求的页面也进树，标为「无需求」 */
+        Object.keys((map && map.pageFiles) || {}).forEach(function (name) {
+            if (pageNames[name]) return;
+            var raw = map.pageFiles[name];
+            var pf = raw.platform === "app" ? "app" : "pc";
+            if (pf !== platform) return;
+            var meta = {};
+            for (var k in raw) { if (Object.prototype.hasOwnProperty.call(raw, k)) meta[k] = raw[k]; }
+            meta.__name = name;
+            ensurePage(meta, meta.l1 || "未分类", meta.l2 || "未分类");
         });
 
         sortTree(root);
@@ -268,31 +275,13 @@
     function findNode(key) {
         if (!treeRoot || !key) return null;
         var found = null;
-        (function walk(n) {
+        function walk(n) {
             if (found) return;
             if (n.key === key) { found = n; return; }
             n.children.forEach(walk);
-        })(treeRoot);
+        }
+        treeRoot.forEach(function (root) { if (!found) walk(root); });
         return found;
-    }
-
-    function nodeCount(node) {
-        var set = {};
-        (function walk(n) {
-            (n.reqs || []).forEach(function (r) { set[r.no] = 1; });
-            n.children.forEach(walk);
-        })(node);
-        return Object.keys(set).length;
-    }
-
-    function firstPageKey(node) {
-        var key = "";
-        (function walk(n) {
-            if (key) return;
-            if (n.type === "page") { key = n.key; return; }
-            n.children.forEach(walk);
-        })(node);
-        return key;
     }
 
     function breadcrumbOf(node) {
@@ -323,8 +312,33 @@
         return true;
     }
 
+    /* 页面主状态：有需求 / 无需求 / 纯后端 / 当前角色无权限 */
+    function pageState(node, role, platform) {
+        if (!pageVisible(node.meta, role, platform)) return "hidden";
+        var reqs = node.reqs || [];
+        if (!reqs.length) return "empty";
+        var backendOnly = reqs.every(function (r) {
+            return r.platform === "后端" || r.platform === "数据库";
+        });
+        return backendOnly ? "backend" : "req";
+    }
+
+    function stateLabel(state, short) {
+        if (state === "hidden") return short ? "无权限" : "当前角色无权限";
+        if (state === "backend") return "纯后端";
+        if (state === "empty") return "无需求";
+        return "有需求";
+    }
+
+    function stateChip(state, short) {
+        return '<span class="reqp-state is-' + state + '">' + stateLabel(state, short) + "</span>";
+    }
+
     /* 当前实际打开的页面 → 对应树节点（同名文件取需求更多的一个） */
-    function findCurrentPageNode(root, platform) {
+    function findCurrentPageNode(platform) {
+        var root = null;
+        (treeRoot || []).forEach(function (r) { if (r.platform === platform) root = r; });
+        if (!root) return null;
         var file = "";
         var period = "";
         if (platform === "app") {
@@ -392,10 +406,25 @@
         return href;
     }
 
-    function navigateToPage(meta) {
+    function navigateToPage(meta, targetPlatform) {
         if (!meta || !meta.file) return;
         var href = hrefOf(meta);
-        if (getPlatform() === "app") {
+        var shell = getPlatform();
+        /* 跨平台：PC 页与 APP 页都能从同一棵目录树进入 */
+        if (targetPlatform && targetPlatform !== shell) {
+            var role = currentRole();
+            var url;
+            if (targetPlatform === "app") {
+                url = new URL("../app/phone.html", location.href);
+                url.searchParams.set("src", href);
+            } else {
+                url = new URL("../pc/" + href, location.href);
+            }
+            url.searchParams.set("role", role);
+            location.href = url.href;
+            return;
+        }
+        if (shell === "app") {
             var frame = document.getElementById("appFrame");
             if (frame) {
                 var src = href + (href.indexOf("?") >= 0 ? "&" : "?") + "__frame=1";
@@ -424,33 +453,44 @@
     }
 
     /* ============ 渲染 ============ */
-    function rowHtml(node, depth, expandable, selected, disabled) {
+    function rowHtml(node, depth, expandable, selected, role, platform) {
         var pad = 6 + depth * 13;
         var caret = expandable
             ? '<span class="reqp-caret' + (isExpanded(node) ? " open" : "") + '">' + CARET + "</span>"
             : '<span class="reqp-caret is-leaf"></span>';
-        var icon = node.type === "noproto" ? ICONS.backend
-            : node.type === "page" ? ICONS.page
-                : node.type === "root" ? ICONS.root : ICONS.folder;
-        var n = (node.type === "page" || node.type === "noproto") ? (node.reqs || []).length : nodeCount(node);
-        var badge = n ? '<span class="reqp-count">' + n + "</span>" : "";
-        var off = disabled ? '<span class="reqp-off">不可见</span>' : "";
+        var icon = iconOf(node);
+        var isPage = node.type === "page";
+        var n = (node.reqs || []).length;
+        var state = isPage ? pageState(node, role, platform) : "";
+        var disabled = state === "hidden";
+
+        /* 数字只出现在页面节点：关联需求 N 条；模块节点不显示数字 */
+        var tail = "";
+        if (isPage) {
+            if (state === "req") tail = '<span class="reqp-count" title="关联需求 ' + n + ' 条">' + n + "</span>";
+            else if (state === "backend") tail = stateChip("backend", true) +
+                (n ? '<span class="reqp-count" title="关联需求 ' + n + ' 条">' + n + "</span>" : "");
+            else tail = stateChip(state, true);
+        } else if (node.type === "noproto") {
+            tail = n ? '<span class="reqp-count" title="关联需求 ' + n + ' 条">' + n + "</span>" : "";
+        }
+
         var cls = "reqp-node-row" + (selected ? " is-active" : "") + (disabled ? " is-disabled" : "") +
             (node.type === "noproto" ? " is-noproto" : "");
+        var title = node.name + (disabled ? "（当前角色无权限）" : "");
         return '<div class="' + cls + '" data-key="' + esc(node.key) + '" data-type="' + node.type + '"' +
-            ' style="padding-left:' + pad + 'px" title="' + esc(node.name + (disabled ? "（当前角色不可见）" : "")) + '">' +
+            ' style="padding-left:' + pad + 'px" title="' + esc(title) + '">' +
             caret +
             '<span class="reqp-ic">' + icon + "</span>" +
             '<span class="reqp-label">' + esc(node.name) + "</span>" +
-            off + badge +
+            tail +
             "</div>";
     }
 
     function walkNode(node, depth, role, platform, out) {
         var expandable = node.type !== "page" && node.type !== "noproto" && node.children.length > 0;
         var selected = node.key === selectedKey;
-        var disabled = node.type === "page" ? !pageVisible(node.meta, role, platform) : false;
-        out.push(rowHtml(node, depth, expandable, selected, disabled));
+        out.push(rowHtml(node, depth, expandable, selected, role, platform));
         if (expandable && isExpanded(node)) {
             node.children.forEach(function (c) {
                 walkNode(c, depth + 1, role, platform, out);
@@ -458,132 +498,207 @@
         }
     }
 
-    function crumbHtml(req) {
-        var parts = [(req.l1 || []).join(" / "), req.l2, req.l3].filter(function (p) { return p; });
-        return parts.length ? '<div class="reqp-crumb">' + esc(parts.join(" › ")) + "</div>" : "";
-    }
+    /* 需求卡片：编号 + 标题 + 说明 + 备注 + 一行灰色元信息
+     * 平台/模块/当前页由左侧树表达；角色只在「非全角色」时标注，不再重复徽标与面包屑 */
+    function itemHtml(req, currentPageName, roleLabels) {
+        var roles = (req.roles || []).map(function (r) { return r === "county" ? "city" : r; });
+        /* 角色按固定顺序展示，避免同一类需求换个顺序看起来不一致 */
+        var roleNames = [];
+        ALL_ROLES.forEach(function (k) {
+            if (roles.indexOf(k) !== -1) roleNames.push(roleLabels[k] || ROLE_LABEL[k] || k);
+        });
+        var coversAll = roles.length >= ALL_ROLES.length && ALL_ROLES.every(function (k) {
+            return roles.indexOf(k) !== -1;
+        });
 
-    function protoShort(p) {
-        if (!p) return "";
-        if (/无原型/.test(p)) return "无原型";
-        if (/后端\+前端/.test(p)) return "后端 + 前端";
-        if (/PC原型/.test(p)) return "PC 原型";
-        if (/APP原型/.test(p)) return "APP 原型";
-        return p.replace(/（.*?）/g, "");
-    }
-
-    function itemHtml(req, role, roleLabels) {
-        var isCur = req.roles && req.roles.indexOf(role) !== -1;
-        var tags = [];
-        if (req.platform) tags.push('<span class="reqp-tag tag-plat">' + esc(req.platform) + "</span>");
-        if (req.kind) tags.push('<span class="reqp-tag ' + (req.kind === "新增" ? "tag-new" : "tag-mod") + '">' + esc(req.kind) + "</span>");
-        if (req.proto) tags.push('<span class="reqp-tag tag-proto">' + esc(protoShort(req.proto)) + "</span>");
-        if (req.roles && req.roles.length) {
-            var seen = {};
-            var names = req.roles.map(function (r) { return roleLabels[r] || r; }).filter(function (name) {
-                if (seen[name]) return false;
-                seen[name] = 1;
-                return true;
-            });
-            tags.push('<span class="reqp-tag tag-role">适用：' + esc(names.join(" / ")) + "</span>");
-        }
+        var meta = [];
+        if (req.kind) meta.push(esc(req.kind));
+        if (roles.length && !coversAll) meta.push("适用角色：" + esc(roleNames.join(" / ")));
         var pages = req.pages || [];
-        var pagesLine = pages.length
-            ? "涉及页面：" + pages.map(esc).join(" / ")
-            : "涉及页面：无（纯后端 / 接口）";
-        return '<div class="reqp-item' + (isCur ? " is-cur" : "") + '">' +
+        if (currentPageName == null) {
+            /* 模块聚合视图：标注所属页面，便于定位 */
+            if (pages.length) meta.push("所属页面：" + esc(pages.join(" / ")));
+        } else {
+            var others = pages.filter(function (p) { return p !== currentPageName; });
+            if (others.length) meta.push("同时涉及：" + esc(others.join(" / ")));
+        }
+
+        return '<div class="reqp-item">' +
             '<div class="reqp-item-h">' +
             '  <span class="reqp-id">#' + esc(req.no) + "</span>" +
             '  <span class="reqp-item-t">' + esc(req.point) + "</span>" +
-            (isCur ? '<span class="reqp-cur">含当前角色</span>' : "") +
             "</div>" +
-            crumbHtml(req) +
             '<div class="reqp-desc">' + esc(req.desc) + "</div>" +
             (req.note ? '<div class="reqp-note">备注：' + esc(req.note) + "</div>" : "") +
-            '<div class="reqp-pages">' + pagesLine + "</div>" +
-            '<div class="reqp-meta">' + tags.join("") + "</div>" +
+            (meta.length ? '<div class="reqp-item-meta">' + meta.join('<span class="sep">·</span>') + "</div>" : "") +
             "</div>";
     }
 
-    function renderRoles(reqs) {
-        if (!rolesEl) return;
-        if (!reqs.length) { rolesEl.innerHTML = ""; return; }
-        rolesEl.innerHTML = ROLE_FILTERS.map(function (f) {
-            var n = 0;
-            reqs.forEach(function (r) { if (reqMatchRole(r, f.key)) n++; });
-            var cls = "reqp-role-chip" + (n ? " has" : " empty") + (roleFilter === f.key ? " on" : "");
-            return '<button type="button" class="' + cls + '" data-rf="' + f.key + '" title="' +
-                esc(f.label + "：" + n + " 条需求") + '">' + esc(f.label) + "<em>" + n + "</em></button>";
-        }).join("");
-    }
-
+    /* 角色 chips 只做筛选，不显示数字 */
     function selectedNode() {
         return findNode(selectedKey);
+    }
+
+    /* 角色筛选紧跟详情区：只筛当前页需求，不显示数字，保持安静 */
+    function chipsHtml(reqs) {
+        return '<div class="reqp-roles" role="group" aria-label="按角色筛选当前页需求">' +
+            '<span class="reqp-roles-label">只看</span>' +
+            ROLE_FILTERS.map(function (f) {
+                var hit = reqs.some(function (r) { return reqMatchRole(r, f.key); });
+                var cls = "reqp-role-chip" + (hit ? " has" : " empty") + (roleFilter === f.key ? " on" : "");
+                return '<button type="button" class="' + cls + '" data-rf="' + f.key + '">' + esc(f.label) + "</button>";
+            }).join("") +
+            "</div>";
+    }
+
+    /* 模块聚合：递归收集下属页面需求，按编号去重
+     * bypassRole=true 时忽略页面权限，仅用于判断「是否有需求被角色挡住」 */
+    function collectModuleReqs(node, role, bypassRole) {
+        var out = [];
+        var seen = {};
+        (function walk(n) {
+            if (!bypassRole && n.type === "page" && !pageVisible(n.meta, role, n.platform)) return;
+            (n.reqs || []).forEach(function (r) {
+                var k = String(r.no);
+                if (seen[k]) return;
+                seen[k] = 1;
+                out.push(r);
+            });
+            n.children.forEach(walk);
+        })(node);
+        return out;
+    }
+
+    /* 该模块下有需求、但当前角色看不到时，列出实际可查看的角色 */
+    function moduleRoles(node) {
+        var roles = [];
+        ALL_ROLES.forEach(function (r) {
+            if (collectModuleReqs(node, r).length) roles.push(roleName(r));
+        });
+        return roles;
     }
 
     function renderDetail(role, roleLabels) {
         if (!detailEl) return;
         var node = selectedNode();
+        var platform = (node && node.platform) || getPlatform();
+        var sig = [selectedKey, roleFilter, role, platform, (currentMap && currentMap.updated) || ""].join("|");
+        if (sig === detailSig) return;
+        detailSig = sig;
+
         if (!node) {
-            detailEl.innerHTML = '<div class="reqp-detail-empty">从上方目录选择页面，查看该页关联需求。</div>';
+            detailEl.innerHTML = '<div class="reqp-detail-empty">当前页面未纳入本期需求目录；可从左侧目录选择其他页面查看关联需求。</div>';
+            detailEl.scrollTop = 0;
             return;
         }
-        var reqs = node.reqs || [];
+        var isPage = node.type === "page";
+        var reqs = isPage ? (node.reqs || []) : collectModuleReqs(node, role);
         var shown = reqs.filter(function (r) { return reqMatchRole(r, roleFilter); });
-        var icon = node.type === "noproto" ? ICONS.backend : ICONS.page;
+        var state = isPage ? pageState(node, role, platform) : (node.type === "noproto" ? "backend" : "");
+
         var head =
             '<div class="reqp-detail-h">' +
-            '  <span class="reqp-detail-ic">' + icon + "</span>" +
+            '  <span class="reqp-detail-ic">' + iconOf(node) + "</span>" +
             '  <span class="reqp-detail-t">' + esc(node.name) + "</span>" +
-            "  <em>" + shown.length + (shown.length !== reqs.length ? " / " + reqs.length : "") + " 条</em>" +
-            "</div>" +
-            '<div class="reqp-detail-crumb">' + esc(breadcrumbOf(node)) + "</div>";
-        if (!shown.length) {
-            detailEl.innerHTML = head + '<div class="reqp-detail-empty">' +
-                (reqs.length ? "当前筛选下暂无需求，切回「全部」查看。" : "该页面在功能清单中没有关联条目。") +
+            (state && state !== "req" ? stateChip(state, true) : "") +
+            "</div>";
+
+        var pageHidden = isPage && state === "hidden";
+        if (pageHidden) {
+            var pageRoles = (node.meta.roles || []).map(function (r) { return esc(roleName(r)); });
+            head += '<div class="reqp-detail-stats">' +
+                (pageRoles.length ? "该页面仅对 " + pageRoles.join(" / ") + " 开放" : "当前角色无权限访问此页面") +
                 "</div>";
+            detailEl.innerHTML = head + '<div class="reqp-detail-empty">当前角色无此页面权限，切换角色后可查看。</div>';
+            detailEl.scrollTop = 0;
             return;
         }
+
+        if (reqs.length) head += chipsHtml(reqs);
+
+        /* 数字与下方卡片一致：只统计本次展示的条目；筛选时补充筛选条件 */
+        var filterLabel = "";
+        ROLE_FILTERS.forEach(function (f) { if (f.key === roleFilter) filterLabel = f.label; });
+        var stats = "共 <b>" + shown.length + "</b> 条";
+        if (roleFilter !== "all") stats += " · 筛选：" + esc(filterLabel);
+        head += '<div class="reqp-detail-stats">' + stats + "</div>";
+
+        if (!reqs.length) {
+            var emptyMsg = isPage ? "该页面在功能清单中没有关联条目。" : "该模块下暂无关联需求。";
+            if (!isPage) {
+                /* 模块有需求但全部被角色挡住：说明谁能看，避免看起来像数据丢失 */
+                var allReqs = collectModuleReqs(node, role, true);
+                if (allReqs.length) {
+                    var roles = moduleRoles(node);
+                    var where = node.type === "root" ? "「" + esc(node.name) + "」" : "该模块";
+                    emptyMsg = roles.length
+                        ? where + "下的需求仅对 " + esc(roles.join(" / ")) + " 开放，当前角色（" + esc(roleName(role)) + "）没有可查看的条目。"
+                        : "当前角色没有可查看的需求。";
+                }
+            }
+            detailEl.innerHTML = head + '<div class="reqp-detail-empty">' + emptyMsg + "</div>";
+            detailEl.scrollTop = 0;
+            return;
+        }
+        if (!shown.length) {
+            detailEl.innerHTML = head + '<div class="reqp-detail-empty">当前筛选下暂无需求，切回「全部」查看。</div>';
+            detailEl.scrollTop = 0;
+            return;
+        }
+        /* 页面视图不重复标注当前页；模块视图用 null 让卡片补上「所属页面」 */
         detailEl.innerHTML = head + shown.map(function (r) {
-            return itemHtml(r, role, roleLabels);
+            return itemHtml(r, isPage ? node.name : null, roleLabels);
         }).join("");
+        detailEl.scrollTop = 0;
     }
 
-    function updateHeader(platform, role) {
+    function updateHeader() {
         if (!pageEl) return;
         var node = selectedNode();
-        var prefix = platform === "pc" ? "PC" : "APP";
         if (node) {
-            pageEl.textContent = prefix + " · " + breadcrumbOf(node) + " · " + (node.reqs || []).length + " 条需求";
+            var prefix = node.platform === "app" ? "APP" : "PC";
+            /* 根节点直接用平台名，避免出现「PC · PC 端」 */
+            pageEl.textContent = node.type === "root" ? node.name : prefix + " · " + breadcrumbOf(node);
             pageEl.title = node.key;
         } else {
-            pageEl.textContent = prefix + " · 需求目录";
+            pageEl.textContent = "PC + APP · 需求目录";
             pageEl.title = "";
         }
     }
 
-    function renderAll() {
+    function scrollKey() {
+        return SCROLL_KEY_PREFIX + ((currentMap && currentMap.version) || "0") + "-" + getPlatform();
+    }
+
+    /* 树按签名增量刷新：内容未变不重写 DOM，重写时恢复滚动位置 */
+    function renderTree(role, platform, force) {
+        if (!treeEl || !treeRoot) return;
+        var sig = [
+            (currentMap && currentMap.version) || "",
+            (currentMap && currentMap.updated) || "",
+            platform, role, selectedKey, expandedKey,
+            JSON.stringify(expanded)
+        ].join("|");
+        if (!force && sig === treeSig) return;
+        treeSig = sig;
+        var out = [];
+        treeRoot.forEach(function (root) {
+            walkNode(root, 0, role, root.platform, out);
+        });
+        treeEl.innerHTML = out.join("");
+        treeEl.scrollTop = lastTreeScroll;
+    }
+
+    function renderAll(forceTree) {
         var map = currentMap || {};
         var platform = getPlatform();
         var role = currentRole();
         var roleLabels = map.roleLabels || ROLE_LABEL;
-        var reqs = platformReqsOf(map, platform);
-        if (treeEl && treeRoot) {
-            var out = [];
-            walkNode(treeRoot, 0, role, platform, out);
-            treeEl.innerHTML = out.join("");
-        }
-        renderRoles(reqs);
+        renderTree(role, platform, forceTree);
         renderDetail(role, roleLabels);
-        updateHeader(platform, role);
-        if (roleSelEl) roleSelEl.value = role;
-        syncRoleOptions();
-        if (tabNEl) tabNEl.textContent = String(reqs.length);
+        updateHeader();
         var verEl = document.getElementById("reqpVer");
         if (verEl) verEl.textContent = map.version ? "V" + map.version : "V—";
-        if (footEl) {
-            footEl.textContent = "需求来源：功能清单 V" + (map.version || "—") + "；按需求表目录展开，含前端与后端条目";
-        }
     }
 
     function onTreeClick(e) {
@@ -591,17 +706,31 @@
         if (!row || !treeEl.contains(row)) return;
         var node = findNode(row.getAttribute("data-key"));
         if (!node) return;
-        if (node.type === "root" || node.type === "l1" || node.type === "l2") {
+
+        /* 箭头只负责展开 / 折叠；点击行本身选中节点 */
+        var caret = e.target.closest ? e.target.closest(".reqp-caret") : null;
+        var isModule = node.type === "root" || node.type === "l1" || node.type === "l2";
+        if (caret && isModule && node.children.length) {
             expanded[node.key] = !isExpanded(node);
             persistExpanded();
-            renderAll();
+            renderAll(true);
             return;
         }
+
         selectedKey = node.key;
-        if (node.type === "page" && node.meta && pageVisible(node.meta, currentRole(), getPlatform())) {
-            navigateToPage(node.meta);
+        if (node.type === "page") {
+            if (node.meta && pageVisible(node.meta, currentRole(), node.platform)) {
+                navigateToPage(node.meta, node.platform);
+            }
+            renderAll(false);
+            return;
         }
-        renderAll();
+        /* 选中模块：折叠状态下顺手展开，便于看到下属页面 */
+        if (isModule && !isExpanded(node) && node.children.length) {
+            expanded[node.key] = true;
+            persistExpanded();
+        }
+        renderAll(true);
     }
 
     function mount() {
@@ -614,7 +743,6 @@
             '<button class="reqp-tab" type="button" title="展开需求目录">' +
             '  <span class="reqp-tab-dot"></span>' +
             '  <span class="reqp-tab-txt">需求目录</span>' +
-            '  <span class="reqp-tab-n" id="reqpTabN">0</span>' +
             "</button>";
         rootEl.innerHTML = tabHtml +
             '<div class="reqp-panel">' +
@@ -622,34 +750,36 @@
             '    <div class="reqp-head-main">' +
             '      <div class="reqp-title">需求目录<span class="reqp-title-tag" id="reqpVer">V—</span></div>' +
             '      <div class="reqp-page" id="reqpPage">—</div>' +
-            '      <label class="reqp-role" title="切换角色（停留在当前页）"><i></i><span>当前角色：</span><select id="reqpRoleSel" aria-label="切换角色"></select></label>' +
-            '      <div class="reqp-roles" id="reqpRoles" aria-label="当前视图各角色需求数量"></div>' +
             "    </div>" +
             '    <button class="reqp-fold" id="reqpFold" type="button" title="收起面板">‹</button>' +
             "  </div>" +
             '  <div class="reqp-body" id="reqpBody">' +
             '    <div class="reqp-tree" id="reqpTree" aria-label="需求目录树"></div>' +
+            '    <div class="reqp-gutter" id="reqpGutter" role="separator" aria-orientation="vertical" title="拖拽调整目录宽度（双击恢复默认）"></div>' +
             '    <div class="reqp-detail" id="reqpDetail" aria-label="当前页需求"></div>' +
             "  </div>" +
-            '  <div class="reqp-foot" id="reqpFoot">需求来源：功能清单</div>' +
             "</div>";
         document.body.appendChild(rootEl);
         document.body.classList.add(getPlatform() === "pc" ? "reqp-pc" : "reqp-app");
 
         pageEl = document.getElementById("reqpPage");
-        roleSelEl = document.getElementById("reqpRoleSel");
-        rolesEl = document.getElementById("reqpRoles");
         treeEl = document.getElementById("reqpTree");
         detailEl = document.getElementById("reqpDetail");
-        footEl = document.getElementById("reqpFoot");
-        if (roleSelEl) {
-            var pcRoles = (window.Site && window.Site.PC_ROLES) || null;
-            roleSelEl.innerHTML = Object.keys(ROLE_LABEL).map(function (key) {
-                var name = (pcRoles && pcRoles[key] && pcRoles[key].name) || ROLE_LABEL[key];
-                return '<option value="' + key + '" data-name="' + esc(name) + '">' + esc(name) + "</option>";
-            }).join("");
-        }
-        tabNEl = document.getElementById("reqpTabN");
+
+        /* 目录宽度：记忆上次拖拽结果 */
+        try {
+            var tw = parseFloat(localStorage.getItem(TREE_W_KEY));
+            if (isFinite(tw) && tw >= MIN_TREE_W) rootEl.style.setProperty("--reqp-tree-w", Math.round(tw) + "px");
+        } catch (e) {}
+
+        /* 树滚动位置：同一版本 + 平台内保留 */
+        try { lastTreeScroll = parseFloat(sessionStorage.getItem(scrollKey())) || 0; } catch (e) { lastTreeScroll = 0; }
+        treeEl.addEventListener("scroll", function () {
+            lastTreeScroll = treeEl.scrollTop;
+            try { sessionStorage.setItem(scrollKey(), String(Math.round(lastTreeScroll))); } catch (e) {}
+        }, { passive: true });
+
+        bindGutter();
 
         rootEl.addEventListener("click", function (e) {
             var t = e.target;
@@ -658,15 +788,10 @@
             var chip = t.closest && t.closest(".reqp-role-chip");
             if (chip) {
                 roleFilter = chip.getAttribute("data-rf") || "all";
-                renderAll();
+                renderAll(false);
                 return;
             }
             onTreeClick(e);
-        });
-
-        rootEl.addEventListener("change", function (e) {
-            var sel = e.target;
-            if (sel && sel.id === "reqpRoleSel") switchRole(sel.value);
         });
 
         var saved = null;
@@ -674,23 +799,60 @@
         setCollapsed(saved === "1", false);
     }
 
+    /* 目录 / 需求两栏之间的分隔条：拖拽改宽并记忆 */
+    function bindGutter() {
+        var gutterEl = document.getElementById("reqpGutter");
+        var bodyEl = document.getElementById("reqpBody");
+        if (!gutterEl || !bodyEl) return;
+        var dragging = false;
+        var startX = 0;
+        var startW = 0;
+
+        function onMove(e) {
+            if (!dragging) return;
+            var max = Math.max(MIN_TREE_W + 40, bodyEl.clientWidth - 6 - MIN_DETAIL_W);
+            var w = Math.min(max, Math.max(MIN_TREE_W, startW + e.clientX - startX));
+            rootEl.style.setProperty("--reqp-tree-w", Math.round(w) + "px");
+        }
+        function onUp() {
+            if (!dragging) return;
+            dragging = false;
+            document.body.classList.remove("reqp-dragging");
+            document.removeEventListener("mousemove", onMove);
+            document.removeEventListener("mouseup", onUp);
+            try { localStorage.setItem(TREE_W_KEY, String(Math.round(treeEl.getBoundingClientRect().width))); } catch (e) {}
+        }
+        gutterEl.addEventListener("mousedown", function (e) {
+            e.preventDefault();
+            dragging = true;
+            startX = e.clientX;
+            startW = treeEl.getBoundingClientRect().width;
+            document.body.classList.add("reqp-dragging");
+            document.addEventListener("mousemove", onMove);
+            document.addEventListener("mouseup", onUp);
+        });
+        gutterEl.addEventListener("dblclick", function () {
+            rootEl.style.removeProperty("--reqp-tree-w");
+            try { localStorage.removeItem(TREE_W_KEY); } catch (e) {}
+        });
+    }
+
     function refresh() {
         if (!document.body) return;
+        currentMap = window.REQUIREMENTS_MAP || { reqs: [] };
         mount();
-        var map = window.REQUIREMENTS_MAP || { reqs: [] };
-        currentMap = map;
         var platform = getPlatform();
         var role = currentRole();
 
-        treeRoot = buildTree(map, platform);
+        treeRoot = buildTree(currentMap);
 
-        var vk = treeStorageKey(map);
+        var vk = treeStorageKey(currentMap);
         if (vk !== expandedKey) {
-            expanded = loadExpanded(map);
+            expanded = loadExpanded(currentMap);
             expandedKey = vk;
         }
 
-        var cur = findCurrentPageNode(treeRoot, platform);
+        var cur = findCurrentPageNode(platform);
         if (cur) {
             expandAncestors(cur);
             if (cur.key !== lastCurrentKey) {
@@ -698,13 +860,15 @@
                 lastCurrentKey = cur.key;
             }
         } else {
+            /* 当前页面未纳入本期需求目录：不拿别的页面冒充当前页；手动选中的模块保留 */
             lastCurrentKey = "";
+            var curSel = findNode(selectedKey);
+            if (!curSel || curSel.type === "page") selectedKey = "";
         }
-        if (!findNode(selectedKey)) {
-            selectedKey = firstPageKey(treeRoot) || "";
-        }
+        var sel = findNode(selectedKey);
+        if (sel) expandAncestors(sel);
 
-        renderAll();
+        renderAll(false);
     }
 
     function init(opts) {

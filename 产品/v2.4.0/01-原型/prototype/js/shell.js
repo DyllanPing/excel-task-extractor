@@ -89,7 +89,7 @@
 
     function rolePageFor(role, top) {
         var cfg = S.PC_ROLES[role] || S.PC_ROLES.enterprise;
-        /* 目标角色没有该入口时不再跳首页：由角色选择器直接禁用该角色 */
+        /* 目标角色没有该入口时不跳转：保留当前页，由正文无权限空态兜底 */
         if (top && cfg.tops.indexOf(top) === -1) return '';
         if (!ROLE_SCOPED_TOPS[top]) return '';
         return (cfg.overrides && cfg.overrides[top]) || (S.PC_TOPS[top] && S.PC_TOPS[top].href) || '';
@@ -117,6 +117,96 @@
         return side;
     }
 
+    /* ============ 顶栏演示角色：切换入口放在平台内部 ============ */
+    function roleLabel(role) {
+        var cfg = S.PC_ROLES[role];
+        return cfg ? cfg.name : role;
+    }
+
+    function roleMenuHtml(role) {
+        return Object.keys(S.PC_ROLES).map(function (key) {
+            var on = key === role;
+            return '<button type="button" class="role-opt' + (on ? ' is-on' : '') + '" data-role="' + key +
+                '" role="menuitemradio" aria-checked="' + (on ? 'true' : 'false') + '">' +
+                S.PC_ROLES[key].name + '<i>✓</i></button>';
+        }).join('');
+    }
+
+    /* 切换角色不做权限拦截：目标角色没有当前模块时，保留当前页并展示无权限空态 */
+    function switchRole(role) {
+        if (!S.PC_ROLES[role]) return;
+        try { localStorage.setItem(ROLE_KEY, role); } catch (e) {}
+        var top = document.body.getAttribute('data-top') || '';
+        var want = rolePageFor(role, top);
+        var url;
+        try { url = want ? new URL(want, location.href) : new URL(location.href); }
+        catch (e) { location.reload(); return; }
+        url.searchParams.set('role', role);
+        location.replace(url.href);
+    }
+
+    function bindUserRoleMenu() {
+        var ui = document.getElementById('userInfo');
+        if (!ui || ui.getAttribute('data-role-bound')) return;
+        ui.setAttribute('data-role-bound', '1');
+        var btn = ui.querySelector('.user-btn');
+        if (btn) {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var open = ui.classList.toggle('open');
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        }
+        ui.addEventListener('click', function (e) {
+            var opt = e.target.closest ? e.target.closest('.role-opt') : null;
+            if (!opt) return;
+            e.stopPropagation();
+            switchRole(opt.getAttribute('data-role'));
+        });
+        document.addEventListener('click', function () {
+            ui.classList.remove('open');
+            var b = ui.querySelector('.user-btn');
+            if (b) b.setAttribute('aria-expanded', 'false');
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') ui.classList.remove('open');
+        });
+    }
+
+    function syncUserRole(role) {
+        var ui = document.getElementById('userInfo');
+        if (!ui) return;
+        var name = ui.querySelector('.user-btn .name');
+        if (name) name.textContent = roleLabel(role);
+        Array.prototype.forEach.call(ui.querySelectorAll('.role-opt'), function (o) {
+            var on = o.getAttribute('data-role') === role;
+            o.classList.toggle('is-on', on);
+            o.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+    }
+
+    /* 当前角色无权访问当前模块：正文区盖一层空态，顶栏 / 目录仍按角色展示 */
+    function applyRoleGate(role, top) {
+        var cfg = S.PC_ROLES[role] || S.PC_ROLES.enterprise;
+        var denied = !!top && cfg.tops.indexOf(top) === -1;
+        document.body.classList.toggle('role-denied', denied);
+        var old = document.querySelector('.role-denied-box');
+        if (old) old.parentNode.removeChild(old);
+        if (!denied) return;
+        var main = document.querySelector('.main');
+        if (!main) return;
+        var label = (S.PC_TOPS[top] && S.PC_TOPS[top].text) || top;
+        var box = document.createElement('div');
+        box.className = 'role-denied-box';
+        box.innerHTML =
+            '<div class="role-denied-card">' +
+            '<div class="role-denied-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>' +
+            '<h3>当前角色无此模块权限</h3>' +
+            '<p>' + cfg.name + ' 不包含「' + label + '」模块，可从顶栏进入该角色开放的其他模块，或在右上角切换角色。</p>' +
+            '</div>';
+        main.appendChild(box);
+    }
+
     function buildTopHtml(role, top) {
         var items = roleTops(role);
         return [
@@ -135,10 +225,16 @@
             }).join('\n'),
             '      </nav>',
             '    </div>',
-            '    <div class="user-info">',
+            '    <div class="user-info" id="userInfo">',
             '      <img class="user-guide" src="../images/guide.png" alt="用户指南"/>',
-            '      <img class="avatar" src="../images/avatar.png" alt="头像"/>',
-            '      <div class="info"><span class="name" id="userName">138****2668</span><svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>',
+            '      <button class="user-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="切换演示角色">',
+            '        <img class="avatar" src="../images/avatar.png" alt="头像"/>',
+            '        <span class="info"><span class="name">' + roleLabel(role) + '</span><svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span>',
+            '      </button>',
+            '      <div class="role-menu" role="menu" aria-label="切换演示角色">',
+            '        <div class="role-menu-h">演示角色</div>',
+            '        ' + roleMenuHtml(role),
+            '      </div>',
             '    </div>',
             '  </div>',
             '</header>'
@@ -212,14 +308,17 @@
         });
     }
 
-    /* 总部账号只读：只隐藏写操作入口，查询 / 筛选 / 导出 / 查看详情保持可用 */
+    /* 总部账号只读：只隐藏写操作入口，查询 / 筛选 / 导出 / 查看详情保持可用
+     * AI巡检配置为总部可写页面，单独豁免 */
     function applyRoleReadonly(role, top) {
-        document.body.classList.toggle('role-readonly', role === 'supervisor');
+        var configPage = document.body.getAttribute('data-side') === 'autoconfig';
+        document.body.classList.toggle('role-readonly', role === 'supervisor' && !configPage);
         if (document.getElementById('vbwRoCss')) return;
         var st = document.createElement('style');
         st.id = 'vbwRoCss';
         st.textContent = [
             '.vbw-ro-tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;background:#f2f3f5;color:var(--text-3);font-size:12px;white-space:nowrap;align-self:center}',
+            '.vbw-ro-tag.is-config{background:var(--brand-soft);color:var(--blue)}',
             'body.role-readonly .page-head .btn.primary{display:none!important}',
             'body.role-readonly [data-ro-hide]{display:none!important}',
             'body.role-readonly #storeListContainer .btn.sm{display:none!important}',
@@ -268,14 +367,20 @@
             tb.setAttribute('data-top', top);
         }
         bindReqpToggle();
+        syncUserRole(role);
+        bindUserRoleMenu();
+        applyRoleGate(role, top);
         applyRoleReadonly(role, top);
         applySupEmptyReport(role);
         if (role === 'supervisor') {
             var head = document.querySelector('.main .page-head');
             if (head && !head.querySelector('.vbw-ro-tag')) {
                 var tag = document.createElement('span');
-                tag.className = 'vbw-ro-tag';
-                tag.textContent = '总部账号 · 只读视图 · 数据范围：已绑定企业';
+                var isConfig = document.body.getAttribute('data-side') === 'autoconfig';
+                tag.className = 'vbw-ro-tag' + (isConfig ? ' is-config' : '');
+                tag.textContent = isConfig
+                    ? '总部账号 · 可配置 · 数据范围：已绑定企业'
+                    : '总部账号 · 只读视图 · 数据范围：已绑定企业';
                 head.appendChild(tag);
             }
         }

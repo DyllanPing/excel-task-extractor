@@ -1,8 +1,12 @@
 /* AI商企视界 V2.4.0 —— 页面需求面板（PC / APP 共用）
  * 位置：最外层左侧独立列，展开时原型整体等比缩放让出空间，不覆盖页面。
  * 层级：低于抽屉(400)/弹窗(600)，高于侧栏(5)与顶栏(10)。
+ * 布局：左侧目录树 + 可拖拽分隔条 + 右侧需求文档。
  */
-:root { --reqp-w: 344px; }
+:root {
+    --reqp-w: 520px;
+    --reqp-tree-w: 210px;
+}
 
 .reqp {
     position: fixed;
@@ -56,17 +60,6 @@
 .reqp-tab:hover { background: #f7faff; }
 .reqp-tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue, #2d68f6); flex: 0 0 auto; }
 .reqp-tab-txt { writing-mode: vertical-rl; letter-spacing: 3px; white-space: nowrap; }
-.reqp-tab-n {
-    min-width: 18px;
-    height: 18px;
-    line-height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: var(--brand-soft, #edf2ff);
-    color: var(--blue, #2d68f6);
-    font-size: 10px;
-    text-align: center;
-}
 
 /* 头部 */
 .reqp-head {
@@ -102,45 +95,24 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.reqp-role {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-top: 8px;
-    padding: 3px 8px;
-    border: 1px solid #e8ebf0;
-    border-radius: 999px;
-    background: #fff;
-    font-size: 11px;
-    color: var(--text-2, #5f6673);
-}
-.reqp-role i { width: 6px; height: 6px; border-radius: 50%; background: #2d68f6; }
-.reqp-role select {
-    max-width: 118px;
-    padding: 0 2px;
-    border: 0;
-    background: transparent;
-    color: var(--blue, #2d68f6);
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 18px;
-    outline: none;
-    cursor: pointer;
-}
-
-/* 本页各角色需求数量：默认「全部」，点角色可筛选 */
+/* 角色筛选：跟随详情区，只做筛选，不显示数字 */
 .reqp-roles {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 5px;
-    margin-top: 8px;
+    margin: 6px 0 2px;
+}
+.reqp-roles-label {
+    margin-right: 1px;
+    font-size: 11px;
+    line-height: 16px;
+    color: #b0b7c3;
 }
 .reqp-role-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 7px;
+    padding: 2px 9px;
     border: 1px solid #e8ebf0;
     border-radius: 999px;
     background: #fff;
@@ -151,13 +123,7 @@
     font-family: inherit;
     transition: color .15s, border-color .15s, background .15s;
 }
-.reqp-role-chip em {
-    font-style: normal;
-    font-size: 10px;
-    color: #b6bdc9;
-}
 .reqp-role-chip.has { color: var(--text-2, #5f6673); border-color: #dbe3f2; background: #f7f9fd; }
-.reqp-role-chip.has em { color: var(--blue, #2d68f6); }
 .reqp-role-chip.empty { opacity: .55; }
 .reqp-role-chip:hover { border-color: #c6dcff; color: var(--blue, #2d68f6); }
 .reqp-role-chip.on {
@@ -165,7 +131,6 @@
     border-color: var(--blue, #2d68f6);
     color: #fff;
 }
-.reqp-role-chip.on em { color: rgba(255, 255, 255, .82); }
 .reqp-fold {
     flex: 0 0 auto;
     width: 26px;
@@ -181,27 +146,53 @@
 }
 .reqp-fold:hover { color: var(--blue, #2d68f6); border-color: #c6dcff; background: #f7faff; }
 
-/* 目录树 + 当前页需求 */
+/* 目录树 | 分隔条 | 当前页需求 */
 .reqp-body {
     flex: 1;
     min-height: 0;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     overflow: hidden;
     padding: 0;
 }
 
 .reqp-tree {
-    flex: 1 1 42%;
-    min-height: 0;
+    flex: 0 0 var(--reqp-tree-w);
+    width: var(--reqp-tree-w);
+    min-width: 0;
     overflow-y: auto;
-    padding: 8px 8px 12px;
+    overflow-x: hidden;
+    padding: 8px 6px 12px 8px;
+    border-right: 1px solid #eef0f4;
 }
+.reqp-gutter {
+    flex: 0 0 6px;
+    position: relative;
+    cursor: col-resize;
+    background: #fafbfd;
+    transition: background .15s;
+}
+.reqp-gutter::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 2px;
+    width: 2px;
+    border-radius: 1px;
+    background: transparent;
+    transition: background .15s;
+}
+.reqp-gutter:hover { background: #f2f6ff; }
+.reqp-gutter:hover::after { background: #c6d8ff; }
+body.reqp-dragging { user-select: none; cursor: col-resize; }
+body.reqp-dragging .reqp-gutter::after { background: var(--blue, #2d68f6); }
+
 .reqp-detail {
-    flex: 1 1 58%;
-    min-height: 0;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow-y: auto;
-    padding: 10px 12px 16px;
+    padding: 12px 14px 16px;
     border-top: 1px solid #eef0f4;
     background: #fbfcfe;
 }
@@ -226,7 +217,7 @@
 .reqp-node-row.is-active { background: #edf3ff; color: var(--blue, #2d68f6); font-weight: 600; }
 .reqp-node-row.is-disabled { color: #b6bdc9; }
 .reqp-node-row.is-disabled:hover { background: #f7f8fa; }
-.reqp-node-row.is-noproto { color: #8a919c; }
+.reqp-node-row.is-noproto { color: #7d8593; }
 
 .reqp-caret {
     flex: 0 0 auto;
@@ -259,6 +250,7 @@
 }
 .reqp-node-row.is-disabled .reqp-label { text-decoration: line-through; text-decoration-color: #d7dbe2; }
 
+/* 页面节点：关联需求条数（全站唯一数字口径） */
 .reqp-count {
     flex: 0 0 auto;
     min-width: 16px;
@@ -272,40 +264,43 @@
     text-align: center;
 }
 .reqp-node-row.is-active .reqp-count { background: #dbe6ff; color: var(--blue, #2d68f6); }
-.reqp-off {
+
+/* 页面状态：有需求 / 无需求 / 纯后端 / 当前角色无权限 */
+.reqp-state {
     flex: 0 0 auto;
     padding: 0 4px;
     border-radius: 3px;
-    background: #f3f4f6;
-    color: #a8afba;
     font-size: 9px;
     line-height: 15px;
+    white-space: nowrap;
+    font-weight: 500;
 }
+.reqp-state.is-backend { background: #f3f0ff; color: #6b4dc4; }
+.reqp-state.is-empty { background: #f3f4f6; color: #a8afba; }
+.reqp-state.is-hidden { background: #f3f4f6; color: #b6bdc9; }
+.reqp-state.is-req { background: #edf2ff; color: var(--blue, #2d68f6); }
 
 .reqp-detail-h {
     display: flex;
     align-items: center;
     gap: 6px;
     margin-bottom: 4px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--text, #1f2329);
 }
 .reqp-detail-ic { display: inline-flex; color: var(--blue, #2d68f6); }
 .reqp-detail-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.reqp-detail-h em {
-    margin-left: auto;
-    font-style: normal;
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--text-3, #99a0ab);
-}
-.reqp-detail-crumb {
-    margin-bottom: 8px;
-    font-size: 10px;
+.reqp-detail-h .reqp-state { font-size: 10px; line-height: 16px; padding: 0 6px; }
+.reqp-detail-stats {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #e6eaf1;
+    font-size: 11px;
     line-height: 1.5;
-    color: #98a1b0;
+    color: #8a919c;
 }
+.reqp-detail-stats b { color: var(--text-2, #5f6673); font-weight: 700; }
 .reqp-detail-empty {
     padding: 24px 10px;
     text-align: center;
@@ -334,35 +329,17 @@
 }
 
 .reqp-item {
-    position: relative;
-    padding: 10px 11px;
-    margin-bottom: 8px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
     border: 1px solid #eef0f4;
     border-radius: 10px;
     background: #fff;
-    transition: border-color .15s, box-shadow .15s, background .15s;
 }
 .reqp-item:last-child { margin-bottom: 0; }
-/* 当前角色相关：高亮但不隐藏其他角色 */
-.reqp-item.is-cur {
-    border-color: #c7d8ff;
-    background: linear-gradient(0deg, #f8faff 0%, #fff 100%);
-    box-shadow: 0 0 0 2px rgba(45, 104, 246, .08);
-}
-.reqp-item.is-cur::before {
-    content: "";
-    position: absolute;
-    left: -1px;
-    top: 8px;
-    bottom: 8px;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: var(--blue, #2d68f6);
-}
 .reqp-item-h {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    align-items: baseline;
+    gap: 7px;
     flex-wrap: wrap;
 }
 .reqp-id {
@@ -380,25 +357,10 @@
     line-height: 1.4;
     color: var(--text, #1f2329);
 }
-.reqp-cur {
-    margin-left: auto;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: var(--blue, #2d68f6);
-    color: #fff;
-    font-size: 10px;
-    white-space: nowrap;
-}
-.reqp-crumb {
-    margin-top: 3px;
-    font-size: 11px;
-    line-height: 1.5;
-    color: #8a919c;
-}
 .reqp-desc {
     margin-top: 6px;
     font-size: 12px;
-    line-height: 1.65;
+    line-height: 1.7;
     color: var(--text-2, #5f6673);
 }
 .reqp-note {
@@ -410,30 +372,15 @@
     font-size: 11px;
     line-height: 1.5;
 }
-.reqp-pages {
-    margin-top: 5px;
+.reqp-item-meta {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed #eef0f4;
     font-size: 11px;
-    line-height: 1.5;
-    color: #6b7280;
+    line-height: 1.6;
+    color: #98a1b0;
 }
-.reqp-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 7px;
-}
-.reqp-tag {
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: #f5f6f8;
-    color: var(--text-3, #99a0ab);
-    font-size: 11px;
-}
-.reqp-tag.tag-role { background: #eef3ff; color: #2d68f6; }
-.reqp-tag.tag-plat { background: #f2f4f7; color: #5f6673; }
-.reqp-tag.tag-new { background: #fdecec; color: #c7352b; }
-.reqp-tag.tag-mod { background: #fff4e6; color: #b45309; }
-.reqp-tag.tag-proto { background: #f3f0ff; color: #6b4dc4; }
+.reqp-item-meta .sep { margin: 0 6px; color: #d3d8e0; }
 
 /* 空态：基线页同样展示面板，不隐藏 */
 .reqp-empty {
@@ -455,19 +402,13 @@
 .reqp-empty-t { font-size: 13px; font-weight: 600; color: var(--text-2, #5f6673); }
 .reqp-empty-d { margin-top: 6px; font-size: 12px; line-height: 1.6; }
 
-.reqp-foot {
-    flex: 0 0 auto;
-    padding: 8px 14px;
-    border-top: 1px solid #f0f1f5;
-    color: #b6bdc9;
-    font-size: 11px;
-    line-height: 1.5;
-}
-
 /* APP 手机壳：展开时左侧让出面板宽度，手机等比缩小并居中到剩余区域 */
 body.reqp-app.reqp-open { padding-left: var(--reqp-w); }
 
 /* 窄屏：面板收窄，避免完全遮挡原型 */
+@media (max-width: 900px) {
+    :root { --reqp-w: min(92vw, 460px); --reqp-tree-w: 170px; }
+}
 @media (max-width: 560px) {
-    :root { --reqp-w: min(86vw, 344px); }
+    :root { --reqp-w: 92vw; --reqp-tree-w: 140px; }
 }

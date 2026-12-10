@@ -115,7 +115,27 @@ if (exists(projSkills)) {
   }
 }
 
-// 6. 输出
+// 6. 文字卫生关键词（仅 WARN，按 rules.md §3.6 人工裁决）
+const HYGIENE_RE = /血泪教训|实测教训|已实际发生|曾被用户|已被用户|整轮返工|已废弃口径/;
+const HYGIENE_SKIP_FILES = new Set(['发版公告.md', '版本取舍清单.md', '需求确认与影响范围.md', 'rules.md']);
+function walkMd(dir, out = []) {
+  for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (d.name === 'node_modules' || d.name === '_archive' || d.name === '.git') continue;
+    const p = path.join(dir, d.name);
+    if (d.isDirectory()) walkMd(p, out);
+    else if (d.name.endsWith('.md') && !HYGIENE_SKIP_FILES.has(d.name)) out.push(p);
+  }
+  return out;
+}
+for (const file of walkMd(PRODUCT_ROOT)) {
+  fs.readFileSync(file, 'utf8').split(/\r?\n/).forEach((line, i) => {
+    if (HYGIENE_RE.test(line)) {
+      warn(`文字卫生：疑似改错过程叙述（按 rules §3.6 判定）: ${path.relative(PRODUCT_ROOT, file)}:${i + 1}`);
+    }
+  });
+}
+
+// 7. 输出
 const rel = (p) => p.replace(PRODUCT_ROOT + path.sep, '');
 console.log(`\n=== check-docs @ ${rel(PRODUCT_ROOT)} ===`);
 if (errors.length) errors.forEach((m) => console.log(`[ERROR] ${m}`));

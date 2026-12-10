@@ -131,20 +131,6 @@
         next();
     }
 
-    /* ---------- PC：左下角悬浮「返回原型首页」 ---------- */
-    function ensureHomeFab() {
-        if (document.getElementById('homeFab')) return;
-        var st = document.createElement('style');
-        st.textContent = '#homeFab{position:fixed;left:22px;bottom:22px;z-index:99999;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 15px;border-radius:20px;background:linear-gradient(135deg,#2d68f6,#1e4fd8);color:#fff;font-size:13px;font-weight:500;text-decoration:none;box-shadow:0 6px 18px rgba(45,104,246,.35);transition:transform .2s,box-shadow .2s;font-family:inherit}#homeFab:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(45,104,246,.45)}';
-        document.head.appendChild(st);
-        var a = document.createElement('a');
-        a.id = 'homeFab';
-        a.href = '../browse.html';
-        a.title = '返回原型首页';
-        a.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.7V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1V9.7"/></svg><span>返回原型首页</span>';
-        document.body.appendChild(a);
-    }
-
     function ready(fn) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
         else fn();
@@ -154,7 +140,6 @@
     if (document.querySelector('link[href*="pc.css"]')) {
         ready(function () {
             decorateConcl();
-            ensureHomeFab();
             var root = document.querySelector('.content') || document.querySelector('.app-content') || document.body;
             var pending = false;
             new MutationObserver(function () {

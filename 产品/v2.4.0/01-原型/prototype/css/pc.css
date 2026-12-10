@@ -1005,3 +1005,24 @@
   .ai-fb button::before{content:"";position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);border:4px solid transparent;border-top-color:#1f2329;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30}
   .ai-fb button:hover::after,.ai-fb button:hover::before{opacity:1}
   .ai-fb button:hover::after{transform:translateX(-50%) scale(1)}
+
+  /* ============ 顶栏演示角色（角色切换入口回到平台内部） ============ */
+  .user-info{position:relative}
+  .user-info .user-btn{display:flex;align-items:center;padding:0;border:0;background:none;font-family:inherit;cursor:pointer}
+  .user-info .role-menu{position:absolute;right:0;top:calc(100% + 14px);min-width:184px;padding:6px;border:1px solid #eef0f4;border-radius:12px;background:#fff;box-shadow:0 14px 36px rgba(16,24,40,.16);display:none;z-index:60}
+  .user-info.open .role-menu{display:block}
+  .user-info .role-menu-h{padding:6px 10px 8px;font-size:11px;color:#98a1b0}
+  .user-info .role-opt{display:flex;align-items:center;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;font-family:inherit;font-size:13px;line-height:1.4;color:#1f2329;text-align:left;cursor:pointer}
+  .user-info .role-opt:hover{background:#f5f8ff;color:#2d68f6}
+  .user-info .role-opt.is-on{background:#edf2ff;color:#2d68f6;font-weight:600}
+  .user-info .role-opt i{margin-left:auto;font-style:normal;font-size:12px;visibility:hidden}
+  .user-info .role-opt.is-on i{visibility:visible}
+
+  /* ============ 角色无模块权限：正文空态（顶栏 / 目录仍按角色展示） ============ */
+  .role-denied .main{position:relative}
+  .role-denied .main > *:not(.role-denied-box){visibility:hidden!important}
+  .role-denied-box{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px;background:var(--page,#f5f7f9);z-index:9}
+  .role-denied-card{max-width:360px;text-align:center}
+  .role-denied-ic{width:48px;height:48px;margin:0 auto 14px;border-radius:14px;background:#eef2f9;color:#8a93a5;display:flex;align-items:center;justify-content:center}
+  .role-denied-card h3{margin:0 0 8px;font-size:16px;font-weight:600;color:#1f2329}
+  .role-denied-card p{margin:0;font-size:12px;line-height:1.8;color:#8a919c}

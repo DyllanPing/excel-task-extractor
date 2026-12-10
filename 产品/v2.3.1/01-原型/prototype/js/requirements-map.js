@@ -32,7 +32,7 @@
             "店铺对比": { file: "report-store-compare.html", top: "patrol", side: "storecmp", l1: "巡店管家", l2: "经营报表" },
             "区域对比": { file: "report-area-compare.html", top: "patrol", side: "areacmp", l1: "巡店管家", l2: "经营报表" },
             "节假日报表": { file: "report-holiday.html", top: "patrol", side: "holiday", l1: "巡店管家", l2: "经营报表" },
-            "APP 添加设备": { file: "camera-list.html", roles: ["enterprise"], l1: "视频设备", l2: "设备接入" }
+            "APP 添加设备": { file: "camera-list.html", platform: "app", roles: ["enterprise"], l1: "视频设备", l2: "设备接入" }
         },
 
         reqs: [
@@ -41,8 +41,7 @@
                 l1: ["账号管理"], l2: "账号与权限", l3: "账号类型", point: "总部账号类型标识",
                 kind: "新增", proto: "无原型（纯后端）", roles: ["platform"],
                 pages: [],
-                desc: "账号体系新增「总部账号」类型（内部标识 supervisor），平台可在账号管理中创建、编辑、停用；存量平台/企业账号类型与行为不变。",
-                note: "对外统一称「总部账号」，不出现「监管」字样"
+                desc: "账号体系新增「总部账号」类型（内部标识 supervisor），平台可在账号管理中创建、编辑、停用；存量平台/企业账号类型与行为不变。"
             },
             {
                 no: 2, platform: "后端", tops: ["account"],

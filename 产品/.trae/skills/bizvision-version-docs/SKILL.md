@@ -98,7 +98,7 @@ description: "AI商企视界项目版本文档生成器。当用户给出版本�
 
 ## 原型页面规格（原 pm-prototype-guideline）
 
-- **视觉规格不再写成文字**：颜色 / 圆角 / 字号 / 间距的唯一单源是 `产品/.trae/design-tokens.json`；页面实现直接取 token，评审按 token 校验。
+- **视觉规格只写 token 引用**：颜色 / 圆角 / 字号 / 间距的唯一单源是 `产品/.trae/design-tokens.json`；页面实现直接取 token，评审按 token 校验。
 - 页面仍需要的**结构信息**：页面变更范围表（🔴新增 / 🟡大改 / 🟢小改 + 对应功能清单行）、区块自上而下顺序、点击跳转、空状态。
 - 每个新增/大改页面必须给出「页面 × 需求」映射；不在表内的页面只允许全局通用改动。
 - 字段清单中的每个字段必须来自 `DATA-CONTRACT.md` 许可集，交付前跑 `check-data-contract.js`。

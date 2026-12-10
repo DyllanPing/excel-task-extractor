@@ -9,6 +9,8 @@
             el.id = 'uiToast';
             el.className = 'msg info';
             el.innerHTML = '<span class="m-ic" id="uiToastIc">i</span><span id="uiToastText"></span>';
+            el.setAttribute('role', 'status');
+            el.setAttribute('aria-live', 'polite');
             document.body.appendChild(el);
         }
         return el;

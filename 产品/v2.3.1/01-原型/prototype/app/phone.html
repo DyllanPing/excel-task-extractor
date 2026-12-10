@@ -41,33 +41,78 @@
             overflow: hidden; background: var(--phone-screen-bg);
         }
         .screen iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--phone-screen-bg); }
-        .meta {
-            position: fixed; left: 22px; bottom: 22px; z-index: 99;
-            display: inline-flex; align-items: center; gap: 7px;
-            height: 40px; padding: 0 15px; border-radius: 20px;
-            background: linear-gradient(135deg, #2d68f6, #1e4fd8);
-            color: #fff; font-size: 13px; font-weight: 500; text-decoration: none;
-            box-shadow: 0 6px 18px rgba(45, 104, 246, .35);
-            transition: transform .2s, box-shadow .2s;
+        /* 当前角色在 APP 端没有任何页面时的空态 */
+        .app-empty {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 8px; padding: 40px;
+            background: var(--phone-screen-bg); text-align: center;
         }
-        .meta:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 10px 26px rgba(45, 104, 246, .45); }
+        .app-empty[hidden] { display: none; }
+        .app-empty h3 { margin: 0; font-size: 16px; font-weight: 600; color: #1f2329; }
+        .app-empty p { margin: 0; font-size: 12px; line-height: 1.7; color: #8a919c; }
         /* 窄屏/矮屏：去掉机身，铺满整个视口 */
         @media (max-width: 480px), (max-height: 620px) {
             .stage { width: 100vw; height: 100vh; transform: none; }
             .phone { border-radius: 0; box-shadow: none; }
             .screen { border-radius: 0; }
-            .meta { display: none; }
         }
-        @media (max-width: 760px) { .meta { display: none; } }
+
+        /* 右上角角色切换：APP 无顶栏用户菜单，单独提供入口 */
+        .role-switch {
+            position: fixed; top: 16px; right: 16px; z-index: 90;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .role-switch-btn {
+            display: flex; align-items: center; gap: 7px;
+            height: 32px; padding: 0 11px;
+            border: 1px solid #e3e8f0; border-radius: 999px;
+            background: #fff; color: #1f2329;
+            font-size: 12px; font-family: inherit; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(16, 24, 40, .08);
+        }
+        .role-switch-btn:hover { border-color: #c6dcff; color: #2d68f6; }
+        .role-dot { width: 6px; height: 6px; border-radius: 50%; background: #2d68f6; }
+        .role-caret { font-size: 9px; color: #98a1b0; }
+        .role-switch .role-menu {
+            position: absolute; right: 0; top: calc(100% + 8px);
+            min-width: 168px; padding: 6px;
+            border: 1px solid #eef0f4; border-radius: 12px; background: #fff;
+            box-shadow: 0 14px 36px rgba(16, 24, 40, .16);
+        }
+        .role-switch .role-menu[hidden] { display: none; }
+        .role-menu-h { padding: 6px 10px; font-size: 11px; color: #98a1b0; }
+        .role-opt {
+            display: flex; align-items: center; width: 100%;
+            padding: 8px 10px; border: 0; border-radius: 8px;
+            background: none; font-family: inherit; font-size: 13px; line-height: 1.4;
+            color: #1f2329; text-align: left; cursor: pointer;
+        }
+        .role-opt:hover { background: #f5f8ff; color: #2d68f6; }
+        .role-opt.is-on { background: #edf2ff; color: #2d68f6; font-weight: 600; }
+        .role-opt i { margin-left: auto; font-style: normal; font-size: 12px; visibility: hidden; }
+        .role-opt.is-on i { visibility: visible; }
     </style>
 </head>
 <body>
+    <div class="role-switch" id="roleSwitch">
+        <button class="role-switch-btn" id="roleSwitchBtn" type="button" aria-haspopup="menu" aria-expanded="false">
+            <span class="role-dot"></span>
+            <span id="roleSwitchName">企业账号</span>
+            <span class="role-caret">▾</span>
+        </button>
+        <div class="role-menu" id="roleSwitchMenu" role="menu" hidden></div>
+    </div>
     <div class="stage">
         <div class="phone">
-            <div class="screen"><iframe id="appFrame" title="APP 原型"></iframe></div>
+            <div class="screen">
+                <iframe id="appFrame" title="APP 原型"></iframe>
+                <div class="app-empty" id="appEmpty" hidden>
+                    <h3>当前角色在 APP 端暂无页面</h3>
+                    <p id="appEmptyDesc"></p>
+                </div>
+            </div>
         </div>
     </div>
-    <a class="meta" href="../browse.html" title="返回原型首页"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.7V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1V9.7"/></svg>返回原型首页</a>
     <script>
         (function () {
             var raw = new URLSearchParams(location.search).get("src") || "profile.html";
@@ -91,7 +136,98 @@
         })();
     </script>
     <script src="../js/requirements-map.js"></script>
+    <script>
+        (function () {
+            /* APP 端角色跟随全局选择；若该角色在需求表中没有任何 APP 页面，
+               手机屏展示空态，避免出现「面板不可见、手机里却有内容」的矛盾 */
+            var map = window.REQUIREMENTS_MAP || {};
+            var pages = map.pageFiles || {};
+            var role = "";
+            try { role = new URLSearchParams(location.search).get("role") || ""; } catch (e) {}
+            if (role === "county") role = "city";
+            if (!role) { try { role = localStorage.getItem("vbw-proto-role") || ""; } catch (e) {} }
+            if (role === "county") role = "city";
+            if (!role) role = "enterprise";
+            var has = Object.keys(pages).some(function (name) {
+                var meta = pages[name] || {};
+                if (meta.platform !== "app") return false;
+                var roles = meta.roles || [];
+                return roles.length ? roles.indexOf(role) !== -1 : role === "enterprise";
+            });
+            if (has) return;
+            var names = { platform: "平台管理员", city: "地市管理员", supervisor: "总部账号", enterprise: "企业账号" };
+            var box = document.getElementById("appEmpty");
+            var desc = document.getElementById("appEmptyDesc");
+            var frame = document.getElementById("appFrame");
+            if (box) box.hidden = false;
+            if (frame) frame.style.visibility = "hidden";
+            if (desc) desc.textContent = "当前角色（" + (names[role] || role) + "）在 APP 端没有可访问页面，可在右上角切换其他角色后再查看。";
+        })();
+    </script>
     <script src="../js/req-panel.js"></script>
+    <script>
+        (function () {
+            /* 右上角角色切换：写入 localStorage 与 URL 后整页重载，手机内容与需求面板一起更新 */
+            var NAMES = [
+                { key: "platform", name: "平台管理员" },
+                { key: "city", name: "地市管理员" },
+                { key: "supervisor", name: "总部账号" },
+                { key: "enterprise", name: "企业账号" }
+            ];
+            function readRole() {
+                var role = "";
+                try { role = new URLSearchParams(location.search).get("role") || ""; } catch (e) {}
+                if (role === "county") role = "city";
+                if (!role) { try { role = localStorage.getItem("vbw-proto-role") || ""; } catch (e) {} }
+                if (role === "county") role = "city";
+                return role || "enterprise";
+            }
+            function roleName(key) {
+                for (var i = 0; i < NAMES.length; i++) {
+                    if (NAMES[i].key === key) return NAMES[i].name;
+                }
+                return key;
+            }
+            var btn = document.getElementById("roleSwitchBtn");
+            var menu = document.getElementById("roleSwitchMenu");
+            var nameEl = document.getElementById("roleSwitchName");
+            if (!btn || !menu || !nameEl) return;
+
+            var role = readRole();
+            nameEl.textContent = roleName(role);
+            menu.innerHTML = '<div class="role-menu-h">切换体验角色</div>' + NAMES.map(function (n) {
+                var on = n.key === role;
+                return '<button type="button" class="role-opt' + (on ? " is-on" : "") + '" data-role="' + n.key +
+                    '" role="menuitemradio" aria-checked="' + (on ? "true" : "false") + '">' +
+                    n.name + "<i>✓</i></button>";
+            }).join("");
+
+            function closeMenu() {
+                menu.hidden = true;
+                btn.setAttribute("aria-expanded", "false");
+            }
+            btn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                var open = menu.hidden;
+                menu.hidden = !open;
+                btn.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+            menu.addEventListener("click", function (e) {
+                var opt = e.target.closest ? e.target.closest(".role-opt") : null;
+                if (!opt) return;
+                e.stopPropagation();
+                var next = opt.getAttribute("data-role");
+                try { localStorage.setItem("vbw-proto-role", next); } catch (e2) {}
+                var url = new URL(location.href);
+                url.searchParams.set("role", next);
+                location.href = url.href;
+            });
+            document.addEventListener("click", closeMenu);
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") closeMenu();
+            });
+        })();
+    </script>
     <script>
         (function () {
             var frame = document.getElementById("appFrame");

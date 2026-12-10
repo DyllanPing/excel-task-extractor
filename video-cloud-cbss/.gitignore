@@ -1,4 +1,4 @@
-﻿# maven #
+# maven #
 target
 
 logs
@@ -22,9 +22,7 @@ Thumbs.db
 *.iml
 
 # trae #
-.trae/*
-!.trae/skills/
-!.trae/skills/**
+.trae/
 
 # Package Files #
 *.jar
