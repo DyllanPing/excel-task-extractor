@@ -58,7 +58,7 @@
     必填: false
   历史归档目录:
     名称: AISIGHT_ARCHIVE_DIR
-    默认: 产品/_archive
+    默认: 产品/_归档
     必填: false
   目标版本:
     名称: AISIGHT_VERSION

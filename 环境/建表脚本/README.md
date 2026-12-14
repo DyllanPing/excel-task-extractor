@@ -6,16 +6,16 @@
 
 | 位置 | 数量 | 性质 |
 |---|---|---|
-| `video-cloud-cbss/docs/sql/` | 27 | 按版本的增量脚本（含 `v1.8.1/` 子目录 3 个、`V2.3.0_01~04` 4 个） |
-| `video-cloud-cbss/sql/` | 3 | v1.8.1 的字段与配置表增量 |
-| `video-cloud-cbss/database/migration/` | 1 | 类型与映射表 |
-| `video-cloud-cbss/video_server/docs/sql/` | 2 | v2.2.1 设备分享、资源到期 |
+| `应用/server/docs/sql/` | 27 | 按版本的增量脚本（含 `v1.8.1/` 子目录 3 个、`V2.3.0_01~04` 4 个） |
+| `应用/server/sql/` | 3 | v1.8.1 的字段与配置表增量 |
+| `应用/server/database/migration/` | 1 | 类型与映射表 |
+| `应用/server/video_server/docs/sql/` | 2 | v2.2.1 设备分享、资源到期 |
 
 ## 为什么不把这些片段搬进本目录
 
 片段是**后端仓库的版本资产**：某条 `ALTER` 对应哪次上线、哪个 commit，只有和后端代码放在一起才解释得清。搬走会让后端仓库缺历史，且无法回滚定位。
 
-因此本目录只做**索引与 baseline 组装**，原件留在 `video-cloud-cbss/` 下不动。
+因此本目录只做**索引与 baseline 组装**，原件留在 `应用/server/` 下不动。
 
 ## 「完整 DDL」的验收标准（待补的判定口径）
 

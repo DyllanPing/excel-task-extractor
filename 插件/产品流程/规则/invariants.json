@@ -1,0 +1,57 @@
+{
+  "_readme": "不变量断言集。新增实体只补该实体的性质，不枚举页面路径。由 check-invariants.js 执行。severity: error=阻断 / warn=提示。",
+  "rules": [
+    {
+      "id": "INV-01",
+      "desc": "现场巡店链路不得出现摄像头维度元素",
+      "pathRegex": "/prototype/.*onsite.*\\.html$",
+      "excludePathRegex": "_归档",
+      "absent": ["当前摄像头", "摄像头切换", "关联点检类型"],
+      "severity": "error"
+    },
+    {
+      "id": "INV-14",
+      "desc": "得分率必须为总得分÷总满分，禁止等权平均",
+      "pathRegex": "\\.md$",
+      "excludePathRegex": "_归档|CONTEXT\\.md|规则资产审计",
+      "absent": ["各次得分率[^。\\n]{0,12}平均", "得分率[^。\\n]{0,12}等权"],
+      "severity": "error"
+    },
+    {
+      "id": "INV-15",
+      "desc": "APP tabbar 第三项应为「首页」，不得出现「监控」",
+      "pathRegex": "/prototype/app/.*(index|home|main).*\\.html$",
+      "excludePathRegex": "_归档",
+      "absent": ["监控"],
+      "latestOnly": true,
+      "severity": "warn"
+    },
+    {
+      "id": "INV-19",
+      "desc": "现场确认提交页必须提示未检查项按合格计分",
+      "pathRegex": "/prototype/app/.*onsite-(submit|confirm).*\\.html$",
+      "excludePathRegex": "_归档",
+      "present": ["未检查"],
+      "latestOnly": true,
+      "severity": "warn"
+    },
+    {
+      "id": "INV-02",
+      "desc": "现场巡店入口必须为「门店定位→拍照签到→现场执行」，不得用门店列表页顶替（入口类结构变更须走 CONTEXT）",
+      "pathRegex": "/prototype/app/onsite-store-list\\.html$",
+      "excludePathRegex": "_归档",
+      "absent": ["现场巡店"],
+      "latestOnly": true,
+      "severity": "error"
+    },
+    {
+      "id": "INV-08",
+      "desc": "工单状态机为「待指派→待处理→处理中→待验收→已关闭」，新增「待审核/已驳回」等状态须走 CONTEXT 变更",
+      "pathRegex": "产品需求文档PRD\\.md$",
+      "excludePathRegex": "_归档",
+      "absent": ["待审核", "已驳回"],
+      "latestOnly": true,
+      "severity": "error"
+    }
+  ]
+}

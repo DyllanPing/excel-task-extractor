@@ -9,14 +9,14 @@ unpackage/
 .trae/*
 !.trae/skills/
 !.trae/skills/**
-产品/.trae/*
-!产品/.trae/skills/
-!产品/.trae/skills/**
-!产品/.trae/scripts/
-!产品/.trae/scripts/**
-video-cloud-cbss/.trae/*
-!video-cloud-cbss/.trae/skills/
-!video-cloud-cbss/.trae/skills/**
+# 插件内技能随仓库走；插件目录的其余本地配置不入库
+插件/**/.trae/*
+!插件/**/.trae/skills/
+!插件/**/.trae/skills/**
+# 代码端只保留 skills（应用/server 原为 video-cloud-cbss）
+应用/server/.trae/*
+!应用/server/.trae/skills/
+!应用/server/.trae/skills/**
 
 # 缓存与临时文件
 __pycache__/
@@ -30,8 +30,3 @@ logs/
 *.log
 .DS_Store
 Thumbs.db
-
-# 工具技能（模板工作区不入库）
-工具/禅道文档生成/.trae/*
-!工具/禅道文档生成/.trae/skills/
-!工具/禅道文档生成/.trae/skills/**

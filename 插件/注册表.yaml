@@ -7,9 +7,10 @@
 schema: 1
 更新: 2026-12-14
 迁移状态: |
-  批 1 只落文档与注册表。目录迁移尚未执行，技能当前仍在
-  产品/.trae/skills/（产品流程、禅道）与 工具/禅道文档生成/.trae/skills/（task-book、doc-generator）。
-  本表中「目录」「模板路径」「健康检查」写的是目标位置，与磁盘现状的差异属预期，批 3 对齐。
+  批 1 落文档与注册表，批 2 移数据，批 3 已把六个门禁脚本移入 规范/门禁脚本/、
+  七个技能与禅道母版移入 插件/；本表「目录」「模板路径」「健康检查」与磁盘一致。
+  插件内技能的调用名已改为短名（pm-flow / version-docs / feature-xlsx / data-contract /
+  chandao-docs / task-book / doc-generator）。
 
 流程:
   - 1-接准需求
@@ -67,7 +68,7 @@ schema: 1
       CHROME_PATH: {默认: null, 必填: true}
       SHOT_OUT_DIR: {默认: null, 必填: false}
       CHANDAO_TEMPLATE_DIR: {默认: 插件/禅道/assets/模板, 必填: false}
-      AISIGHT_ARCHIVE_DIR: {默认: 产品/_archive, 必填: false}
+      AISIGHT_ARCHIVE_DIR: {默认: 产品/_归档, 必填: false}
       AISIGHT_VERSION: {默认: null, 必填: true}
     健康检查: python 插件/禅道/.trae/skills/doc-generator/scripts/scan_consistency.py --help
     启用: true

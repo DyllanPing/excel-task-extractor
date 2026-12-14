@@ -2,7 +2,7 @@
  *
  * 目的：让原型里每个字段都能说清「后端有没有」，并提供评审用的「仅真实数据」模式。
  * 契约：字段许可集与 D3 禁止字段见 产品/DATA-CONTRACT.md；
- *       校验脚本：产品/.trae/skills/bizvision-data-contract/scripts/check-data-contract.js
+ *       校验脚本：插件/产品流程/.trae/skills/data-contract/scripts/check-data-contract.js
  *
  * 用法：
  *   - 页面在 report-data.js 之前引入本文件
