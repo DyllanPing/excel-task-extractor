@@ -1,0 +1,85 @@
+# 插件注册表
+#
+# 插件只能声明「挂在十步流程的哪一步」，不能改标准结构（product / delivery / standards 的槽位）。
+# 插件自描述：名称、挂载步骤、入口技能、模板路径、外部依赖、变量、产物落点、健康检查、状态。
+# 引用只走变量：插件内部路径相对自身根目录或读环境变量；禁止绝对路径；禁止跨插件直接引用。
+
+schema: 1
+更新: 2026-12-14
+迁移状态: |
+  批 1 只落文档与注册表。目录迁移尚未执行，技能当前仍在
+  产品/.trae/skills/（产品流程、禅道）与 工具/禅道文档生成/.trae/skills/（task-book、doc-generator）。
+  本表中「目录」「模板路径」「健康检查」写的是目标位置，与磁盘现状的差异属预期，批 3 对齐。
+
+流程:
+  - 1-接准需求
+  - 2-定版本号
+  - 3-分析结构与代码
+  - 4-产品设计
+  - 5-沉淀需求
+  - 6-评审会
+  - 7-录禅道
+  - 8-发版公告与交付文档
+  - 9-开发测试
+  - 10-六件套
+
+插件:
+  - 名称: 产品流程
+    目录: 插件/产品流程
+    挂载步骤: [2-定版本号, 4-产品设计, 5-沉淀需求, 6-评审会]
+    入口技能: pm-flow
+    技能: [version-docs, feature-xlsx, data-contract]
+    模板路径: null
+    产物落点:
+      - 产品/${版本}/02-需求/
+      - 交付/${版本}/评审记录/变更记录.md
+    外部依赖:
+      运行时: [python>=3.9, node>=16]
+      包: {python: [openpyxl], node: []}
+      外部程序: []
+      凭证: []
+    变量:
+      AISIGHT_PRODUCT_DIR: {默认: 产品, 必填: false}
+      GATE_RULES_PATH: {默认: 插件/产品流程/规则/invariants.json, 必填: false}
+    健康检查: node 规范/门禁脚本/check-invariants.js
+    启用: true
+    所有者: 产品
+    状态: 可用
+
+  - 名称: 禅道
+    目录: 插件/禅道
+    挂载步骤: [7-录禅道, 10-六件套]
+    入口技能: chandao-docs
+    技能: [task-book, doc-generator]
+    模板路径: 插件/禅道/assets/模板
+    产物落点:
+      - 产品/${版本}/04-交付/
+    外部依赖:
+      运行时: [python>=3.9, node>=16]
+      包:
+        python: [openpyxl, python-docx]
+        node: [puppeteer-core@21.11.0]
+      外部程序:
+        - Chrome 或 Edge（CHROME_PATH 必填）
+        - Microsoft Excel（可选）
+      凭证: []
+    变量:
+      CHROME_PATH: {默认: null, 必填: true}
+      SHOT_OUT_DIR: {默认: null, 必填: false}
+      CHANDAO_TEMPLATE_DIR: {默认: 插件/禅道/assets/模板, 必填: false}
+      AISIGHT_ARCHIVE_DIR: {默认: 产品/_archive, 必填: false}
+      AISIGHT_VERSION: {默认: null, 必填: true}
+    健康检查: python 插件/禅道/.trae/skills/doc-generator/scripts/scan_consistency.py --help
+    启用: true
+    所有者: 产品
+    状态: 失效
+
+未挂载的能力（暂不进插件，避免为整齐而建壳）:
+  - 原型静态服务: 各版本 01-原型/prototype/server.js 自包含，保留原位；不做跨版本共用。
+  - 门禁脚本: 属标准结构（规范/门禁脚本/），永远在线，不随插件启停。
+
+引用规则（对插件维护者）:
+  1. 只读两类外部路径：产品/${版本}/**、交付/${版本}/**，且必须经变量拼接。
+  2. 禁止写 C:\ 或 /Users/ 或 e:\ 开头的绝对路径。
+  3. 禁止 require/import 其他插件目录内的文件；共用逻辑下沉到插件自己的 scripts/ 或提升为规范。
+  4. 新增插件必须在本表登记，并在插件根目录放 清单.yaml；两者字段一致，冲突以 清单.yaml 为准。

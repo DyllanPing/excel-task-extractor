@@ -1,0 +1,81 @@
+# 插件 · 禅道
+#
+# 一个插件 = 一个交付物族。本插件产出「禅道六件套」，全部落在 产品/<版本>/04-交付/。
+# 路径约束：内部路径相对本插件根目录；禁止绝对路径。母版只从这里读，不再依赖历史版本目录。
+
+名称: 禅道
+目录: 插件/禅道
+版本: 1.0.0
+
+挂载步骤:
+  - 7-录禅道
+  - 10-六件套
+
+入口技能: chandao-docs
+技能:
+  - chandao-docs       # 六件套一次性产出 + 原型截图插入 PRD
+  - task-book          # 任务书（两 Sheet：审批表 + 原子功能点需求评估）
+  - doc-generator      # 单份文档的生成规则与一致性扫描
+
+模板路径: 插件/禅道/assets/模板
+# assets/模板 保留两级，使 task-book 脚本内的 ../../../../assets/模板 相对上溯零改动。
+
+产物落点:
+  - 产品/${版本}/04-交付/任务书.xlsx
+  - 产品/${版本}/04-交付/产品需求规格说明书.docx
+  - 产品/${版本}/04-交付/评审报告.xlsx
+  - 产品/${版本}/04-交付/功能清单-禅道.xlsx
+  - 产品/${版本}/04-交付/用户操作手册（PC端）.docx
+  - 产品/${版本}/04-交付/用户操作手册（移动端）.docx
+
+外部依赖:
+  运行时:
+    - python>=3.9
+    - node>=16
+  包:
+    python:
+      - openpyxl
+      - python-docx
+    node:
+      - puppeteer-core@21.11.0    # Node 16 必须 21.x；新版需 Node 18+
+  外部程序:
+    - Chrome 或 Edge 可执行文件（截图用；路径由 CHROME_PATH 提供，无默认值）
+    - Microsoft Excel（可选；评审记录表导出 PDF 做视觉校验时需要）
+  凭证: []
+
+变量:
+  浏览器路径:
+    名称: CHROME_PATH
+    默认: null
+    必填: true
+  截图输出目录:
+    名称: SHOT_OUT_DIR
+    默认: null      # 缺省时取 os.tmpdir()/aisight-shots
+    必填: false
+  母版目录:
+    名称: CHANDAO_TEMPLATE_DIR
+    默认: 插件/禅道/assets/模板
+    必填: false
+  历史归档目录:
+    名称: AISIGHT_ARCHIVE_DIR
+    默认: 产品/_archive
+    必填: false
+  目标版本:
+    名称: AISIGHT_VERSION
+    默认: null
+    必填: true
+
+健康检查: python 插件/禅道/.trae/skills/doc-generator/scripts/scan_consistency.py --help
+启用: true
+所有者: 产品
+状态: 失效
+
+说明: |
+  标「失效」的原因（实测，非推测）：
+  1. 五个生成脚本把输入输出写死为 Windows 绝对路径
+     （gen_list.py L7-8、gen_task.py L6-7、gen_review.py L6-8、gen_prd.py L7-8、gen_manual.py L5-6，
+     形如 e:\Desktop\项目代码\AI商企视界\产品\_archive\v2.2.1\...），换机器即不可运行；
+  2. shots.js L5 写死 C:\Program Files\Google\Chrome\Application\chrome.exe，L7 写死用户临时目录；
+  3. SKILL.md 内的路径为 产品/v<版本>/... 字面量，未走变量。
+  修法：上述脚本改为读 AISIGHT_VERSION / AISIGHT_ARCHIVE_DIR / CHROME_PATH / SHOT_OUT_DIR，
+  改完把「状态」改为「可用」，并跑一次健康检查留证。

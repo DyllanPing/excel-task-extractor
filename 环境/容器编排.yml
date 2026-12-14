@@ -1,0 +1,58 @@
+# AI商企视界 · 本地/联调容器编排
+#
+# 覆盖范围：只覆盖 server 与 web 两个可容器化的端。
+#   - 移动端（H5/APP）不在此编排内：H5 由 web 侧或独立静态服务托管，APP 走云打包。
+#   - MySQL / Redis / Kafka 均为外部既有实例（见 server 的 application.yml），本编排不提供。
+#
+# 现状：本仓库没有 Dockerfile，镜像由外部 CI 产出（.gitlab-ci.yml 用 scp 上传 jar）。
+# 因此这里只声明「用哪个镜像、开哪个端口、挂哪些卷」，不写 build，避免 up 直接失败。
+#
+# 顶层 name 必须显式写死：本文件位于中文目录 环境/ 下，compose 从目录名推导工程名会得到空值而报错。
+
+name: aisight
+
+services:
+  server:
+    image: aisight/server:${AISIGHT_TAG:-dev}
+    container_name: aisight-server
+    restart: unless-stopped
+    ports:
+      - "9900:9900"
+    environment:
+      # 密钥一律走环境变量，禁止写进 yml 或提交到仓库。
+      # 待轮换：application.yml 现有明文凭证（数据库 / OSS / Kafka / 饿了么 / 市监局 / FTP）。
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-test}
+      TZ: Asia/Shanghai
+    volumes:
+      - "${AISIGHT_LOG_DIR:-./logs/server}:/home/java-jar/ai-video/logs"
+      - "${AISIGHT_SNAP_DIR:-./data/snap}:/home/java-jar/ai-video/video-cutting"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9900/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  web:
+    image: nginx:1.25-alpine
+    container_name: aisight-web
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "8080:80"
+    volumes:
+      # 构建产物：video-business-web 执行 npm run build:aisight 后生成 dist/
+      - "${AISIGHT_WEB_DIST:-../video-business-web/dist}:/usr/local/openresty/nginx/html:ro"
+      - "./nginx-aisight.conf:/etc/nginx/conf.d/default.conf:ro"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/aisight/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+# 说明：
+# 1. web 的路径前缀必须是 /aisight/，与 vue.config.js 的 publicPath（VUE_APP_PUBLIC_PATH）一致；
+# 2. 目录迁移完成后，../video-business-web 改为 ../应用/web；
+# 3. nginx-aisight.conf 尚未入库，属待补项；没有它 web 起不来，这是已知缺口而非本文件的笔误；
+# 4. 若需在本机跑通，先补齐：server 镜像（或 Dockerfile）、web dist、nginx 站点配置。
