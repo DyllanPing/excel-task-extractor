@@ -6,7 +6,7 @@
     <title>AI商企视界 - 账号管理</title>
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
-    <link rel="stylesheet" href="../css/pc.css?v=20261123">
+    <link rel="stylesheet" href="../css/pc.css?v=20261211">
     <style>
         .acct-layout{display:flex;gap:16px;align-items:flex-start}
         .acct-left{width:300px;flex:none;margin-bottom:0}
@@ -106,6 +106,14 @@
                                             <option value="云网小微用户">云网小微用户</option>
                                             <option value="双身份用户">双身份用户</option>
                                             <option value="总部账号">总部账号</option>
+                                        </select>
+                                    </div>
+                                    <div class="fi">
+                                        <label>状态</label>
+                                        <select id="statusFilter" onchange="renderList()">
+                                            <option value="">全部状态</option>
+                                            <option value="正常">正常</option>
+                                            <option value="停用">停用</option>
                                         </select>
                                     </div>
                                     <div class="acts">
@@ -247,7 +255,7 @@
 
 <script src="../js/site.js"></script>
 <script src="../js/ui.js?v=20261123"></script>
-<script src="../js/shell.js?v=20261123"></script>
+<script src="../js/shell.js?v=20261212"></script>
 <script>
     function esc(v) {
         return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -452,11 +460,13 @@
         var kw = (document.getElementById('kw').value || '').trim().toLowerCase();
         var name = (document.getElementById('nameKw').value || '').trim();
         var type = document.getElementById('typeFilter').value;
+        var status = document.getElementById('statusFilter').value;
         var list = buildRows().filter(function (r) {
             if (selectedOrg !== 'all') {
                 if (r.kind !== 'admin' || r.regionPath.indexOf(selectedOrg) === -1) return false;
             }
             if (type && r.type !== type) return false;
+            if (status && r.status !== status) return false;
             if (kw && r.account.toLowerCase().indexOf(kw) === -1) return false;
             if (name && r.name.indexOf(name) === -1) return false;
             return true;
@@ -489,6 +499,7 @@
         document.getElementById('kw').value = '';
         document.getElementById('nameKw').value = '';
         document.getElementById('typeFilter').value = '';
+        document.getElementById('statusFilter').value = '';
         selectedOrg = 'all';
         renderOrgTree();
         renderList();

@@ -142,15 +142,18 @@
         }
         var app = document.querySelector(".app");
         if (!app) return;
+        var w = window.innerWidth;
+        var h = window.innerHeight;
         if (!open) {
-            app.style.transform = "";
-            app.style.transformOrigin = "";
-            app.style.height = "";
+            /* 折叠态：左侧保留 38px 竖排把手，原型同步右移并等比缩放，避免遮挡 */
+            var tw = 38;
+            var closedScale = Math.max(0.3, Math.min(1, (w - tw) / w));
+            app.style.transformOrigin = "top left";
+            app.style.transform = "translateX(" + tw + "px) scale(" + closedScale + ")";
+            app.style.height = h + "px";
             notifyLayout();
             return;
         }
-        var w = window.innerWidth;
-        var h = window.innerHeight;
         var pw = panelWidth();
         var scale = Math.max(0.3, Math.min(1, (w - pw) / w));
         app.style.transformOrigin = "top left";
@@ -236,8 +239,9 @@
                 var mod = ensureModule(l1, l2);
                 var np = mod.noproto;
                 if (!np) {
+                    var npName = (r.platform === "后端" || r.platform === "数据库") ? "后端需求" : "无原型需求";
                     np = mod.noproto = {
-                        type: "noproto", name: "后端需求", key: mod.key + "/__noproto",
+                        type: "noproto", name: npName, key: mod.key + "/__noproto",
                         platform: platform, children: [], reqs: [], parent: mod
                     };
                     mod.children.push(np);
@@ -255,10 +259,11 @@
             });
         });
 
-        /* pageFiles 中已登记但本平台尚无需求的页面也进树，标为「无需求」 */
+        /* pageFiles 中已登记但本平台尚无需求的页面也进树，标为「无需求」；演示专用页不进需求树 */
         Object.keys((map && map.pageFiles) || {}).forEach(function (name) {
             if (pageNames[name]) return;
             var raw = map.pageFiles[name];
+            if (raw.demoOnly) return;
             var pf = raw.platform === "app" ? "app" : "pc";
             if (pf !== platform) return;
             var meta = {};
@@ -414,13 +419,27 @@
         return href;
     }
 
-    function navigateToPage(meta, targetPlatform) {
+    function paramHref(href, params) {
+        var qs = [];
+        for (var k in params) {
+            if (!Object.prototype.hasOwnProperty.call(params, k)) continue;
+            if (params[k] == null || params[k] === "") continue;
+            qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k]));
+        }
+        if (!qs.length) return href;
+        return href + (href.indexOf("?") >= 0 ? "&" : "?") + qs.join("&");
+    }
+
+    /* opts.role：目标角色；opts.req：需要在目标页高亮的需求编号 */
+    function navigateToPage(meta, targetPlatform, opts) {
         if (!meta || !meta.file) return;
+        opts = opts || {};
         var href = hrefOf(meta);
         var shell = getPlatform();
+        var role = opts.role || currentRole();
+        var reqNo = opts.req;
         /* 跨平台：PC 页与 APP 页都能从同一棵目录树进入 */
         if (targetPlatform && targetPlatform !== shell) {
-            var role = currentRole();
             var url;
             if (targetPlatform === "app") {
                 url = new URL("../app/phone.html", location.href);
@@ -429,33 +448,49 @@
                 url = new URL("../pc/" + href, location.href);
             }
             url.searchParams.set("role", role);
+            if (reqNo != null) url.searchParams.set("__req", String(reqNo));
             location.href = url.href;
             return;
         }
         if (shell === "app") {
             var frame = document.getElementById("appFrame");
             if (frame) {
-                var src = href + (href.indexOf("?") >= 0 ? "&" : "?") + "__frame=1";
-                frame.src = src;
-                try {
-                    var u = new URL(location.href);
-                    u.searchParams.set("src", href);
-                    history.replaceState(null, "", u.href);
-                } catch (e) {}
+                var u2;
+                try { u2 = new URL(location.href); } catch (e2) {}
+                /* 角色变化时整页重载，保证手机壳角色切换与面板一致 */
+                if (u2 && role !== currentRole()) {
+                    u2.searchParams.set("src", href);
+                    u2.searchParams.set("role", role);
+                    if (reqNo != null) u2.searchParams.set("__req", String(reqNo));
+                    location.href = u2.href;
+                    return;
+                }
+                if (u2) {
+                    u2.searchParams.set("src", href);
+                    u2.searchParams.set("role", role);
+                    if (reqNo != null) u2.searchParams.set("__req", String(reqNo));
+                    history.replaceState(null, "", u2.href);
+                }
+                frame.src = paramHref(href, { __frame: 1, role: role, __req: reqNo });
                 return;
             }
-            location.href = href;
+            location.href = paramHref(href, { role: role, __req: reqNo });
+            return;
+        }
+        /* PC：目标角色不同则整页跳转，确保外壳 / 页面脚本按新角色初始化 */
+        if (role !== currentRole()) {
+            location.href = paramHref(href, { role: role, __req: reqNo });
             return;
         }
         /* PC：交给 shell.js 的 SPA 导航（捕获 a[href] 点击） */
         var a = document.createElement("a");
-        a.href = href;
+        a.href = paramHref(href, { role: role, __req: reqNo });
         a.style.display = "none";
         document.body.appendChild(a);
         try {
             a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
         } catch (e) {
-            location.href = href;
+            location.href = a.href;
         }
         if (a.parentNode) a.parentNode.removeChild(a);
     }
@@ -531,7 +566,10 @@
             if (others.length) meta.push("同时涉及：" + esc(others.join(" / ")));
         }
 
-        return '<div class="reqp-item" data-no="' + esc(req.no) + '">' +
+        var clickable = (req.pages || []).length > 0;
+
+        return '<div class="reqp-item' + (clickable ? " is-link" : "") + '" data-no="' + esc(req.no) + '"' +
+            (clickable ? ' title="点击进入对应页面并定位需求点"' : "") + ">" +
             '<div class="reqp-item-h">' +
             '  <span class="reqp-id">#' + esc(req.no) + "</span>" +
             '  <span class="reqp-item-t">' + esc(req.point) + "</span>" +
@@ -620,7 +658,13 @@
         var isPage = node.type === "page";
         var reqs = isPage ? (node.reqs || []) : collectModuleReqs(node, role);
         var shown = reqs.filter(function (r) { return reqMatchRole(r, roleFilter); });
-        var state = isPage ? pageState(node, role, platform) : (node.type === "noproto" ? "backend" : "");
+        var state = "";
+        if (isPage) state = pageState(node, role, platform);
+        else if (node.type === "noproto") {
+            state = (node.reqs || []).every(function (r) {
+                return r.platform === "后端" || r.platform === "数据库";
+            }) ? "backend" : "";
+        }
 
         var head =
             '<div class="reqp-detail-h">' +
@@ -767,8 +811,8 @@
         rootEl = document.createElement("aside");
         rootEl.className = "reqp" + (getPlatform() === "pc" ? " reqp--pc" : "");
         rootEl.setAttribute("aria-label", "需求目录");
-        /* PC 用左上角「AI商企视界需求」标题开关，不再渲染竖排把手；APP 保留把手 */
-        var tabHtml = getPlatform() === "pc" ? "" :
+        /* 折叠后保留左侧竖排把手（PC / APP 一致），点击把手展开 */
+        var tabHtml =
             '<button class="reqp-tab" type="button" title="展开需求目录">' +
             '  <span class="reqp-tab-dot"></span>' +
             '  <span class="reqp-tab-txt">需求目录</span>' +
@@ -818,6 +862,11 @@
             if (chip) {
                 roleFilter = chip.getAttribute("data-rf") || "all";
                 renderAll(false);
+                return;
+            }
+            var item = t.closest && t.closest(".reqp-item[data-no]");
+            if (item && detailEl && detailEl.contains(item)) {
+                openReq(findReqByNo(item.getAttribute("data-no")));
                 return;
             }
             onTreeClick(e);
@@ -937,6 +986,101 @@
             })(root);
         });
         return best ? best.node : null;
+    }
+
+    function findReqByNo(no) {
+        var reqs = (currentMap && currentMap.reqs) || [];
+        for (var i = 0; i < reqs.length; i++) {
+            if (reqNoMatch(reqs[i], no)) return reqs[i];
+        }
+        return null;
+    }
+
+    /* 需求卡点击：先挑「能访问该页面的角色」，再跳转并由页面徽章高亮对应需求点 */
+    function roleForPage(meta, platform, req) {
+        var roles = (req.roles || []).map(function (r) { return r === "county" ? "city" : r; });
+        var cur = currentRole();
+        if ((!roles.length || roles.indexOf(cur) !== -1) && pageVisible(meta, cur, platform)) return cur;
+        for (var i = 0; i < roles.length; i++) {
+            if (pageVisible(meta, roles[i], platform)) return roles[i];
+        }
+        for (var j = 0; j < ALL_ROLES.length; j++) {
+            if (pageVisible(meta, ALL_ROLES[j], platform)) return ALL_ROLES[j];
+        }
+        return "";
+    }
+
+    function pageNodesOf(req) {
+        var out = [];
+        (treeRoot || []).forEach(function (root) {
+            (function walk(n) {
+                if (n.type === "page" && (n.reqs || []).indexOf(req) !== -1) out.push(n);
+                n.children.forEach(walk);
+            })(root);
+        });
+        return out;
+    }
+
+    function resolveReqTarget(req) {
+        var nodes = pageNodesOf(req);
+        if (!nodes.length) return null;
+        var cur = selectedNode();
+        var curPlatform = getPlatform();
+        var best = null;
+        nodes.forEach(function (n) {
+            var role = roleForPage(n.meta, n.platform, req);
+            if (!role) return;
+            var score = (cur && n.key === cur.key ? 100 : 0) + (n.platform === curPlatform ? 10 : 0);
+            if (!best || score > best.score) best = { node: n, role: role, score: score };
+        });
+        return best;
+    }
+
+    function focusPageBadge(no) {
+        if (window.ReqBadges && window.ReqBadges.focus) {
+            window.ReqBadges.focus(no);
+            return true;
+        }
+        /* APP：徽章运行在手机壳 iframe 内 */
+        var frame = document.getElementById("appFrame");
+        try {
+            if (frame && frame.contentWindow && frame.contentWindow.ReqBadges && frame.contentWindow.ReqBadges.focus) {
+                frame.contentWindow.ReqBadges.focus(no);
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    function openReq(req) {
+        if (!req) return;
+        var target = resolveReqTarget(req);
+        if (!target) {
+            /* 纯后端需求：没有可跳转页面，定位到所属模块并保持当前页 */
+            var node = findNodeWithReq(req.no, getPlatform());
+            if (node) {
+                selectedKey = node.key;
+                expandAncestors(node);
+                persistExpanded();
+                detailSig = "";
+                renderAll(true);
+            }
+            return;
+        }
+        var cur = selectedNode();
+        /* 已在目标页：不重复刷新，直接高亮页面徽章与需求卡 */
+        if (cur && cur.type === "page" && cur.key === target.node.key &&
+            target.role === currentRole() && target.node.platform === getPlatform()) {
+            focusPageBadge(req.no);
+            if (detailEl) {
+                var cards = detailEl.querySelectorAll(".reqp-item");
+                for (var i = 0; i < cards.length; i++) {
+                    cards[i].classList.toggle("is-focus", cards[i].getAttribute("data-no") === String(req.no));
+                }
+            }
+            return;
+        }
+        navigateToPage(target.node.meta, target.node.platform, { role: target.role, req: req.no });
     }
 
     /* 页面上的需求徽章点击后：展开面板 → 选中当前页 → 高亮对应需求卡 */

@@ -57,10 +57,7 @@
         ]),
         "roles.html": PATROL_NAV.concat([
             { no: 20, sel: ".page-head", roles: ["supervisor"] }
-        ]),
-        "camera-list.html": [
-            { no: 24, sel: ".store-filter-bar", roles: ["platform", "enterprise"] }
-        ]
+        ])
     };
 
     var CSS = [
@@ -78,6 +75,7 @@
     var entries = [];
     var pending = false;
     var activeNo = null;
+    var lastAutoHref = "";
 
     function pageKey() {
         return (location.pathname.split("/").pop() || "").toLowerCase();
@@ -151,6 +149,51 @@
         if (api && api.focusReq) api.focusReq(no);
     }
 
+    /* 需求面板卡片跳转时携带 __req；目标页加载后自动高亮对应徽章 */
+    function targetReqNo() {
+        var no = "";
+        try { no = new URLSearchParams(location.search).get("__req") || ""; } catch (e) {}
+        if (!no && window.parent && window.parent !== window) {
+            try { no = new URLSearchParams(window.parent.location.search).get("__req") || ""; } catch (e) {}
+        }
+        return no;
+    }
+
+    function findByNo(no) {
+        for (var i = 0; i < entries.length; i++) {
+            if (String(entries[i].btn.getAttribute("data-no")) === String(no)) return entries[i];
+        }
+        return null;
+    }
+
+    function activate(entry) {
+        activeNo = entry.btn.getAttribute("data-no");
+        entries.forEach(function (x) { x.btn.classList.toggle("is-on", x === entry); });
+        try {
+            entry.el.scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (e) {
+            try { entry.el.scrollIntoView(); } catch (e2) {}
+        }
+    }
+
+    function focus(no) {
+        if (no == null || no === "") return false;
+        var entry = findByNo(no);
+        if (!entry) return false;
+        activate(entry);
+        return true;
+    }
+
+    /* 同一地址只自动定位一次，避免动态重建时反复滚动 */
+    function maybeFocusTarget() {
+        var no = targetReqNo();
+        if (!no) { lastAutoHref = ""; return; }
+        if (lastAutoHref === location.href) return;
+        if (!focus(no)) return;
+        lastAutoHref = location.href;
+        focusPanel(no);
+    }
+
     function build() {
         if (!document.body) return;
         ensureLayer();
@@ -180,6 +223,7 @@
             entries.push({ el: el, btn: btn });
         });
         position();
+        maybeFocusTarget();
     }
 
     function position() {
@@ -236,7 +280,7 @@
         window.setInterval(function () { if (entries.length) position(); }, 400);
     }
 
-    window.ReqBadges = { refresh: schedule, rebuild: build };
+    window.ReqBadges = { refresh: schedule, rebuild: build, focus: focus };
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", boot);

@@ -572,11 +572,11 @@
             <span class="mb-close" onclick="closeAlgo(null)">×</span>
         </div>
         <div class="drawer-body" id="algoBody">
-            <!-- 资源包先行：下拉展开卡片列表，样式对齐「推送市监局-选择平台推送资源包」 -->
+            <!-- 资源包筛选：按资源包筛出支持的算法，默认「全部」 -->
             <div class="ai-pkg-field">
-                <div class="ai-pkg-label"><span class="req">*</span>选择资源包</div>
+                <div class="ai-pkg-label">资源包筛选</div>
                 <div class="ai-pkg-select" id="algoPkgSelect" onclick="togglePkgDrop(event)">
-                    <span class="ai-pkg-seltext" id="algoPkgText">请选择资源包</span>
+                    <span class="ai-pkg-seltext filled" id="algoPkgText">全部</span>
                     <span class="ai-pkg-arrow">▾</span>
                     <div class="ai-pkg-drop" id="algoPkgDrop" onclick="event.stopPropagation()">
                         <div class="ai-pkg-search-wrap">
@@ -587,7 +587,7 @@
                     </div>
                 </div>
             </div>
-            <div class="algo-pkg-hint" id="algoPkgHint">请先选择资源包：算法按资源包下发，选择后可配置包内包含的算法。</div>
+            <div class="algo-pkg-hint ok" id="algoPkgHint">当前展示全部 3 个算法；行内可直接切换算法所属资源包。</div>
             <div id="algoGroups">
             <!-- 客流智能：3 个真实后端算法 -->
             <div class="algo-group" data-group>
@@ -599,19 +599,34 @@
                         <div class="algo-ic" style="background:#edf2ff;color:#2d68f6">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M15 19c.3-2.6 1.8-4.5 4.5-4.9"/></svg>
                         </div>
-                        <div class="algo-txt"><div class="algo-name">客流统计<span class="sw-group"><button class="switch" data-algo="people_counting" onclick="toggleAlgo('people_counting')"><span class="knob"></span></button></span></div><div class="algo-cap">统计出入口进出人数 · 数据进入客流报表</div></div>
+                        <div class="algo-txt"><div class="algo-name">客流统计<span class="sw-group"><button class="switch" data-algo="people_counting" onclick="toggleAlgo('people_counting')"><span class="knob"></span></button></span></div></div>
+                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'people_counting')">
+                            <span class="algo-pkg-lbl">资源包</span>
+                            <span class="algo-pkg-val" id="rowPkgVal_people_counting">—</span>
+                            <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                        </div>
                     </div>
                     <div class="algo-item">
                         <div class="algo-ic" style="background:#fff7e6;color:#b54708">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M8 10V6a4 4 0 1 1 8 0v4"/><path d="M3 16h18"/></svg>
                         </div>
-                        <div class="algo-txt"><div class="algo-name">排队预警<span class="sw-group"><button class="switch" data-algo="person_gather" onclick="toggleAlgo('person_gather')"><span class="knob"></span></button></span></div><div class="algo-cap">原「人员聚集」· 检测区域内人员聚集时触发预警 · 数据进入客流报表</div></div>
+                        <div class="algo-txt"><div class="algo-name">排队预警<span class="sw-group"><button class="switch" data-algo="person_gather" onclick="toggleAlgo('person_gather')"><span class="knob"></span></button></span></div></div>
+                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'person_gather')">
+                            <span class="algo-pkg-lbl">资源包</span>
+                            <span class="algo-pkg-val" id="rowPkgVal_person_gather">—</span>
+                            <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                        </div>
                     </div>
                     <div class="algo-item">
                         <div class="algo-ic" style="background:#f3efff;color:#7c5cff">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s-8-7-8-13a8 8 0 1 1 16 0c0 6-8 13-8 13z"/><circle cx="12" cy="9" r="2.8"/></svg>
                         </div>
-                        <div class="algo-txt"><div class="algo-name">重点区域防护<span class="sw-group"><button class="switch" data-algo="invade" onclick="toggleAlgo('invade')"><span class="knob"></span></button></span></div><div class="algo-cap">重点区域出现异常进入时触发预警 · 数据进入客流报表</div></div>
+                        <div class="algo-txt"><div class="algo-name">重点区域防护<span class="sw-group"><button class="switch" data-algo="invade" onclick="toggleAlgo('invade')"><span class="knob"></span></button></span></div></div>
+                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'invade')">
+                            <span class="algo-pkg-lbl">资源包</span>
+                            <span class="algo-pkg-val" id="rowPkgVal_invade">—</span>
+                            <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -625,6 +640,7 @@
                     环境事件模块（遗留检测 / 移动侦测 / 徘徊检测 / 整洁检测）将在后续版本开放，敬请期待。
                 </div>
             </div>
+            <div class="algo-empty" id="algoEmpty" style="display:none">当前资源包下暂无已绑定算法，可切换「全部」查看。</div>
             </div>
 
             <div class="algo-foot">
@@ -633,12 +649,18 @@
             </div>
         </div>
         <div class="drawer-foot" id="algoFoot">
-            <button class="btn" onclick="closeAlgo(null)">取 消</button>
-            <button class="btn primary" onclick="saveAlgo()">保 存</button>
+            <button class="btn" onclick="closeAlgo(null)">关 闭</button>
         </div>
+        </div>
+        <div class="algo-toast" id="algoToast">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg>
+            <span id="algoToastText"></span>
         </div>
     </div>
 </div>
+
+<!-- 行内资源包切换浮层 -->
+<div class="row-pkg-pop" id="rowPkgPop"></div>
 
 <!-- 设备详情抽屉 -->
 <div class="drawer-mask" id="devMask" data-page-float onclick="closeDeviceDetail(event)">
@@ -765,17 +787,22 @@
         d.devicePoint = d.devicePoint || '0';
         /* 算法配置已选资源包（演示：首个设备预置客流包，其余未选） */
         d.aiPkg = d.aiPkg || (d.huawei ? 'pkg_flow' : '');
+        /* 各算法所属资源包：未单独指定时按设备资源包推导 */
+        d.algoPkg = d.algoPkg || {};
     });
 
     /* V2.3.0 客流模块算法名，key 必须和后端 algorithm_code 一致 */
     var ALGO_NAMES = { people_counting: '客流统计', person_gather: '排队预警', invade: '重点区域防护' };
 
-    /* AI 算法资源包（演示数据）：算法按资源包下发，配置前需先选包 */
+    /* AI 算法资源包（演示数据）：算法按资源包下发，行内可切换算法所属资源包 */
     var AI_PACKAGES = [
         { id: 'pkg_flow', no: 'AI202610200000002001', name: '商企AI客流包-2026', avail: '2/5', start: '2026-10-20 00:00:00', end: '2027-10-19 23:59:59', algos: ['people_counting', 'person_gather', 'invade'] },
-        { id: 'pkg_base', no: 'AI202609300000002002', name: '商企AI基础包-2026', avail: '1/2', start: '2026-09-30 00:00:00', end: '2027-09-29 23:59:59', algos: ['people_counting'] }
+        { id: 'pkg_base', no: 'AI202609300000002002', name: '商企AI基础包-2026', avail: '1/2', start: '2026-09-30 00:00:00', end: '2027-09-29 23:59:59', algos: ['people_counting'] },
+        { id: 'pkg_plus', no: 'AI202610100000002003', name: '商企AI客流增强包-2026', avail: '2/3', start: '2026-10-10 00:00:00', end: '2027-10-09 23:59:59', algos: ['person_gather', 'invade'] }
     ];
-    var draftPkg = '';   /* 抽屉内当前选择的资源包 */
+    var pkgFilter = '';        /* 资源包筛选：'' = 全部 */
+    var draftAlgoPkg = {};     /* 抽屉内各算法当前所属资源包 */
+    var rowPkgKey = null;      /* 行内资源包切换：当前算法 key */
     var currentRegion = '湖南省/长沙市/天心区';
     var scopePrefix = '';   /* 地市管理员数据范围：只返回属地市设备 */
     var editingDevice = null;
@@ -1432,25 +1459,40 @@
     function openAlgo(id) {
         editingDevice = findDevice(id);
         draftAlgo = Object.assign({}, editingDevice.algo);
-        draftPkg = editingDevice.aiPkg || '';
+        draftAlgoPkg = {};
+        Object.keys(ALGO_NAMES).forEach(function (k) {
+            var bound = (editingDevice.algoPkg && editingDevice.algoPkg[k]) || '';
+            var p = pkgById(bound);
+            if (!p || p.algos.indexOf(k) < 0) bound = defaultPkgFor(k);
+            draftAlgoPkg[k] = bound;
+        });
+        pkgFilter = '';
         document.getElementById('algoSub').textContent = '当前设备：' + editingDevice.ent + ' · ' + editingDevice.name + '（' + editingDevice.id + '）';
         document.getElementById('algoPkgSearch').value = '';
         renderPkgList('');
         renderPkgText();
         closePkgDrop();
+        closeRowPkg();
         renderDraftAlgo();
         document.getElementById('algoMask').classList.add('show');
     }
-    /* 资源包下拉：触发器文案 */
+    /* 算法默认资源包：沿用设备资源包（需包含该算法），否则取第一个支持该算法的包 */
+    function defaultPkgFor(key) {
+        var p = editingDevice && pkgById(editingDevice.aiPkg);
+        if (p && p.algos.indexOf(key) > -1) return p.id;
+        var cand = AI_PACKAGES.filter(function (x) { return x.algos.indexOf(key) > -1; })[0];
+        return cand ? cand.id : '';
+    }
+    /* 资源包筛选：触发器文案（默认全部；显示当前已绑定到该包的算法数） */
+    function boundCount(pid) {
+        return Object.keys(draftAlgoPkg).filter(function (k) { return draftAlgoPkg[k] === pid; }).length;
+    }
     function renderPkgText() {
-        var pkg = pkgById(draftPkg), el = document.getElementById('algoPkgText');
-        if (pkg) {
-            el.classList.add('filled');
-            el.innerHTML = pkg.name + '<span class="pk-avail">可用余量 ' + pkg.avail + '</span>';
-        } else {
-            el.classList.remove('filled');
-            el.textContent = '请选择资源包';
-        }
+        var pkg = pkgById(pkgFilter), el = document.getElementById('algoPkgText');
+        el.classList.add('filled');
+        el.innerHTML = pkg
+            ? pkg.name + '<span class="pk-avail">已绑定 ' + boundCount(pkg.id) + ' 个算法</span>'
+            : '全部';
     }
     function togglePkgDrop(e) {
         if (e) e.stopPropagation();
@@ -1458,6 +1500,7 @@
         var drop = document.getElementById('algoPkgDrop');
         var open = !drop.classList.contains('show');
         if (open) {
+            closeRowPkg();
             var s = document.getElementById('algoPkgSearch');
             s.value = '';
             renderPkgList('');
@@ -1472,107 +1515,160 @@
         drop.classList.remove('show');
         document.getElementById('algoPkgSelect').classList.remove('open');
     }
-    /* 资源包卡片列表：支持按名称 / 资源包ID 搜索；样式对齐「推送市监局-选择平台推送资源包」 */
+    /* 资源包筛选列表：固定置顶「全部」，其余按名称 / ID 搜索 */
     function renderPkgList(keyword) {
         var kw = (keyword || '').trim().toLowerCase();
         var list = AI_PACKAGES.filter(function (p) {
             return !kw || (p.name + p.no).toLowerCase().indexOf(kw) > -1;
         });
         var box = document.getElementById('algoPkgList');
-        if (!list.length) {
-            box.innerHTML = '<div class="ai-pkg-empty">未找到匹配的资源包</div>';
-            return;
+        var html = '<div class="ai-pkg-card' + (!pkgFilter ? ' is-active' : '') + '" onclick="pickAlgoPkg(\'\')">' +
+            '<div class="ai-pkg-content">' +
+            '<div class="ai-pkg-ct"><span class="ai-pkg-name">全部</span>' +
+            '<span class="ai-pkg-remain">共<b>' + AI_PACKAGES.length + '</b>个资源包</span></div>' +
+            '<div class="ai-pkg-line">展示全部 ' + Object.keys(ALGO_NAMES).length + ' 个算法</div>' +
+            '<span class="ai-pkg-circle' + (!pkgFilter ? ' is-selected' : '') + '">' + (!pkgFilter ? '✓' : '') + '</span>' +
+            '</div></div>';
+        if (list.length) {
+            html += list.map(function (p) {
+                var on = p.id === pkgFilter;
+                return '<div class="ai-pkg-card' + (on ? ' is-active' : '') + '" onclick="pickAlgoPkg(\'' + p.id + '\')">' +
+                    '<div class="ai-pkg-content">' +
+                    '<div class="ai-pkg-ct"><span class="ai-pkg-name">' + p.name + '</span>' +
+                    '<span class="ai-pkg-remain">可用余量<b>' + p.avail + '</b></span></div>' +
+                    '<div class="ai-pkg-line">资源包ID：' + p.no + '</div>' +
+                    '<div class="ai-pkg-line">包含算法：' + p.algos.map(function (k) { return ALGO_NAMES[k]; }).join(' / ') + '</div>' +
+                    '<div class="ai-pkg-line">有效期：' + p.start + ' - ' + p.end + '</div>' +
+                    '<span class="ai-pkg-circle' + (on ? ' is-selected' : '') + '">' + (on ? '✓' : '') + '</span>' +
+                    '</div></div>';
+            }).join('');
+        } else {
+            html += '<div class="ai-pkg-empty">未找到匹配的资源包</div>';
         }
-        box.innerHTML = list.map(function (p) {
-            var on = p.id === draftPkg;
-            return '<div class="ai-pkg-card' + (on ? ' is-active' : '') + '" onclick="pickAlgoPkg(\'' + p.id + '\')">' +
-                '<div class="ai-pkg-content">' +
-                '<div class="ai-pkg-ct"><span class="ai-pkg-name">' + p.name + '</span>' +
-                '<span class="ai-pkg-remain">可用余量<b>' + p.avail + '</b></span></div>' +
-                '<div class="ai-pkg-line">资源包ID：' + p.no + '</div>' +
-                '<div class="ai-pkg-line">包含算法：' + p.algos.map(function (k) { return ALGO_NAMES[k]; }).join(' / ') + '</div>' +
-                '<div class="ai-pkg-line">有效期：' + p.start + ' - ' + p.end + '</div>' +
-                '<span class="ai-pkg-circle' + (on ? ' is-selected' : '') + '">' + (on ? '✓' : '') + '</span>' +
-                '</div></div>';
-        }).join('');
+        box.innerHTML = html;
     }
     function filterPkgList() {
         renderPkgList(document.getElementById('algoPkgSearch').value);
     }
     function pickAlgoPkg(id) {
-        draftPkg = id;
-        var pkg = pkgById(id);
-        /* 切换资源包后，包内未包含的算法自动关闭 */
-        Object.keys(ALGO_NAMES).forEach(function (k) {
-            if (!pkg || pkg.algos.indexOf(k) < 0) draftAlgo[k] = false;
-        });
+        pkgFilter = id || '';
         document.getElementById('algoPkgSearch').value = '';
         renderPkgList('');
         renderPkgText();
         closePkgDrop();
         renderDraftAlgo();
-        if (pkg) __pcToast('已选择「' + pkg.name + '」', 'info');
     }
     document.addEventListener('click', closePkgDrop);
     function renderDraftAlgo() {
-        var pkg = pkgById(draftPkg);
+        var fpkg = pkgById(pkgFilter);
+        var keys = Object.keys(ALGO_NAMES);
         var groups = document.getElementById('algoGroups');
-        groups.classList.toggle('locked', !pkg);
+        groups.classList.remove('locked');
+        /* 筛选口径 = 算法当前所属资源包，切包后不再归属即移出当前筛选 */
+        var shown = keys.filter(function (k) { return !fpkg || draftAlgoPkg[k] === pkgFilter; });
         var hint = document.getElementById('algoPkgHint');
-        hint.classList.toggle('ok', !!pkg);
-        hint.textContent = pkg
-            ? '当前资源包包含：' + pkg.algos.map(function (k) { return ALGO_NAMES[k]; }).join(' / ') + '，仅包内算法可配置。'
-            : '请先选择资源包：算法按资源包下发，选择后可配置包内包含的算法。';
-        Object.keys(ALGO_NAMES).forEach(function (k) {
+        hint.classList.add('ok');
+        hint.textContent = fpkg
+            ? '当前筛选「' + fpkg.name + '」，共 ' + shown.length + ' 个算法绑定在该资源包；行内可切换资源包。'
+            : '当前展示全部 ' + keys.length + ' 个算法；行内可直接切换算法所属资源包。';
+        keys.forEach(function (k) {
             var sw = document.querySelector('[data-algo="' + k + '"]');
             if (!sw) return;
             sw.classList.toggle('on', !!draftAlgo[k]);
             var item = sw.closest('.algo-item');
             if (!item) return;
-            var notIn = !!pkg && pkg.algos.indexOf(k) < 0;
-            item.classList.toggle('locked', notIn);
+            item.classList.remove('locked');
             var tag = item.querySelector('.algo-lock');
-            if (notIn) {
-                if (!tag) {
-                    tag = document.createElement('span');
-                    tag.className = 'algo-lock';
-                    tag.textContent = '资源包未包含';
-                    var nm = item.querySelector('.algo-name');
-                    nm.insertBefore(tag, nm.querySelector('.sw-group'));
-                }
-            } else if (tag) {
-                tag.remove();
-            }
+            if (tag) tag.remove();
+            item.style.display = (!fpkg || draftAlgoPkg[k] === pkgFilter) ? '' : 'none';
+            var val = item.querySelector('.algo-pkg-val');
+            var bound = pkgById(draftAlgoPkg[k]);
+            if (val) val.textContent = bound ? bound.name : '未绑定资源包';
         });
+        Array.prototype.forEach.call(document.querySelectorAll('#algoGroups .algo-group'), function (g) {
+            var items = g.querySelectorAll('.algo-item');
+            if (!items.length) { g.style.display = fpkg ? 'none' : ''; return; }
+            var any = Array.prototype.some.call(items, function (it) { return it.style.display !== 'none'; });
+            g.style.display = any ? '' : 'none';
+        });
+        var empty = document.getElementById('algoEmpty');
+        if (empty) empty.style.display = (fpkg && !shown.length) ? '' : 'none';
+        renderPkgText();
+    }
+    /* 开关即确认：直接保存到设备 */
+    var algoToastTimer = null;
+    function algoToast(text) {
+        var el = document.getElementById('algoToast');
+        if (!el) return;
+        document.getElementById('algoToastText').textContent = text;
+        el.classList.add('show');
+        clearTimeout(algoToastTimer);
+        algoToastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
     }
     function toggleAlgo(key) {
-        var pkg = pkgById(draftPkg);
-        if (!pkg) { __pcToast('请先选择资源包，再配置算法', 'warn'); return; }
-        if (pkg.algos.indexOf(key) < 0) { __pcToast('当前资源包未包含「' + ALGO_NAMES[key] + '」，请更换资源包', 'warn'); return; }
         draftAlgo[key] = !draftAlgo[key];
+        persistAlgoDraft();
         renderDraftAlgo();
-        __pcToast('已' + (draftAlgo[key] ? '开启' : '关闭') + '「' + ALGO_NAMES[key] + '」，保存后下发', 'info');
+        algoToast('「' + ALGO_NAMES[key] + '」已' + (draftAlgo[key] ? '开启' : '关闭'));
     }
-    function saveAlgo() {
-        if (!draftPkg) { __pcToast('请先选择资源包', 'warn'); return; }
-        var changed = Object.keys(ALGO_NAMES).filter(function (k) { return draftAlgo[k] !== editingDevice.algo[k]; });
-        var pkgChanged = draftPkg !== (editingDevice.aiPkg || '');
-        if (!changed.length && !pkgChanged) { __pcToast('未检测到变更', 'info'); return; }
-        var on = changed.filter(function (k) { return draftAlgo[k]; }).map(function (k) { return ALGO_NAMES[k]; });
-        var off = changed.filter(function (k) { return !draftAlgo[k]; }).map(function (k) { return ALGO_NAMES[k]; });
-        var detail = [];
-        detail.push('资源包：' + pkgById(draftPkg).name);
-        if (on.length) detail.push('开启：' + on.join('、'));
-        if (off.length) detail.push('关闭：' + off.join('、'));
-        __pcConfirm('保存算法配置', '确认保存「' + editingDevice.name + '」的算法配置？<br><span style="color:#99a0ab;font-size:12px;">' + detail.join('；') + '。保存后由系统后台自动下发，操作将记录留痕。</span>', function () {
-            editingDevice.algo = Object.assign({}, draftAlgo);
-            editingDevice.aiPkg = draftPkg;
-            closeAlgo(null);
-            __pcToast('已保存并下发：' + (changed.length ? changed.map(function (k) { return ALGO_NAMES[k]; }).join('、') : pkgById(draftPkg).name));
-        });
+    function persistAlgoDraft() {
+        if (!editingDevice) return;
+        editingDevice.algo = Object.assign({}, draftAlgo);
+        editingDevice.algoPkg = Object.assign({}, draftAlgoPkg);
     }
+    /* 行内切换资源包：下拉仅列出支持当前算法的资源包 */
+    function openRowPkg(e, key) {
+        if (e) e.stopPropagation();
+        closePkgDrop();
+        closeRowPkg();
+        rowPkgKey = key;
+        var pop = document.getElementById('rowPkgPop');
+        var cur = draftAlgoPkg[key];
+        var list = AI_PACKAGES.filter(function (p) { return p.algos.indexOf(key) > -1; });
+        pop.innerHTML = list.length ? list.map(function (p) {
+            var on = p.id === cur;
+            return '<div class="row-pkg-opt' + (on ? ' sel' : '') + '" onclick="pickRowPkg(event,\'' + p.id + '\')">' +
+                '<span class="opt-radio"></span>' +
+                '<div class="opt-txt"><div class="opt-name">' + p.name + '</div>' +
+                '<div class="opt-no">资源包 ID：' + p.no + '</div></div>' +
+                (on ? '<span class="opt-cur">当前</span>' : '') + '</div>';
+        }).join('') : '<div class="row-pkg-tip">当前算法暂无可用资源包</div>';
+        pop.classList.add('show');
+        if (e && e.currentTarget) e.currentTarget.classList.add('is-open');
+        var r = e.currentTarget.getBoundingClientRect();
+        var popW = pop.offsetWidth, popH = pop.offsetHeight;
+        pop.style.left = Math.max(12, Math.min(r.left, window.innerWidth - popW - 12)) + 'px';
+        var top = r.bottom + 6;
+        if (top + popH > window.innerHeight - 12) top = Math.max(12, r.top - popH - 6);
+        pop.style.top = top + 'px';
+    }
+    function pickRowPkg(e, id) {
+        if (e) e.stopPropagation();
+        if (!rowPkgKey) return;
+        var key = rowPkgKey;
+        draftAlgoPkg[key] = id;
+        persistAlgoDraft();
+        closeRowPkg();
+        renderDraftAlgo();
+        var msg = ALGO_NAMES[key] + ' → ' + pkgById(id).name;
+        if (pkgFilter && id !== pkgFilter) msg += ' · 已移出当前筛选';
+        algoToast(msg);
+    }
+    function closeRowPkg() {
+        var pop = document.getElementById('rowPkgPop');
+        if (pop) pop.classList.remove('show');
+        var cells = document.querySelectorAll('.algo-pkg-cell.is-open');
+        for (var i = 0; i < cells.length; i++) cells[i].classList.remove('is-open');
+        rowPkgKey = null;
+    }
+    document.addEventListener('click', closeRowPkg);
+    document.getElementById('algoBody').addEventListener('scroll', closeRowPkg);
     function closeAlgo(e) {
         if (e && e.target !== e.currentTarget) return;
+        closeRowPkg();
+        clearTimeout(algoToastTimer);
+        var at = document.getElementById('algoToast');
+        if (at) at.classList.remove('show');
         document.getElementById('algoMask').classList.remove('show');
     }
     function toggleGroup(head) {
@@ -1967,10 +2063,10 @@
         .ai-pkg-card.is-active { border-color: #0052d9; box-shadow: 0 4px 12px rgba(17, 79, 254, .2); }
         .ai-pkg-content { position: relative; padding-right: 26px; }
         .ai-pkg-ct { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
-        .ai-pkg-name { font-size: 14px; font-weight: 600; color: #262626; }
+        .ai-pkg-name { font-size: 14px; font-weight: 600; color: #262626; word-break: break-all; }
         .ai-pkg-remain { flex: 0 0 auto; font-size: 12px; color: #8c8c8c; }
         .ai-pkg-remain b { font-size: 17px; font-weight: 600; font-style: italic; color: #0052d9; margin-left: 4px; }
-        .ai-pkg-line { font-size: 13px; font-weight: 500; line-height: 1.75; color: #4c505c; }
+        .ai-pkg-line { font-size: 13px; font-weight: 500; line-height: 1.75; color: #4c505c; word-break: break-all; }
         .ai-pkg-circle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; border-radius: 50%; border: 2px solid #d9d9d9; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; line-height: 1; transition: all .2s; }
         .ai-pkg-circle.is-selected { border-color: #2d68f6; background: #2d68f6; }
         .algo-pkg-hint { font-size: 12px; line-height: 1.6; color: #99a0ab; margin: 0 0 10px; }
@@ -1980,6 +2076,41 @@
         .algo-item.locked .switch { pointer-events: none; opacity: .6; }
         .algo-item.locked .row-arrow, .algo-item.locked .as-state { display: none; }
         .algo-lock { font-size: 11px; color: #99a0ab; background: #f2f3f5; border-radius: 4px; padding: 1px 6px; margin-left: 8px; font-weight: 400; }
+        /* 算法行：单个算法占一整行，资源包完整展示不省略 */
+        .drawer-body .algo-txt { flex: 1; min-width: 0; }
+        .drawer-body .algo-item { border-bottom: 1px solid #f2f4f8; }
+        .drawer-body .algo-item:last-child { border-bottom: 0; }
+        .algo-pkg-cell { flex: 0 0 264px; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 10px; border: 0; border-radius: 6px; background: #f2f3f5; cursor: pointer; transition: background .15s; }
+        .algo-pkg-cell:hover { background: #e9ecf1; }
+        .algo-pkg-cell.is-open { background: #e8f0ff; }
+        .algo-pkg-lbl { flex: 0 0 auto; font-size: 11px; color: #86909c; }
+        .algo-pkg-val { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; color: #1d2129; white-space: normal; word-break: break-all; }
+        .algo-pkg-caret { flex: 0 0 auto; width: 12px; height: 12px; color: #86909c; transition: transform .2s, color .15s; }
+        .algo-pkg-cell:hover .algo-pkg-caret { color: #1d2129; }
+        .algo-pkg-cell.is-open .algo-pkg-val { color: #2d68f6; }
+        .algo-pkg-cell.is-open .algo-pkg-caret { color: #2d68f6; transform: rotate(180deg); }
+        .row-pkg-pop { position: fixed; z-index: 1200; display: none; width: 300px; max-width: 400px; max-height: 288px; overflow-y: auto; padding: 4px; background: #fff; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.08), 0 3px 6px -4px rgba(0,0,0,.12), 0 9px 28px 8px rgba(0,0,0,.05); }
+        .row-pkg-pop::-webkit-scrollbar { width: 6px; }
+        .row-pkg-pop::-webkit-scrollbar-thumb { background: #d9dce1; border-radius: 3px; }
+        .row-pkg-pop.show { display: block; animation: rowPkgIn .16s ease-out; }
+        @keyframes rowPkgIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .row-pkg-opt { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 6px; cursor: pointer; transition: background .15s; }
+        .row-pkg-opt + .row-pkg-opt { margin-top: 2px; }
+        .row-pkg-opt:hover { background: #f5f7fa; }
+        .row-pkg-opt.sel { background: #edf3ff; }
+        .row-pkg-opt .opt-radio { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 1px solid #c9cdd4; background: #fff; transition: all .15s; }
+        .row-pkg-opt.sel .opt-radio { border-color: #2d68f6; background: #2d68f6; box-shadow: inset 0 0 0 3px #fff; }
+        .row-pkg-opt .opt-txt { flex: 1; min-width: 0; }
+        .row-pkg-opt .opt-name { font-size: 13px; line-height: 20px; color: #1d2129; word-break: break-all; }
+        .row-pkg-opt.sel .opt-name { color: #2d68f6; font-weight: 500; }
+        .row-pkg-opt .opt-cur { flex: 0 0 auto; margin-top: 1px; padding: 0 6px; height: 18px; line-height: 18px; border-radius: 4px; font-size: 11px; color: #2d68f6; background: #e8f0ff; }
+        .row-pkg-opt .opt-no { margin-top: 1px; font-size: 12px; line-height: 18px; color: #86909c; word-break: break-all; }
+        .row-pkg-tip { padding: 12px 10px; font-size: 12px; color: #99a0ab; text-align: center; }
+        /* 抽屉内局部轻提示：位置跟随右侧抽屉，不打断主视角 */
+        .algo-toast { position: absolute; left: 50%; bottom: 64px; z-index: 5; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 48px); padding: 7px 14px; border-radius: 8px; background: rgba(29, 33, 41, .9); color: #fff; font-size: 12px; line-height: 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-50%, 8px); pointer-events: none; transition: opacity .18s, transform .18s; }
+        .algo-toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .algo-toast svg { flex: 0 0 auto; width: 13px; height: 13px; color: #4ade80; }
+        .algo-empty { padding: 28px 16px; text-align: center; font-size: 13px; color: #99a0ab; }
         /* ===== AI 配置：二级详情覆盖式交互（移植自 AI配置重构设计） ===== */
         .drawer-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
         .algo-detail { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
@@ -2245,9 +2376,8 @@
 
     /* ---------- 编辑器 ---------- */
     function openEditor(key) {
-        var pkg = pkgById(draftPkg);
-        if (!pkg) { __pcToast('请先选择资源包，再配置算法', 'warn'); return; }
-        if (pkg.algos.indexOf(key) < 0) { __pcToast('当前资源包未包含「' + ALGO_NAMES[key] + '」，请更换资源包', 'warn'); return; }
+        var pkg = pkgById(draftAlgoPkg[key]);
+        if (!pkg || pkg.algos.indexOf(key) < 0) { __pcToast('当前算法暂无可用资源包', 'warn'); return; }
         curKey = key;
         drawing = false;
         dirty = false;
@@ -2270,8 +2400,7 @@
             f.innerHTML = '<button class="btn" onclick="aiCloseEditor()">返回列表</button>' +
                 '<button class="btn primary" onclick="aiOpenConfirm()">保存并启用</button>';
         } else {
-            f.innerHTML = '<button class="btn" onclick="closeAlgo(null)">取 消</button>' +
-                '<button class="btn primary" onclick="saveAlgo()">保 存</button>';
+            f.innerHTML = '<button class="btn" onclick="closeAlgo(null)">关 闭</button>';
         }
     }
 
@@ -2477,6 +2606,7 @@
     /* ---------- 交互 ---------- */
     function onAiClick(e) {
         if (e.target.closest && e.target.closest('.sw-group')) return;
+        if (e.target.closest && e.target.closest('.algo-pkg-cell')) return;
         var openEl = e.target.closest && e.target.closest('[data-open]');
         if (openEl) { e.stopPropagation(); openEditor(openEl.getAttribute('data-open')); return; }
 
@@ -2626,6 +2756,7 @@
         var key = curKey, c = cfg();
         c.configured = true;
         draftAlgo[key] = dlgOn;
+        if (editingDevice) editingDevice.algo = Object.assign({}, draftAlgo);
         renderDraftAlgo();
         $('#aiConfirm').classList.remove('show');
         renderStates();

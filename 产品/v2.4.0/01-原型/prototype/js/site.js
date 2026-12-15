@@ -54,7 +54,7 @@
              * 2.3.1 已交付的总部账号创建/绑定不在本版重复，账号管理入口不开放 */
             tops: ["home", "video", "warn", "resource", "analysis", "patrol"],
             sides: {
-                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "inspection", "storemgmt", "users", "workorders", "autoconfig"]
+                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "alarmlist", "inspection", "storemgmt", "users", "workorders", "autoconfig"]
             },
             overrides: { patrol: "work-orders.html" }
         },
@@ -91,7 +91,7 @@
                 items: [
                     { key: "alarmlist", text: "AI 告警列表", href: "alarm-list.html" },
                     { key: "workorders", text: "工单列表", href: "work-orders.html" },
-                    { key: "autoconfig", text: "告警配置", href: "alarm-work-order-config.html" }
+                    { key: "autoconfig", text: "AI 自动建单", href: "alarm-work-order-config.html" }
                 ]
             },
             {

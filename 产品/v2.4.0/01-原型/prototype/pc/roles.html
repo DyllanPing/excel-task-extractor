@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <title>AI商企视界 - 用户列表</title>
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
-    <link rel="stylesheet" href="../css/pc.css?v=20261207">
+    <link rel="stylesheet" href="../css/pc.css?v=20261211">
 </head>
 <body data-top="patrol" data-side="users">
     <div class="app">
@@ -132,7 +132,7 @@
 
         function loadData() {
             // 清理旧版本缓存（门店改为单选，默认负责人改为列表滑块）
-            const cacheVersion = 'v5_roles_single_store';
+            const cacheVersion = 'v6_roles_account_scope';
             if (localStorage.getItem('pc_cache_version') !== cacheVersion) {
                 localStorage.removeItem('pc_users');
                 localStorage.removeItem('pc_roles');
@@ -149,7 +149,7 @@
                 stores = JSON.parse(storedStores);
             } else {
                 // 复用巡店模块的门店数据，保证用户绑定门店与门店管理一致
-                stores = (MockData.stores || []).map(s => ({ id: s.id, name: s.name }));
+                stores = (MockData.stores || []).map(s => ({ id: s.id, name: s.name, ownerAdminId: s.ownerAdminId || null }));
                 if (!stores.length) {
                     stores = [
                         { id: 's1', name: '北京朝阳店' },
@@ -184,7 +184,8 @@
                         roleName: u.roleName,
                         phone: u.phone,
                         storeId: storeId,
-                        defaultStoreId: defaultStoreId
+                        defaultStoreId: defaultStoreId,
+                        parentAdminId: u.parentAdminId || null
                     };
                 });
                 saveUsers();
@@ -210,7 +211,7 @@
         function renderStoreFilter() {
             const select = document.getElementById('filterStore');
             select.innerHTML = '<option value="">全部门店</option>' +
-                stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                scopedStores().map(s => `<option value="${s.id}">${s.name}</option>`).join('');
         }
 
         function storeName(storeId) {
@@ -228,6 +229,19 @@
         }
         function isReadonlyRole() {
             return !!(window.Site && Site.currentRole && Site.currentRole() === 'supervisor');
+        }
+
+        /* 巡店管理员账号隔离：用户列表与门店下拉只取当前账号数据 */
+        function accountScopeOn() {
+            return !!(window.Site && Site.currentRole && Site.currentRole() === 'enterprise');
+        }
+        function currentAdminId() {
+            return (typeof MockData !== 'undefined' && MockData.currentUser && MockData.currentUser.id) || '';
+        }
+        function scopedStores() {
+            if (!accountScopeOn()) return stores;
+            const aid = currentAdminId();
+            return stores.filter(s => !s.ownerAdminId || s.ownerAdminId === aid);
         }
         function fillEntFilter() {
             const sel = document.getElementById('filterEnt');
@@ -247,6 +261,8 @@
             let filtered = users.filter(u => {
                 // 只显示巡检员和现场员工（巡店管理员和管理员不在列表中）
                 if (u.role !== 'inspector' && u.role !== 'store_manager') return false;
+                // 巡店管理员账号隔离：只展示本账号下的巡检员与现场员工
+                if (accountScopeOn() && u.parentAdminId && u.parentAdminId !== currentAdminId()) return false;
                 if (ro && !Site.entVisible(entIdOf(u))) return false;
                 if (entFilter && entOf(u) !== entFilter) return false;
                 if (roleFilter && u.role !== roleFilter) return false;
@@ -332,7 +348,7 @@
 
         function renderStoreSelect(selectedStoreId) {
             const select = document.getElementById('userStoreSelect');
-            select.innerHTML = '<option value="">请选择门店</option>' + stores.map(s =>
+            select.innerHTML = '<option value="">请选择门店</option>' + scopedStores().map(s =>
                 `<option value="${s.id}" ${s.id === selectedStoreId ? 'selected' : ''}>${s.name}</option>`
             ).join('');
         }
@@ -456,7 +472,8 @@
                     roleName: roleName,
                     phone: phone,
                     storeId: role === 'store_manager' ? storeId : null,
-                    defaultStoreId: null
+                    defaultStoreId: null,
+                    parentAdminId: currentAdminId()
                 });
                 UI.toast('用户创建成功');
             }

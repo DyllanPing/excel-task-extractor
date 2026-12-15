@@ -1062,11 +1062,6 @@
   .page.ov-fit .filter-plate{margin-bottom:0}
   .page.ov-fit .rt-box{flex:1}
 
-  /* ============ SPA 无刷新导航过渡 ============ */
-  @keyframes navIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .main.nav-in{animation:navIn .22s ease-out}
-  @media (prefers-reduced-motion:reduce){.main.nav-in{animation:none}}
-
   /* ============ 日期选择器（对齐 2.3.0 演示稿统一组件） ============ */
   input.date-inp{display:none}
   .dp{position:relative;display:inline-block;vertical-align:middle}

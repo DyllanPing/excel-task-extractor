@@ -10,6 +10,8 @@
     var S = window.Site;
     var VERSION = S.VERSION;
     var SELF_SRC = (document.currentScript && document.currentScript.src) || "";
+    /* file:// 双击打开时的无刷新换页桥接模式（本页被父页面用隐藏 iframe 加载） */
+    var SPA_BRIDGE = /[?&]__spabridge=1(?:&|$)/.test(location.search);
 
     function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
@@ -224,9 +226,9 @@
             '<header class="topbar" data-top="' + top + '">',
             '  <div class="menu-header">',
             '    <div class="header-left">',
-            '      <div class="vbw-logo" id="reqpToggle" role="button" tabindex="0" title="点击展开 / 收起需求面板">',
+            '      <div class="vbw-logo">',
             '        <img class="vbw-logo__logo" src="../images/logo.png" alt="AI商企视界"/>',
-            '        <span class="vbw-logo__title">AI商企视界<span class="vbw-logo__need">需求</span></span>',
+            '        <span class="vbw-logo__title">AI商企视界</span>',
             '      </div>',
             '      <nav class="topnav">',
             items.map(function (t) {
@@ -309,16 +311,6 @@
             '</aside>';
     }
 
-    /* 左上角标题作为需求面板开关（替代原「页面需求」竖排按钮） */
-    function bindReqpToggle() {
-        var logo = document.getElementById('reqpToggle');
-        if (!logo || logo.getAttribute('data-bound')) return;
-        logo.setAttribute('data-bound', '1');
-        logo.addEventListener('click', function () {
-            if (window.ReqPanel && window.ReqPanel.toggle) window.ReqPanel.toggle();
-        });
-    }
-
     /* 总部账号只读：只隐藏写操作入口，查询 / 筛选 / 导出 / 查看详情保持可用 */
     function applyRoleReadonly(role, top) {
         document.body.classList.toggle('role-readonly', role === 'supervisor');
@@ -374,7 +366,6 @@
             });
             tb.setAttribute('data-top', top);
         }
-        bindReqpToggle();
         syncUserRole(role);
         bindUserRoleMenu();
         applyRoleGate(role, top);
@@ -419,11 +410,42 @@
     if (enforceRolePage(bootRole)) return;
     mountShell(bootRole, document.body.getAttribute('data-top') || 'home',
         resolveSide(document.body.getAttribute('data-side') || ''));
+
+    /* 作为隐藏 iframe 被父页面加载时：把渲染完成的 .main 回传，由父页面无刷新替换 */
+    if (SPA_BRIDGE) {
+        var postBridge = function () {
+            try {
+                var main = document.querySelector(".main");
+                if (!main) return;
+                var token = "";
+                try { token = new URLSearchParams(location.search).get("__spatoken") || ""; } catch (e) {}
+                window.parent.postMessage({
+                    __vbwSpa: token,
+                    payload: {
+                        top: document.body.getAttribute("data-top") || "home",
+                        side: document.body.getAttribute("data-side") || "",
+                        title: document.title,
+                        main: main.outerHTML,
+                        styles: $all("style[data-page-style]").map(function (s) { return s.textContent; }),
+                        floats: $all("[data-page-float]").map(function (el) { return el.outerHTML; }),
+                        inline: $all("script:not([src])").map(function (s) { return s.textContent; }).filter(function (t) { return t.trim(); }),
+                        ext: $all("script[src]").map(function (s) { return s.getAttribute("src"); })
+                    }
+                }, "*");
+            } catch (e) {}
+        };
+        if (document.readyState === "complete") setTimeout(postBridge, 0);
+        else window.addEventListener("load", function () { setTimeout(postBridge, 0); });
+        return;
+    }
+
     loadReqPanelAssets();
     loadBadgeAssets();
 
     /* ============ SPA 无刷新导航 v2（换页单帧完成：消除骨架闪现 / 整页回退 / 定时器残留） ============ */
     var navLock = false, pendingHref = null, navEpoch = 0;
+    /* 当前已渲染页面文件：file:// 下地址栏不会随 SPA 变化，需据此判断“是否已在该页” */
+    var currentPagePath = (location.pathname.split('/').pop() || '').toLowerCase();
 
     /* 页面定时器登记：换页时清理上一页遗留的 setInterval（如经营报表每 4 秒实时推送循环），
        防止旧页定时器对新页面同 ID 元素重复触发造成闪跳 */
@@ -508,6 +530,67 @@
         });
     }
 
+    /* file:// 直接双击打开时浏览器禁止 fetch 本地页面：用隐藏 iframe 加载目标页，
+       目标页把渲染完成的 .main 通过 postMessage 回传，实现无刷新换页（本地服务仍走 fetch） */
+    function loadDocViaBridge(href) {
+        return new Promise(function (resolve, reject) {
+            var token = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+            var frame = document.createElement("iframe");
+            frame.setAttribute("aria-hidden", "true");
+            frame.tabIndex = -1;
+            frame.style.cssText = "position:fixed;left:-10000px;top:0;width:1280px;height:900px;border:0;visibility:hidden;pointer-events:none";
+            function done(err, payload) {
+                clearTimeout(timer);
+                window.removeEventListener("message", onMessage);
+                if (frame.parentNode) frame.parentNode.removeChild(frame);
+                if (err) reject(err); else resolve(payload);
+            }
+            function onMessage(ev) {
+                var d = ev.data;
+                if (!d || d.__vbwSpa !== token || ev.source !== frame.contentWindow || !d.payload) return;
+                done(null, d.payload);
+            }
+            var timer = setTimeout(function () { done(new Error("bridge timeout")); }, 10000);
+            window.addEventListener("message", onMessage);
+            frame.src = href + (href.indexOf("?") >= 0 ? "&" : "?") +
+                "__spabridge=1&__spatoken=" + encodeURIComponent(token);
+            document.body.appendChild(frame);
+        });
+    }
+
+    /* 把 iframe 回传的数据还原成与 DOMParser 等价的文档结构，复用后续换页流程 */
+    function docFromBridge(p) {
+        var doc = document.implementation.createHTMLDocument(p.title || "");
+        doc.body.setAttribute("data-top", p.top || "home");
+        doc.body.setAttribute("data-side", p.side || "");
+        (p.floats || []).forEach(function (html) {
+            var w = doc.createElement("div");
+            w.innerHTML = html;
+            while (w.firstChild) doc.body.appendChild(w.firstChild);
+        });
+        var wrap = doc.createElement("div");
+        wrap.innerHTML = p.main || "";
+        if (wrap.firstElementChild) doc.body.appendChild(wrap.firstElementChild);
+        (p.ext || []).forEach(function (src) {
+            var s = doc.createElement("script");
+            s.src = src;
+            doc.body.appendChild(s);
+        });
+        (p.inline || []).forEach(function (code) {
+            var s = doc.createElement("script");
+            s.textContent = code;
+            doc.body.appendChild(s);
+        });
+        (p.styles || []).forEach(function (css) {
+            var st = doc.createElement("style");
+            st.setAttribute("data-page-style", "");
+            st.textContent = css;
+            doc.head.appendChild(st);
+        });
+        doc.title = p.title || "";
+        return doc;
+    }
+
     function navigate(href, push) {
         var url;
         try { url = new URL(href, location.href); } catch (e) { location.href = href; return; }
@@ -517,16 +600,21 @@
         } catch (e) {}
         var isLocal = url.origin === location.origin && /\.html?$/i.test(url.pathname);
         if (!isLocal) { location.href = url.href; return; }
-        if (push !== false && url.href === location.href) return;  /* 点击当前页菜单：无动作，不重放 */
+        var sameFile = currentPagePath === (url.pathname.split('/').pop() || '').toLowerCase();
+        if (push !== false && url.href === location.href && sameFile) return;  /* 点击当前页菜单：无动作，不重放 */
         if (navLock) { pendingHref = url.href; return; }           /* 飞行中点击排队，结束后接续最后一次 */
 
         navLock = true;
         navEpoch++;
         clearStaleIntervals();
 
-        fetchText(url.href, 1)
-            .then(function (text) {
-                var doc = new DOMParser().parseFromString(text, 'text/html');
+        var loadDoc = location.protocol === 'file:'
+            ? loadDocViaBridge(url.href).then(docFromBridge)
+            : fetchText(url.href, 1).then(function (text) {
+                return new DOMParser().parseFromString(text, 'text/html');
+            });
+        loadDoc
+            .then(function (doc) {
                 var newMain = doc.querySelector('.main');
                 var curMain = document.querySelector('.main');
                 if (!newMain || !curMain) throw new Error('missing .main');
@@ -545,6 +633,7 @@
                     if (oldContent && oldContent._mo) oldContent._mo.disconnect();
                     syncPageAssets(doc);
                     curMain.parentNode.replaceChild(newMain, curMain);
+                    currentPagePath = (url.pathname.split('/').pop() || '').toLowerCase();
                     mountShell(currentRole(), top, side);
                     if (push !== false) { try { history.pushState({}, '', url.href); } catch (e) {} }
 
@@ -560,12 +649,6 @@
                         console.error('[SPA] 页面脚本执行异常：', err);
                     }
 
-                    var main = document.querySelector('.main');
-                    if (main) {
-                        main.classList.remove('nav-in');
-                        void main.offsetWidth;
-                        main.classList.add('nav-in');
-                    }
                     window.scrollTo(0, 0);
                     var c = document.querySelector('.content');
                     if (c) c.scrollTop = 0;

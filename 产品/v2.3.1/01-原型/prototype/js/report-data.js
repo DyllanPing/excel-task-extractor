@@ -174,10 +174,10 @@
     /* 规则化评分（数据库固定规则，不是 AI 聊天） */
     var inflowRef = ref30Of(storeKey, dateStr);              // 参考值：近30天日均（滚动自算）
     /* 流量规模：ref30 附近=75 分；±30% 内浮动到 65-85 区间 */
-    var trafficScore = clamp(Math.round(75 + (inflowTotal / inflowRef - 1) * 30), 50, 99);
-    /* 告警健康：0 条=95 分，按比例扣；告警越少越好 */
+    var trafficScore = clamp(Math.round(75 + (inflowTotal / inflowRef - 1) * 30), 50, 100);
+    /* 告警健康：0 条=100 分，按比例扣；告警越少越好 */
     var alarmRefTotal = 10;                                    // 参考值：≤ 10 条/日
-    var alarmScore = clamp(Math.round(95 - (alarmAll / alarmRefTotal) * 50), 40, 99);
+    var alarmScore = clamp(Math.round(100 - (alarmAll / alarmRefTotal) * 50), 40, 100);
     var totalScore = Math.round(trafficScore * 0.6 + alarmScore * 0.4);
 
     var obj = {

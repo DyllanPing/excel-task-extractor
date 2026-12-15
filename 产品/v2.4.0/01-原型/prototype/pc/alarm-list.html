@@ -6,8 +6,8 @@
     <title>AI商企视界 - AI 告警列表</title>
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
-    <link rel="stylesheet" href="../css/pc.css?v=20261110">
-    <style>
+    <link rel="stylesheet" href="../css/pc.css?v=20261211">
+    <style data-page-style>
         .filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
         .filter-row select,.filter-row input{width:150px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--text);background:#fff;font-family:inherit;outline:none;box-sizing:border-box}
         .filter-row input{width:170px}
@@ -169,21 +169,32 @@
         function modeTag(a) {
             if (a.mode === 'AI 自动') {
                 var extra = a.status === '待处置'
-                    ? '<span class="tag tag-warning" style="margin-left:6px;" title="自动建单已开启但未生成工单，需排查门店规则、资源包或门店绑定">未生效</span>'
+                    ? '<span class="tag tag-warning" style="margin-left:6px;" title="自动建单已开启但未生成工单，需排查门店适用关系、算法开关、资源包或检测区域">未生效</span>'
                     : '';
                 return '<span class="tag tag-primary">AI 自动</span>' + extra;
             }
             return '<span class="tag tag-default">人工</span>';
         }
 
-        function renderTable() {
+        function matchesAlarm(a) {
             var handle = document.getElementById('fHandle').value;
             var store = (document.getElementById('fStore').value || '').trim();
-            var list = alarms.filter(function (a) {
-                if (handle && handle !== '全部处理状态' && a.status !== handle) return false;
-                if (store && a.store.indexOf(store) === -1) return false;
-                return true;
-            });
+            if (handle && handle !== '全部处理状态' && a.status !== handle) return false;
+            if (store && a.store.indexOf(store) === -1) return false;
+            var algo = document.getElementById('fAlgo').value;
+            if (algo && algo !== '全部算法' && a.algo !== algo) return false;
+            if (isSupervisor) {
+                var entSel = document.getElementById('fEnt');
+                var ents = Array.prototype.map.call(entSel.options, function (o) { return o.value; })
+                    .filter(function (v) { return v && v !== '全部企业'; });
+                if (ents.indexOf(a.ent) === -1) return false;
+                if (entSel.value && entSel.value !== '全部企业' && a.ent !== entSel.value) return false;
+            }
+            return true;
+        }
+
+        function renderTable() {
+            var list = alarms.filter(matchesAlarm);
             document.getElementById('totalNum').textContent = list.length;
             document.getElementById('alarmBody').innerHTML = list.map(function (a) {
                 var actions;
@@ -217,17 +228,13 @@
             document.getElementById('fStore').value = '';
             document.getElementById('fAlgo').selectedIndex = 0;
             document.getElementById('fHandle').selectedIndex = 0;
+            var entSel = document.getElementById('fEnt');
+            if (entSel) entSel.selectedIndex = 0;
             renderTable();
         }
 
         function filteredAlarms() {
-            var handle = document.getElementById('fHandle').value;
-            var store = (document.getElementById('fStore').value || '').trim();
-            return alarms.filter(function (a) {
-                if (handle && handle !== '全部处理状态' && a.status !== handle) return false;
-                if (store && a.store.indexOf(store) === -1) return false;
-                return true;
-            });
+            return alarms.filter(matchesAlarm);
         }
 
         /* 导出当前筛选结果（总部账号同样导出其数据范围） */
