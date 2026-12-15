@@ -20,9 +20,9 @@ public class ReportScoreCalculator {
     public static final int HIST_PEAK_DAYS = 90;
 
     private static final int FLOW_SCORE_MIN = 50;
-    private static final int FLOW_SCORE_MAX = 99;
+    private static final int FLOW_SCORE_MAX = 100;
     private static final int ALARM_SCORE_MIN = 40;
-    private static final int ALARM_SCORE_MAX = 99;
+    private static final int ALARM_SCORE_MAX = 100;
     private static final double FLOW_WEIGHT = 0.6;
     private static final double ALARM_WEIGHT = 0.4;
 
@@ -78,7 +78,7 @@ public class ReportScoreCalculator {
         if (alarmTotal == null) {
             return null;
         }
-        long score = Math.round(95 - ((double) alarmTotal / 10) * 50);
+        long score = Math.round(100 - ((double) alarmTotal / 10) * 50);
         return (int) clamp(score, ALARM_SCORE_MIN, ALARM_SCORE_MAX);
     }
 

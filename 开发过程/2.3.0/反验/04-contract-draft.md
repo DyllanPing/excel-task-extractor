@@ -144,8 +144,8 @@
 
 | 字段 | 含义 | 类型 | 单位 | 空值语义 | 来源 |
 |---|---|---|---|---|---|
-| `flowScore` | 客流规模分 = `clamp(round(75 + (当日进入 ÷ ref30 − 1) × 30), 50, 99)` | integer | 分 | `ref30` 为空时整卡「数据不足」，此字段 `null`，不得按 0 或 75 兜底 | 计算 |
-| `alarmHealthScore` | 告警健康分 = `clamp(round(95 − (告警总数 ÷ 10) × 50), 40, 99)` | integer | 分 | 告警数据为空时 `null` | 计算 |
+| `flowScore` | 客流规模分 = `clamp(round(75 + (当日进入 ÷ ref30 − 1) × 30), 50, 100)` | integer | 分 | `ref30` 为空时整卡「数据不足」，此字段 `null`，不得按 0 或 75 兜底 | 计算 |
+| `alarmHealthScore` | 告警健康分 = `clamp(round(100 − (告警总数 ÷ 10) × 50), 40, 100)` | integer | 分 | 告警数据为空时 `null` | 计算 |
 | `totalScore` | 综合评分 = `round(flowScore × 60% + alarmHealthScore × 40%)` | integer | 分 | 任一分为空时 `null` | 计算 |
 | `scoreGrade` | 评分分级：≥85 良好 / 75–84 达标 / 65–74 偏低 / <65 需改善 | string enum | — | `totalScore` 为空时 `null` | 计算（规则 SCORE_GRADE） |
 | `alarmGrade` | 告警分级：0 良好 / 1–3 达标 / 4–6 偏多 / >6 偏多需关注（周期按日均） | string enum | — | 无数据 `null` | 计算（规则 ALARM_GRADE） |
@@ -547,7 +547,7 @@
 
 1. 快照唯一键 `(store_id, stat_date)`，`ON DUPLICATE KEY UPDATE` 幂等；同一日期重跑结果一致。
 2. 参考值窗口 `[statDate-30/90, statDate-1]`，按已有天数计算并写 `sample_days30/90`；0 天为 `null`。
-3. 评分与分级：`flow_score` 50–99、`alarm_health_score` 40–99、`total_score` 60%/40%；任一依赖为空则对应字段为 `null`。
+3. 评分与分级：`flow_score` 50–100、`alarm_health_score` 40–100、`total_score` 60%/40%；任一依赖为空则对应字段为 `null`。
 4. 月度目标取当月 1 日 `ref30 × 当月天数`；达成率为当月累计进入 ÷ 目标，保留 1 位小数；目标为空则 `null`。
 5. 只处理 `[report.data.start-date, 今天-1]`，不做历史回补；`@Transactional` 保证失败不落半成品，P1/P2 当日汇总整体缺失时跳过。
 6. 已通过：Java 引用/方法签名、Mapper XML 结构、配置复用静态核对；JDK8 clean compile 通过。未执行：数据库联调。

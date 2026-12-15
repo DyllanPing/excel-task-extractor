@@ -141,14 +141,17 @@
         }
         var app = document.querySelector(".app");
         if (!app) return;
-        if (!open) {
-            app.style.transform = "";
-            app.style.transformOrigin = "";
-            app.style.height = "";
-            return;
-        }
         var w = window.innerWidth;
         var h = window.innerHeight;
+        if (!open) {
+            /* 折叠态：左侧保留 38px 竖排把手，原型同步右移并等比缩放，避免遮挡 */
+            var tw = 38;
+            var closedScale = Math.max(0.3, Math.min(1, (w - tw) / w));
+            app.style.transformOrigin = "top left";
+            app.style.transform = "translateX(" + tw + "px) scale(" + closedScale + ")";
+            app.style.height = h + "px";
+            return;
+        }
         var pw = panelWidth();
         var scale = Math.max(0.3, Math.min(1, (w - pw) / w));
         app.style.transformOrigin = "top left";
@@ -759,8 +762,8 @@
         rootEl = document.createElement("aside");
         rootEl.className = "reqp" + (getPlatform() === "pc" ? " reqp--pc" : "");
         rootEl.setAttribute("aria-label", "需求目录");
-        /* PC 用左上角「AI商企视界需求」标题开关，不再渲染竖排把手；APP 保留把手 */
-        var tabHtml = getPlatform() === "pc" ? "" :
+        /* 折叠后保留左侧竖排把手（PC / APP 一致），点击把手展开 */
+        var tabHtml =
             '<button class="reqp-tab" type="button" title="展开需求目录">' +
             '  <span class="reqp-tab-dot"></span>' +
             '  <span class="reqp-tab-txt">需求目录</span>' +

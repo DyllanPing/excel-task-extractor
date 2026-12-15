@@ -367,6 +367,19 @@
         };
 
         var ORDER_MAP = {
+            'WO20251204080522103': {
+                id: 'WO20251204080522103', storeName: '长沙果多美', status: 'pending',
+                category: '设备设施', severity: '一般', creator: '系统自动建单', assignee: '王芳',
+                createTime: '2025-12-04 08:05:22', hours: '48小时',
+                desc: 'AI 识别到入口收银区人员未按规范佩戴口罩，连续 3 次抓拍确认，请门店核实整改。',
+                require: '收银台人员规范佩戴口罩，完成现场整改并上传整改后照片。',
+                source: 'alarm',
+                alarm: { algorithm: '未佩戴口罩识别', camera: '入口收银区-01', time: '2025-12-04 08:05:22', device: 'CAM-CS-001' },
+                logs: [
+                    { action: '告警自动建单', operator: '系统', time: '2025-12-04 08:05:22', remark: '同设备同算法 30 分钟内告警合并' },
+                    { action: '指派工单', operator: '系统', time: '2025-12-04 08:05:22', remark: '直接指派门店默认负责人王芳' }
+                ]
+            },
             'WO202608101721141565': {
                 id: 'WO202608101721141565', storeName: '11', status: 'pending_assign',
                 category: '环境卫生', severity: '一般', creator: 'test', assignee: '—',

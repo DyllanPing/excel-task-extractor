@@ -32,7 +32,7 @@
             "店铺对比": { file: "report-store-compare.html", top: "patrol", side: "storecmp", l1: "巡店管家", l2: "经营报表" },
             "区域对比": { file: "report-area-compare.html", top: "patrol", side: "areacmp", l1: "巡店管家", l2: "经营报表" },
             "节假日报表": { file: "report-holiday.html", top: "patrol", side: "holiday", l1: "巡店管家", l2: "经营报表" },
-            "APP 添加设备": { file: "camera-list.html", platform: "app", roles: ["enterprise"], l1: "视频设备", l2: "设备接入" }
+            "APP 添加设备": { file: "camera-list.html", platform: "app", roles: ["enterprise"], demoOnly: true, l1: "视频设备", l2: "设备接入" }
         },
 
         reqs: [
@@ -223,7 +223,7 @@
                 no: 24, platform: "APP", tops: ["video"],
                 l1: ["视频设备"], l2: "设备接入", l3: "国标接入", point: "添加失败回填配置信息",
                 kind: "新增", proto: "无原型（交互规则）", roles: ["platform", "enterprise"],
-                pages: ["APP 添加设备"],
+                pages: [],
                 desc: "移动端「添加设备」选择「国标接入」进入配置信息页面，点击「确认添加」失败时回到配置信息页面，并回填此前填写的配置信息，用户修改后可直接重试。",
                 note: "仅移动端交互，无新增原型"
             },

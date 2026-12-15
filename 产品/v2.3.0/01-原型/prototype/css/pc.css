@@ -890,7 +890,7 @@
         .drawer-body { flex: 1; overflow-y: auto; padding: 18px 24px 8px; }
         .drawer-foot { background: #fff; border-top: 1px solid #eef0f4; padding: 12px 24px; display: flex; justify-content: flex-end; gap: 10px; }
         .drawer-body .algo-group { margin-bottom: 14px; }
-        .drawer-body .algo-group-body { grid-template-columns: repeat(2, 1fr); }
+        .drawer-body .algo-group-body { grid-template-columns: 1fr; }
 
         /* ============ 设备详情抽屉 ============ */
         .dev-detail { background: #fff; border: 1px solid #eef0f4; border-radius: 10px; padding: 2px 18px; }

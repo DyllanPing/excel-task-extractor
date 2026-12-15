@@ -6,7 +6,7 @@
     <title>AI商企视界 - 用户列表</title>
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
-    <link rel="stylesheet" href="../css/pc.css?v=20261119g">
+    <link rel="stylesheet" href="../css/pc.css?v=20261211">
 </head>
 <body data-top="patrol" data-side="users">
     <div class="app">
@@ -45,7 +45,7 @@
                                     <th>角色</th>
                                     <th>手机号</th>
                                     <th>绑定门店</th>
-                                    <th>操作</th>
+                                    <th class="op-col">操作</th>
                                 </tr>
                             </thead>
                             <tbody id="userTableBody">
@@ -132,7 +132,7 @@
 
     <script src="../js/site.js"></script>
     <script src="../js/ui.js?v=20261119"></script>
-    <script src="../js/shell.js?v=20261119h"></script>
+    <script src="../js/shell.js?v=20261212"></script>
     <script src="../js/mock-data.js"></script>
     <script>
         let users = [];
@@ -147,6 +147,19 @@
         }
         function isReadonlyRole() {
             return !!(window.Site && Site.currentRole && Site.currentRole() === 'supervisor');
+        }
+
+        /* 巡店管理员账号隔离：用户列表与门店勾选只取当前账号数据 */
+        function accountScopeOn() {
+            return !!(window.Site && Site.currentRole && Site.currentRole() === 'enterprise');
+        }
+        function currentAdminId() {
+            return (typeof MockData !== 'undefined' && MockData.currentUser && MockData.currentUser.id) || '';
+        }
+        function scopedStores() {
+            if (!accountScopeOn()) return stores;
+            const aid = currentAdminId();
+            return stores.filter(s => !s.ownerAdminId || s.ownerAdminId === aid);
         }
         function fillEntFilter() {
             const sel = document.getElementById('filterEnt');
@@ -168,7 +181,7 @@
 
         function loadData() {
             // 清理旧版本缓存（角色名称已更新）
-            const cacheVersion = 'v3_roles_store';
+            const cacheVersion = 'v4_roles_account_scope';
             if (localStorage.getItem('pc_cache_version') !== cacheVersion) {
                 localStorage.removeItem('pc_users');
                 localStorage.removeItem('pc_roles');
@@ -186,10 +199,10 @@
             } else {
                 // 如果没有门店数据，创建一些模拟数据
                 stores = [
-                    { id: 's1', name: '北京朝阳店' },
-                    { id: 's2', name: '北京海淀店' },
-                    { id: 's3', name: '上海浦东店' },
-                    { id: 's4', name: '上海徐汇店' }
+                    { id: 's1', name: '北京朝阳店', ownerAdminId: null },
+                    { id: 's2', name: '北京海淀店', ownerAdminId: null },
+                    { id: 's3', name: '上海浦东店', ownerAdminId: null },
+                    { id: 's4', name: '上海徐汇店', ownerAdminId: null }
                 ];
                 localStorage.setItem('pc_stores', JSON.stringify(stores));
             }
@@ -213,7 +226,8 @@
                     roleName: u.roleName,
                     phone: u.phone,
                     storeIds: u.storeIds || (u.storeId ? [u.storeId] : []),
-                    storeId: u.storeId || null
+                    storeId: u.storeId || null,
+                    parentAdminId: u.parentAdminId || null
                 }));
                 saveUsers();
             }
@@ -246,6 +260,8 @@
             let filtered = users.filter(u => {
                 // 只显示巡检员和现场员工（巡店管理员和管理员不在列表中）
                 if (u.role !== 'inspector' && u.role !== 'store_manager') return false;
+                // 巡店管理员账号隔离：只展示本账号下的巡检员与现场员工
+                if (accountScopeOn() && u.parentAdminId && u.parentAdminId !== currentAdminId()) return false;
                 if (isRo && !Site.entVisible(entIdOf(u))) return false;
                 if (roleFilter && u.role !== roleFilter) return false;
                 if (entFilter && entOf(u) !== entFilter) return false;
@@ -321,7 +337,7 @@
         function renderStoreSelect(selectedStoreIds) {
             const container = document.getElementById('userStoreSelect');
             const selectedIds = selectedStoreIds || [];
-            container.innerHTML = stores.map(s => {
+            container.innerHTML = scopedStores().map(s => {
                 const checked = selectedIds.includes(s.id) ? 'checked' : '';
                 return `
                     <div style="padding:6px 0;display:flex;align-items:center;">
@@ -458,7 +474,8 @@
                     roleName: roleName,
                     phone: phone,
                     storeIds: role === 'store_manager' ? storeIds : [],
-                    storeId: role === 'store_manager' ? storeIds[0] : null
+                    storeId: role === 'store_manager' ? storeIds[0] : null,
+                    parentAdminId: currentAdminId()
                 });
                 UI.toast('用户创建成功');
             }
@@ -501,7 +518,7 @@
             const storeList = document.getElementById('migrateStoreList');
             const currentStoreIds = u.storeIds || (u.storeId ? [u.storeId] : []);
             
-            storeList.innerHTML = stores.map(s => {
+            storeList.innerHTML = scopedStores().map(s => {
                 const checked = currentStoreIds.includes(s.id) ? 'checked' : '';
                 return `
                     <div style="padding:6px 0;display:flex;align-items:center;">

@@ -160,7 +160,7 @@
                     '<div class="alarm-row"><span class="algo-badge alarm-person_gather">排队预警</span><div class="algo-name">排队预警（人员聚集）</div><div class="algo-num"><b>' + ag.person_gather + '</b><span>条</span></div><div class="algo-bar"><i style="width:' + (ag.person_gather ? U.one(ag.person_gather / Math.max(ag.person_gather + ag.invade, 1) * 100) : 0) + '%"></i></div></div>' +
                     '<div class="alarm-row"><span class="algo-badge alarm-invade">重点区域防护</span><div class="algo-name">重点区域防护（异常入侵）</div><div class="algo-num"><b>' + ag.invade + '</b><span>条</span></div><div class="algo-bar"><i style="width:' + (ag.invade ? U.one(ag.invade / Math.max(ag.person_gather + ag.invade, 1) * 100) : 0) + '%"></i></div></div>' +
                 '</div>' +
-                '<div class="concl"><span class="tag ' + alarmPerfGrade.tone + '">告警' + alarmPerfGrade.t + '</span>今日客流模块告警 <b>' + d.alarmTotal + ' 条</b>（排队预警 ' + ag.person_gather + '、重点区域 ' + ag.invade + '）<span class="why">——依据：今日全部客流告警按类型汇总</span><span class="ref-line">评分规则：告警越少健康分越高 · 健康分 = 95 −（告警总数 ÷ 10）× 50</span></div>' +
+                '<div class="concl"><span class="tag ' + alarmPerfGrade.tone + '">告警' + alarmPerfGrade.t + '</span>今日客流模块告警 <b>' + d.alarmTotal + ' 条</b>（排队预警 ' + ag.person_gather + '、重点区域 ' + ag.invade + '）<span class="why">——依据：今日全部客流告警按类型汇总</span><span class="ref-line">评分规则：告警越少健康分越高 · 健康分 = 100 −（告警总数 ÷ 10）× 50</span></div>' +
             '</div><div class="col">' +
                 '<div class="sub-title">更多智能能力（陆续开放）</div>' +
                 '<div class="future-grid">' +
