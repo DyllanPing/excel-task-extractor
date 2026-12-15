@@ -18,6 +18,9 @@ unpackage/
 !应用/server/.trae/skills/
 !应用/server/.trae/skills/**
 
+# 产品侧本地备份：rules.md / design-tokens.json 已并入 规范/，本地保留但不入库
+产品/.trae/
+
 # 缓存与临时文件
 __pycache__/
 *.pyc

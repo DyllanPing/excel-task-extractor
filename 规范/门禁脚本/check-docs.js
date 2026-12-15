@@ -33,9 +33,14 @@ function exists(p) {
   return fs.existsSync(p);
 }
 
-// 1. 单源文件存在性
-for (const f of ['CONTEXT.md', 'DATA-CONTRACT.md']) {
-  if (!exists(path.join(PRODUCT_ROOT, f))) err(`单源文件缺失: ${f}`);
+// 1. 单源文件存在性（仓库内单源，干净 clone 必须全在）
+const SINGLE_SOURCES = [
+  [path.join(PRODUCT_ROOT, 'CONTEXT.md'), '产品/CONTEXT.md'],
+  [path.join(PRODUCT_ROOT, 'DATA-CONTRACT.md'), '产品/DATA-CONTRACT.md'],
+  [path.join(REPO_ROOT, '规范', '工作流程.md'), '规范/工作流程.md'],
+];
+for (const [file, label] of SINGLE_SOURCES) {
+  if (!exists(file)) err(`单源文件缺失: ${label}`);
 }
 
 // 2. 版本目录命名 + 分层 + 工具残留
@@ -136,7 +141,7 @@ function walkMd(dir, out = []) {
 for (const file of walkMd(PRODUCT_ROOT)) {
   fs.readFileSync(file, 'utf8').split(/\r?\n/).forEach((line, i) => {
     if (HYGIENE_RE.test(line)) {
-      warn(`文字卫生：疑似改错过程叙述（按 rules §3.6 判定）: ${path.relative(PRODUCT_ROOT, file)}:${i + 1}`);
+      warn(`文字卫生：疑似改错过程叙述（按 规范/工作流程.md §6.6 判定）: ${path.relative(PRODUCT_ROOT, file)}:${i + 1}`);
     }
   });
 }
