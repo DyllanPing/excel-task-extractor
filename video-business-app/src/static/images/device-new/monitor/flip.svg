@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>镜头翻转</title>
+    <defs>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="98.123361%" id="linearGradient-1">
+            <stop stop-color="#2CC2FF" offset="0.508085664%"></stop>
+            <stop stop-color="#436FFF" offset="100%"></stop>
+        </linearGradient>
+    </defs>
+    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill="url(#linearGradient-1)" fill-rule="nonzero">
+            <path d="M15.55,5.55 L11,1 L11,3.07 C7.06,3.56 4,7.64 4,12 C4,14.12 4.84,16.04 6.21,17.46 L7.77,15.9 C6.76,14.89 6.12,13.5 6.04,12 L6.04,11.82 C6.19,9.22 8.14,7.1 10.76,6.88 L10.76,9.14 L15.55,5.55 Z M17.79,6.54 L16.23,8.1 C17.24,9.11 17.88,10.5 17.96,12 L17.96,12.18 C17.81,14.78 15.86,16.9 13.24,17.12 L13.24,14.86 L8.45,18.45 L13,23 L13,20.93 C16.94,20.44 20,16.36 20,12 C20,9.88 19.16,7.96 17.79,6.54 Z" />
+        </g>
+    </g>
+</svg>

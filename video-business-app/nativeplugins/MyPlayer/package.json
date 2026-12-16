@@ -1,0 +1,19 @@
+{
+  "name": "MyPlayer",
+  "id": "MyPlayer",
+  "version": "1.0",
+  "description": "",
+  "_dp_type": "nativeplugin",
+  "_dp_nativeplugin": {
+    "android": {
+      "plugins": [
+        {
+          "type": "component",
+          "name": "MyPlayer",
+          "class": "io.dcloud.uniplugin.MyPlayer"
+        }
+      ],
+	  "integrateType":"aar"
+    }
+  }
+}

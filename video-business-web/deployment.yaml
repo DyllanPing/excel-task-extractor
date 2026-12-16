@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: video-business-web
+  namespace: aishangqishijie
+  labels:
+    app: video-business-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: video-business-web
+  template:
+    metadata:
+      labels:
+        app: video-business-web
+    spec:
+      imagePullSecrets:
+        - name: aishangqishijie-secret
+      containers:
+        - name: video-business-web
+          image: ${IMAGE}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 1000m
+              memory: 2048Mi
+            limits:
+              cpu: 12000m
+              memory: 8Gi
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: nginx-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: aishangqishijie
+data:
+  nginx.conf: |
+    server {
+    listen 80;
+    server_name _;
+    gzip on;
+    gzip_types application/javascript application/json application/x-javascript text/css application/xml text/javascript image/jpeg image/gif image/png application/vnd.ms-fontobject font/ttf font/opentype font/x-woff image/svg+xml;
+    gzip_min_length 1k;
+    gzip_vary on;
+    gzip_buffers 32 4k;
+    client_max_body_size 100m;
+    location /aisight/ {
+        alias /usr/local/openresty/nginx/html/;
+        index index.html index.htm;
+        try_files $uri $uri/ /aisight/index.html;
+    }
+    }

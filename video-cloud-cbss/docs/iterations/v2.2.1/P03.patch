@@ -1,0 +1,185 @@
+--- a/video_server/src/main/java/com/unicom/video_server/controller/ResourceController.java
++++ b/video_server/src/main/java/com/unicom/video_server/controller/ResourceController.java
+@@ -253,6 +253,9 @@
+         UserInfo user = SessionUserUtils.getUser();
+         boolean isAdminOrCityAccount = SessionUserUtils.isAdmin()
+                 || (user.getIsCityAccount() != null && user.getIsCityAccount() == 1);
++        if (!isAdminOrCityAccount) {
++            return ResponseResult.error("仅管理员或地市账号可取消市监局推送");
++        }
+         resourcePackageService.cancelDevicePushAndRelease(resourceId, equipmentId, user.getId(), false, isAdminOrCityAccount);
+         return ResponseResult.success("取消推送成功");
+     }
+--- /dev/null
++++ b/video_server/src/test/java/com/unicom/video_server/controller/ResourceCancelDevicePushPermissionTest.java
+@@ -0,0 +1,77 @@
++package com.unicom.video_server.controller;
++
++import com.unicom.role_right_shiro.utils.SessionUserUtils;
++import com.unicom.role_right_shiro.vo.UserInfo;
++import com.unicom.video_server.service.ResourcePackageService;
++import org.apache.shiro.authz.UnauthenticatedException;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.NullSource;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.mockito.MockedStatic;
++
++import java.lang.reflect.Field;
++
++import static org.junit.jupiter.api.Assertions.*;
++import static org.mockito.Mockito.*;
++
++class ResourceCancelDevicePushPermissionTest {
++    private final ResourcePackageService resources = mock(ResourcePackageService.class);
++    private final ResourceController controller = new ResourceController();
++    private final UserInfo user = new UserInfo();
++    private MockedStatic<SessionUserUtils> session;
++
++    @BeforeEach void setup() throws Exception {
++        user.setId(7L);
++        session = mockStatic(SessionUserUtils.class);
++        session.when(SessionUserUtils::getUser).thenReturn(user);
++        Field field = ResourceController.class.getDeclaredField("resourcePackageService");
++        field.setAccessible(true);
++        field.set(controller, resources);
++    }
++
++    @AfterEach void close() { session.close(); }
++
++    @ParameterizedTest
++    @NullSource
++    @ValueSource(ints = {0, 2})
++    void nonAdminWithoutCityFlagIsRejectedBeforeCallingService(Integer cityFlag) {
++        user.setIsCityAccount(cityFlag);
++        com.unicom.utils.ResponseResult<String> result = controller.cancelDevicePush("20", 30L);
++        assertFalse(result.isSuccess());
++        assertEquals("仅管理员或地市账号可取消市监局推送", result.getMessage());
++        verifyNoInteractions(resources);
++    }
++
++    @ParameterizedTest
++    @NullSource
++    @ValueSource(ints = {0})
++    void adminCanCancelWithoutCityFlag(Integer cityFlag) {
++        session.when(SessionUserUtils::isAdmin).thenReturn(true);
++        user.setIsCityAccount(cityFlag);
++        assertTrue(controller.cancelDevicePush("20", 30L).isSuccess());
++        verify(resources).cancelDevicePushAndRelease("20", 30L, 7L, false, true);
++    }
++
++    @Test void cityAccountCanCancelWithoutAdminIdentity() {
++        user.setIsCityAccount(1);
++        assertTrue(controller.cancelDevicePush("20", 30L).isSuccess());
++        verify(resources).cancelDevicePushAndRelease("20", 30L, 7L, false, true);
++    }
++
++    @Test void unauthenticatedUserCannotReachService() {
++        session.when(SessionUserUtils::getUser).thenThrow(new UnauthenticatedException());
++        assertThrows(UnauthenticatedException.class, () -> controller.cancelDevicePush("20", 30L));
++        verifyNoInteractions(resources);
++    }
++
++    @Test void authorizedServiceFailureIsNotReportedAsSuccess() {
++        user.setIsCityAccount(1);
++        com.unicom.handler.ServiceException failure = new com.unicom.handler.ServiceException("mock failure");
++        doThrow(failure).when(resources).cancelDevicePushAndRelease("20", 30L, 7L, false, true);
++        assertSame(failure, assertThrows(com.unicom.handler.ServiceException.class,
++                () -> controller.cancelDevicePush("20", 30L)));
++    }
++}
+--- a/docs/iterations/v2.2.1/plan.md
++++ b/docs/iterations/v2.2.1/plan.md
+@@ -212,3 +212,7 @@
+ 
+ 本次计划确认包括：需求覆盖、现有能力定位、角色与数据隔离矩阵、状态流转、共享 API/字段契约、任务包边界、依赖和验证方法。计划确认不等于任何包的编码授权；对应包实施可包含正式迁移脚本的编写和审查，实际执行迁移另按用户授权进行。
+ 
++
++## 2026-11-17 P03单接口实施范围修订
++
++用户最终授权：只在 `POST /resource/cancelDevicePush` 增加权限，admin或会话is_city_account=1（OR）放行，其他账号拒绝。此决定覆盖本次实施中此前“全部人工取消均拒绝”的旧规则；不修改其他入口、内部回收、首次推送/更新流程。P01及P03其余原验收项不自动纳入，具体用例与证据见P03.md。
+--- a/docs/iterations/v2.2.1/P03.md
++++ b/docs/iterations/v2.2.1/P03.md
+@@ -1,6 +1,6 @@
+ # P03 市监局推送成功后不可人工取消
+ 
+-- ID：v2.2.1-P03；状态：待计划确认；验收：未开始。
++- ID：v2.2.1-P03；状态：已实现待审查；验收：待验证（单接口自动化通过，真实API/数据库未执行）。
+ - 目标：企业用户和管理账号均可按既有流程发起市监推送；成功后市监推送状态禁止人工撤回，系统到期可自动撤回；设备其他合法操作和订单内部回收按既有契约保留。
+ - 前置依赖：P01。
+ - 引用契约：plan.md 的 C03、4.1、角色矩阵。
+@@ -27,3 +27,72 @@
+ 
+ 具体用例见[详细设计](../../../video_server/docs/V2.2.1后端开发设计文档.md) D03-T01–T05；逐入口证明人工拒绝时无写入/外部调用，并回归可信订单回收，当前未执行。
+ 
++
++## 2026-11-17 用户确认的单接口增量
++
++用户最终明确“@PostMapping("/cancelDevicePush")只改这个接口就行”。本次仅在 `ResourceController.cancelDevicePush` 增加人工取消权限：**admin 或会话用户 is_city_account=1（OR）放行，其余账号拒绝**。该决定覆盖本次实施中上文“任意后台角色均禁止人工取消”的旧规划。推送/更新继续使用原实现，其余取消/删除/解绑入口和内部回收保持原代码；不能据本次改动宣称全系统禁止普通账号取消市监推送，也不表示原P03全部验收完成。本次增量无需P01尚未实施的权限扩展。
++
++- 基线提交：`1fd54314311f1eae0510cf6b42bc5edf95e10305`。
++- 起始内容和状态保存在Git元数据目录 `codex-p03-cancel-baseline-20261117/`，包含原未跟踪P03/plan内容；未暂存/提交任何文件。
++- 修改范围：现有取消接口内，在调用资源服务之前判断已有的服务端 `isAdminOrCityAccount`；错误沿用 `ResponseResult.error`。
++- 走查示例（非真实数据）：普通U7、D30、R20，原设备push_status=1、额度used_count=1。请求拒绝且资源服务不调用，原状态/关联/额度不变。admin或标记1的M1仍传原参数 `(resourceId, equipmentId, userId, false, true)` 到既有服务，原权限/归属/错误处理不变。权限不从请求参数取得。
++
++### 编码前测试用例（最终范围）
++
++以下用例覆盖修订后的P03-A02单接口权限；P03-A01/A03/A04/A05完整业务不在本次实施范围。
++
++| 用例ID | 角色 | 前置条件与数据（示例） | 操作/输入 | 预期响应及数据变化 |
++|---|---|---|---|---|
++| C01 | 非admin，标记0/null/2 | 已登录U7，D30已推送，R20占额1 | POST /resource/cancelDevicePush?resourceId=20&equipmentId=30 | 业务失败“仅管理员或地市账号可取消市监局推送”；服务无调用，设备/关系/额度不变 |
++| C02 | admin，标记0/null | 已登录A1，可操作D30/R20 | 同C01 | 进入原服务，参数携带会话userId及false/true，返回原成功响应 |
++| C03 | 非admin，标记1 | 已登录M1，可操作D30/R20 | 同C01 | 同C02，证明OR规则 |
++| C04 | 未认证 | 无会话身份 | 同C01 | 未认证异常交现有处理器；服务无调用 |
++| C05 | admin或标记1 | 既有服务抛业务异常 | 同C01 | 异常继续交全局处理器，不返回伪成功 |
++
++仅用Mock验证当前控制器边界；编译、自动化测试、实际API及数据库验收分别记录。
++
++### 实际改动与审查
++
++- `video_server/src/main/java/com/unicom/video_server/controller/ResourceController.java`：仅新增3行，复用已存在的isAdminOrCityAccount变量，在原资源服务调用前拒绝未授权账号。接口签名、成功响应、服务参数不变。
++- `video_server/src/test/java/com/unicom/video_server/controller/ResourceCancelDevicePushPermissionTest.java`：新增8个运行用例（含参数化展开），验证OR规则、null/0/2边界、拒绝时无服务调用、未认证和业务异常透传。
++- `docs/iterations/v2.2.1/plan.md`与本文件：记录最新授权范围、用例与证据；原未跟踪内容保留。
++- 已逐项审查本次3行生产增量及测试；未发现本次范围内阻塞问题。先前在其他入口尝试添加的代码已全部撤回，并与持久化起始内容按字节比对一致。没有修改Service、DTO、SQL、依赖或推送/更新链路。
++- 范围限制：其他监管取消/删除、资源解绑及设备删除入口沿用旧代码，本次不能证明这些入口具有同样限制；用户明确要求仅改当前接口，未扩大处理。
++- 可复查差异见同目录 `P03.patch`，按保存起始内容生成，包含新增测试及本次文档增量，不把原未跟踪文档整体算为本次新增。
++
++### 实际执行结果
++
++1. `mvn -pl video_server -am -DskipTests compile`：失败，默认JRE无编译器。证据 `video_server/target/p03-build.log`。
++2. 当前进程切换 `JAVA_HOME=C:/Program Files/Java/jdk1.8.0_281` 后同命令重试：common/shiro通过，video_server在原有 `EquipmentCameraAvConfigServiceImpl.java:35` 引用不存在的 `DarkModeEnum.TIMED` 处失败。证据 `video_server/target/p03-build-jdk.log`。此文件不在本次修改范围，未修复；不能宣称模块全量构建通过。
++3. 使用本地既有 `video_server/target/p02-test-classpath.txt`（287项均存在）加三个模块target/classes，JDK8分别执行 `javac @video_server/target/p03-controller-javac.args`、`javac @video_server/target/p03-test-javac.args`：当前ResourceController与新增测试独立编译通过。证据 `p03-controller-compile.log`、`p03-test-compile.log`。测试使用JDK反射注入，无新增框架。
++4. `mvn -o -pl video_server -Dtest=ResourceCancelDevicePushPermissionTest surefire:test`：环境错误，POM现有spring-test=RELEASE解析到7.1.0-RC1，其Mockito插件要求Java17，当前项目使用Java8。证据 `video_server/target/p03-tests.log`及原surefire-reports。未修改项目POM或升级JDK/依赖。
++5. 在target中生成原POM副本 `p03-test-pom.xml`，parent相对路径调整为../../pom.xml，Surefire的classesDirectory/testClassesDirectory指向原target/classes与target/test-classes，reportsDirectory指向target/p03-surefire-reports，并仅在此临时运行配置中排除org.springframework:spring-test（本测试无该依赖）。执行 `mvn -o -f video_server/target/p03-test-pom.xml -Dtest=ResourceCancelDevicePushPermissionTest surefire:test`：**8项通过、0失败、0错误**。证据 `video_server/target/p03-tests-isolated.log`及 `video_server/target/p03-surefire-reports/TEST-com.unicom.video_server.controller.ResourceCancelDevicePushPermissionTest.xml`。这是聚焦测试结果，不代表原POM全量测试通过。
++6. `git diff --check`：通过。其他已跟踪文件与保存基线一致；未提交、未部署、未执行迁移或真实外部请求。
++
++| 用例 | 自动化结果 | 对应方法/数量 | 真实API与数据库 |
++|---|---|---|---|
++| C01 | 通过 | nonAdminWithoutCityFlagIsRejectedBeforeCallingService，null/0/2共3项；服务零调用 | 未执行 |
++| C02 | 通过 | adminCanCancelWithoutCityFlag，null/0共2项 | 未执行 |
++| C03 | 通过 | cityAccountCanCancelWithoutAdminIdentity，1项 | 未执行 |
++| C04 | 通过 | unauthenticatedUserCannotReachService，1项 | 未执行 |
++| C05 | 通过 | authorizedServiceFailureIsNotReportedAsSuccess，1项 | 未执行 |
++
++### 专用测试环境补验步骤（未执行）
++
++未启动服务或访问真实数据库；本轮没有已确认的隔离市监测试环境、专用账号与可撤回设备。原P03明确排除真实外部发送，本次不擅自触发。运行版本/服务地址/数据库身份均保持未核验，Mock结果不代替接口与落库验收。
++
++1. 确认隔离服务加载本次ResourceController代码、连接专用测试数据库，且外部市监调用指向隔离替身。通过现有 `POST /login/loginCaptcha` 登录测试账号（沿用既有RSA加密及验证码流程），取得authToken；用 `GET /login/getInfo` 核实会话角色。凭证不写文档/日志。
++2. 预先在隔离环境准备普通账号可操作的已推送设备与推送包，使用真实测试ID作为下文`:equipmentId`/`:resourceId`，不假设固定ID。用只读SQL保存前状态：
++
++```sql
++SELECT id, push_status, delete_status FROM equipment_camera WHERE id = :equipmentId;
++SELECT id, used_count, delete_status FROM resource_package WHERE id = :resourceId;
++SELECT * FROM device_resource WHERE equipment_id = :equipmentId AND resource_id = :resourceId AND push_type = 1;
++SELECT * FROM mclz_device_push_mapping WHERE internal_device_id = :equipmentId;
++```
++
++3. 普通账号（依次0/null/2标记）以 `authToken: <测试会话>` 调 `POST /resource/cancelDevicePush?resourceId=<真实包ID>&equipmentId=<真实设备ID>`，无JSON请求体。预期业务code=500、message=“仅管理员或地市账号可取消市监局推送”；记录HTTP状态与业务响应，复查上述SQL，前后应一致。
++4. 分别切换admin和非admin标记1账号，每个身份使用独立的专用可撤回设备/包；按相同步骤调用。前置归属等均合法且外部替身成功时应沿旧流程返回code=200、data=“取消推送成功”，额度释放与关系变化依据原服务核验；前置不合法或外部失败按原行为记录，不把权限放行等同取消成功。
++5. 无authToken重复请求，预期现有认证链返回未认证；外部替身注入服务异常时，预期既有全局异常处理响应失败。逐次只读核对状态与关联，不以HTTP200单独判成功。
++
++本次结论：单接口代码已实现，独立编译及8项权限自动化通过，用户尚未审查；原P03其余验收不在当前授权范围。全模块构建被既有错误阻塞，真实API/数据库保持待验证，不宣称P03整包或版本完成。

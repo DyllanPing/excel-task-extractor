@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.CbssServiceInfoMapper">
+    <select id="getEquipmentsByUserIdCbss"  resultType="com.unicom.video_server.entity.EquipmentCameraEntity">
+        SELECT ec.* FROM equipment_camera ec
+        LEFT JOIN resource_package pr ON ec.resource_id = pr.id
+        WHERE pr.user_id_cbss = #{userIdCbss}
+        <if test="serviceId != null and serviceId != ''">
+            and pr.service_id = #{serviceId}
+        </if>
+    </select>
+
+    <select id="getAttrsByServiceInfo" resultType="com.unicom.video_server.po.CbssAttrInfoPO">
+        WITH ranked_attrs AS (
+            SELECT
+                *,
+                ROW_NUMBER() OVER (PARTITION BY attr_code ORDER BY create_time DESC) AS rn
+            FROM
+                cbss_attr_info
+            WHERE
+                service_id = #{serviceId}
+              AND user_id_cbss = #{userIdCbss}
+              AND valid = 1
+        )
+        SELECT
+            id,
+            service_id,
+            attr_code,
+            attr_value,
+            start_date,
+            end_date,
+            create_time,
+            update_time,
+            valid,
+            user_id_cbss,
+            order_id
+        FROM
+            ranked_attrs
+        WHERE
+            rn = 1
+        ORDER BY
+            create_time DESC;
+    </select>
+
+    <select id="getAttrsByOrderId" resultType="com.unicom.video_server.po.CbssAttrInfoPO">
+        WITH ranked_attrs AS (
+            SELECT
+                *,
+                ROW_NUMBER() OVER (PARTITION BY attr_code ORDER BY create_time DESC) AS rn
+            FROM
+                cbss_attr_info
+            WHERE
+                order_id = #{orderId}
+              AND service_id = #{serviceId}
+        )
+        SELECT
+            id,
+            service_id,
+            attr_code,
+            attr_value,
+            start_date,
+            end_date,
+            create_time,
+            update_time,
+            valid,
+            user_id_cbss,
+            order_id
+        FROM
+            ranked_attrs
+        WHERE
+            rn = 1
+        ORDER BY
+            create_time DESC;
+    </select>
+</mapper>

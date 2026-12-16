@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.role_right_shiro.mapper.UserMapper">
+    <update id="updatePassword">
+        update sys_user
+        set password=#{password},
+            salt=#{salt}
+        where id = #{id}
+    </update>
+
+    <select id="getAppUrl" resultType="java.lang.String">
+        select app_url
+        from sys_version
+        order by id desc
+        limit 1
+    </select>
+
+    <select id="getById" resultType="com.unicom.role_right_shiro.entity.UserEntity">
+        select *
+        from sys_user
+        where id = #{id}
+    </select>
+
+    <select id="getByUsername" resultType="com.unicom.role_right_shiro.entity.UserEntity">
+        select *
+        from sys_user
+        where username = #{username}
+          and delete_status = 0
+    </select>
+
+    <select id="getKeys" resultType="java.lang.String">
+        select dict_value
+        from sys_dict
+        where type_code = 'secretKey'
+    </select>
+
+    <select id="getHmacSecret" resultType="com.unicom.role_right_shiro.vo.SecretVO">
+        select *
+        from sys_secret
+        where app_key = #{appKey}
+    </select>
+
+    <select id="getMeituanSecret" resultType="com.unicom.role_right_shiro.vo.MeiTuanSecretVO">
+        select *
+        from sys_secret
+        where id = #{id}
+    </select>
+
+    <select id="getNewVersion" resultType="java.util.Map">
+        select version,app_url appUrl
+        from sys_version
+        order by id desc
+        limit 1
+    </select>
+
+    <select id="hasResource" resultType="java.lang.Integer">
+        select count(1) from resource_package rp left join sys_user su on rp.user_id = su.id
+        where rp.end_date &gt;= current_date() and username = #{username}
+    </select>
+
+    <select id="isOnlyYunwangResource" resultType="java.lang.Integer">
+        select if(
+            count(1) &gt; 0
+            and count(1) = sum(case when distribute_type = 'yunwangxiaowei' then 1 else 0 end),
+            1, 0)
+        from resource_package
+        where user_id = #{userId}
+          and delete_status = 0
+    </select>
+
+    <select id = "getUserByUserIdCbss" resultType="com.unicom.role_right_shiro.entity.UserEntity">
+        select su.id, su.username, su.password, su.salt, su.region_id, su.profile_pic, su.create_time, su.update_time, su.delete_status
+        from sys_user su
+        left join resource_package rp on rp.user_id = su.id
+        where rp.user_id_cbss = #{userIdCbss}
+        group by su.id
+    </select>
+
+    <select id="getCountByCreator" resultType="java.lang.Long">
+        select count(1) from sys_user su
+        where creator = #{userId} and delete_status = 0
+    </select>
+
+    <select id="getDictByTypeCode" resultType="java.util.Map">
+        select dict_code, dict_value
+        from sys_dict
+        where type_code = #{typeCode}
+    </select>
+
+    <!-- pageAdminUserFilters：管理员账号分页通用过滤（账号 AES 模糊 + 姓名模糊） -->
+    <sql id="pageAdminUserFilters">
+        <if test="username != null and username != ''">
+            AND AES_DECRYPT(
+                FROM_BASE64(su.username),
+                UNHEX(HEX(#{aesKey}))) LIKE CONCAT('%', #{username}, '%')
+        </if>
+        <if test="realName != null and realName != ''">
+            AND su.real_name LIKE CONCAT('%', #{realName}, '%')
+        </if>
+    </sql>
+
+    <!-- pageAdminUser：管理员（userType=admin）+ 其他用户按有效资源包判定身份（normal/yunwangxiaowei/both），每用户一条记录 -->
+    <select id="pageAdminUser" resultType="com.unicom.role_right_shiro.vo.AdminUserVO">
+        SELECT t.id, t.username, t.regionId, t.realName, t.regionName, t.createTime, t.userType
+        FROM (
+            SELECT
+                su.id,
+                AES_DECRYPT(FROM_BASE64(su.username), UNHEX(HEX(#{aesKey}))) as username,
+                su.region_id AS regionId,
+                su.real_name AS realName,
+                IF(RIGHT(su.region_id, 2) = '00',
+                   CONCAT(sr_prov.ext_name, '-', sr_city.ext_name),
+                   CONCAT(sr_prov.ext_name, '-', sr_city.ext_name, '-', sr_dist.ext_name)) AS regionName,
+                su.create_time AS createTime,
+                'admin' AS userType
+            FROM sys_user su
+            LEFT JOIN sys_region sr_dist ON sr_dist.id = LEFT(su.region_id, 6)
+            LEFT JOIN sys_region sr_city ON sr_city.id = LEFT(su.region_id, 4)
+            LEFT JOIN sys_region sr_prov ON sr_prov.id = LEFT(su.region_id, 2)
+            WHERE su.delete_status = 0
+                AND su.is_city_account = 1
+                <if test="regionIds != null and regionIds.size > 0">
+                    AND su.region_id IN
+                    <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">#{regionId}</foreach>
+                </if>
+                <include refid="pageAdminUserFilters"/>
+            UNION ALL
+            SELECT
+                su.id,
+                AES_DECRYPT(FROM_BASE64(su.username), UNHEX(HEX(#{aesKey}))) as username,
+                su.region_id AS regionId,
+                su.real_name AS realName,
+                IF(RIGHT(su.region_id, 2) = '00',
+                   CONCAT(sr_prov.ext_name, '-', sr_city.ext_name),
+                   CONCAT(sr_prov.ext_name, '-', sr_city.ext_name, '-', sr_dist.ext_name)) AS regionName,
+                su.create_time AS createTime,
+                CASE
+                    WHEN su.is_admin = 1 THEN 'admin'
+                    WHEN EXISTS (
+                        SELECT 1 FROM resource_package rp
+                        WHERE rp.user_id = su.id AND rp.delete_status = 0 AND rp.distribute_type = 'yunwangxiaowei'
+                    )
+                    AND EXISTS (
+                        SELECT 1 FROM resource_package rp
+                        WHERE rp.user_id = su.id AND rp.delete_status = 0 AND rp.distribute_type IS NULL
+                    ) THEN 'both'
+                    WHEN EXISTS (
+                        SELECT 1 FROM resource_package rp
+                        WHERE rp.user_id = su.id AND rp.delete_status = 0 AND rp.distribute_type = 'yunwangxiaowei'
+                    ) THEN 'yunwangxiaowei'
+                    ELSE 'normal'
+                END AS userType
+            FROM sys_user su
+            LEFT JOIN sys_region sr_dist ON sr_dist.id = LEFT(su.region_id, 6)
+            LEFT JOIN sys_region sr_city ON sr_city.id = LEFT(su.region_id, 4)
+            LEFT JOIN sys_region sr_prov ON sr_prov.id = LEFT(su.region_id, 2)
+            WHERE su.delete_status = 0
+                AND (su.is_city_account IS NULL OR su.is_city_account != 1)
+                <if test="regionIds != null and regionIds.size > 0">
+                    AND (su.region_id IS NULL OR su.region_id IN
+                    <foreach collection="regionIds" item="regionId" open="(" separator="," close=")">#{regionId}</foreach>
+                    )
+                </if>
+                <include refid="pageAdminUserFilters"/>
+        ) t
+        <if test="userType != null and userType != ''">
+            WHERE t.userType = #{userType}
+        </if>
+        ORDER BY t.createTime DESC
+    </select>
+</mapper>

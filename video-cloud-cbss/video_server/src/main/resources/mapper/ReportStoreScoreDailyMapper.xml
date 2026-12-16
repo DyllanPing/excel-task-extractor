@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.unicom.video_server.mapper.ReportStoreScoreDailyMapper">
+
+    <!--
+      评分日快照幂等写入：唯一键 (store_id, stat_date)。
+      参考值、评分、分级、月度目标全部由 ReportScoreCalculator 计算后写入；
+      无数据字段保持 NULL，不写 0。
+    -->
+    <insert id="upsertBatch">
+        INSERT INTO report_store_score_daily
+            (store_id, stat_date, ref30, sample_days30, hist_peak, sample_days90,
+             flow_score, alarm_health_score, total_score, score_grade, score_grade_name,
+             alarm_grade, alarm_grade_name, month_target, month_achieve_rate,
+             formula_version, has_data, create_time, update_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.storeId}, #{item.statDate}, #{item.ref30}, #{item.sampleDays30},
+             #{item.histPeak}, #{item.sampleDays90}, #{item.flowScore}, #{item.alarmHealthScore},
+             #{item.totalScore}, #{item.scoreGrade}, #{item.scoreGradeName},
+             #{item.alarmGrade}, #{item.alarmGradeName}, #{item.monthTarget}, #{item.monthAchieveRate},
+             #{item.formulaVersion}, #{item.hasData}, NOW(), NOW())
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            ref30 = VALUES(ref30),
+            sample_days30 = VALUES(sample_days30),
+            hist_peak = VALUES(hist_peak),
+            sample_days90 = VALUES(sample_days90),
+            flow_score = VALUES(flow_score),
+            alarm_health_score = VALUES(alarm_health_score),
+            total_score = VALUES(total_score),
+            score_grade = VALUES(score_grade),
+            score_grade_name = VALUES(score_grade_name),
+            alarm_grade = VALUES(alarm_grade),
+            alarm_grade_name = VALUES(alarm_grade_name),
+            month_target = VALUES(month_target),
+            month_achieve_rate = VALUES(month_achieve_rate),
+            formula_version = VALUES(formula_version),
+            has_data = VALUES(has_data),
+            update_time = NOW()
+    </insert>
+
+</mapper>

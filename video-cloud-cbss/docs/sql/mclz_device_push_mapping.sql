@@ -1,0 +1,22 @@
+CREATE TABLE `mclz_device_push_mapping` (
+                                            `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+                                            `internal_device_id` bigint NOT NULL COMMENT '内部设备ID，关联equipment_camera表的id字段',
+                                            `platform_type` char(2) NOT NULL COMMENT '平台类型, 00:省市场监督管理局',
+                                            `platform_device_id` varchar(100) NOT NULL COMMENT '外部平台的设备标识符',
+                                            `platform_channel_id` varchar(100) NOT NULL COMMENT '外部平台的通道标识符（解决与内部channelId不一致的问题）',
+                                            `push_status` tinyint DEFAULT '0' COMMENT '推送状态：0-未推送，1-推送成功，2-推送失败，3-删除失败',
+                                            `push_time` datetime DEFAULT NULL COMMENT '推送时间',
+                                            `create_user` bigint DEFAULT NULL COMMENT '创建人',
+                                            `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                                            `update_user` bigint DEFAULT NULL COMMENT '修改人',
+                                            `update_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '修改人',
+                                            `status` int DEFAULT '0' COMMENT '业务状态:    企业表：0新建， 1通过；    审核表：0待审核， 1通过 ，2不通过；   评价表：1待回复 ， 2已回复',
+                                            `is_deleted` int DEFAULT '0' COMMENT '外部平台数据删除状态：0-未删除，1-已删除',
+                                            `remark` varchar(255) DEFAULT NULL COMMENT '备注',
+                                            `lic_no` varchar(255) DEFAULT NULL COMMENT '许可证号，用于推送时关联的许可信息',
+                                            PRIMARY KEY (`id`),
+                                            KEY `idx_internal_device_id` (`internal_device_id`),
+                                            KEY `idx_platform_type` (`platform_type`),
+                                            KEY `idx_push_status` (`push_status`),
+                                            KEY `idx_lic_no` (`lic_no`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='设备推送映射表，用于内部设备与外部平台设备标识符的映射';
