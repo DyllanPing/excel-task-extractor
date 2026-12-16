@@ -174,24 +174,6 @@
             .eb-title { max-width: 180px; }
         }
 
-        /* 总部账号只读视图 */
-        .readonly-bar{display:none;align-items:center;gap:8px;padding:10px 14px;margin-bottom:14px;border-radius:10px;background:#f1f6ff;border:1px solid #dbe7ff;font-size:12px;color:#3d5fc4}
-        body.role-readonly .push-badge,
-        body.role-readonly #adminPollGroup,
-        body.role-readonly #adminPollSetting,
-        body.role-readonly #adminPollSep,
-        body.role-readonly #adminSaveCfg,
-        body.role-readonly #adminSaveSep,
-        body.role-readonly #entPollGroup,
-        body.role-readonly #entPollSetting,
-        body.role-readonly #entPollSep,
-        body.role-readonly #entSaveCfg,
-        body.role-readonly #entSaveSep,
-        body.role-readonly [onclick*="openAlgo"],
-        body.role-readonly [onclick*="openMeituanDialog"],
-        body.role-readonly [onclick*="openMarketDialog"],
-        body.role-readonly [onclick*="openTaobaoDialog"]{display:none!important}
-
         /* ============ 总部账号：企业 → 门店 + 合并宫格 ============ */
         .pe-ro { height: 20px; line-height: 20px; padding: 0 7px; border-radius: 5px; background: #f2f3f5; color: var(--text-3); font-size: 11px; white-space: nowrap; }
         .sup-cap { position: absolute; left: 10px; bottom: 10px; right: 10px; font-size: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -202,194 +184,8 @@
         #supGrid .vtile { cursor: pointer; }
         #supGrid .vtile .cap { display: none; }
         .tree .tnode.sub-store { padding-left: 22px; }
-
-        /* ===== AI 规则配置：抽屉内二级详情（复用 V2.3.1 视觉，仅补充 2.4.0 抽屉所需结构） ===== */
-        .drawer-main { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
-        .algo-detail { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
-            background: #fff; transform: translateX(100%); transition: transform .26s cubic-bezier(.4,0,.2,1);
-            box-shadow: -10px 0 30px rgba(16,24,40,.12); will-change: transform; }
-        .drawer.show-detail .algo-detail { transform: translateX(0); }
-        .det { height: 100%; display: flex; flex-direction: column; min-height: 0; }
-        .det-hd { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 15px 24px; border-bottom: 1px solid #eef0f4; }
-        .back-btn { border: 0; background: none; color: #4e5969; font-size: 13px; cursor: pointer; font-family: inherit; padding: 4px 8px 4px 0; }
-        .back-btn:hover { color: #2d68f6; }
-        .det-name { font-size: 16px; font-weight: 600; }
-        .det-tag { font-size: 11px; color: #15803d; background: #e9f8ef; padding: 2px 8px; border-radius: 4px; }
-        .det-tag.none { color: #99a0ab; background: #f2f3f5; }
-        .det-cap { font-size: 12px; color: #99a0ab; }
-        .det-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 4px; }
-        .sec-row { display: block; padding-top: 16px; }
-        .sec-row:first-child { padding-top: 14px; }
-        .sec-l { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: #1d2129; margin-bottom: 8px; line-height: 1.5; }
-        .sec-c { min-width: 0; }
-        .sec-note { font-size: 12px; color: #99a0ab; font-weight: 400; }
-        .sec-sum { font-size: 12px; color: #99a0ab; font-weight: 400; }
-        .sec-sum b { color: #1d2129; font-weight: 600; }
-        .sec-desc { font-size: 12px; color: #99a0ab; line-height: 1.8; background: #f7f8fa; border-radius: 8px; padding: 10px 14px; }
-        .week.ro .wd, .week.ro .wc { cursor: default; }
-        .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
-        .week .wcol { border-radius: 8px; background: #fafbfc; padding: 8px 7px 9px; cursor: pointer; transition: background .15s; }
-        .week .wcol:hover { background: #f2f6ff; }
-        .week .wcol .wd { font-size: 12px; color: #4e5969; margin-bottom: 7px; }
-        .week .wcol .track { position: relative; height: 4px; border-radius: 2px; background: #e9ebef; margin-bottom: 7px; overflow: hidden; }
-        .week .wcol .track i { position: absolute; top: 0; bottom: 0; background: #2d68f6; border-radius: 2px; }
-        .week .wcol .t { display: block; font-size: 10px; color: #b0b6bf; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .week .wcol.on { background: #f2f6ff; }
-        .week .wcol.on .wd { color: #2d68f6; font-weight: 600; }
-        .week .wcol.on .track { background: #dfe9ff; }
-        .week .wcol.on .t { color: #2d68f6; font-weight: 600; }
-        .week .wcol.cur { background: #eaf1ff; box-shadow: inset 0 0 0 1px #c9dbff; }
-        .week .wcol.ro { cursor: default; }
-        .edit-box { margin-top: 10px; border: 1px solid #eef0f4; border-radius: 8px; padding: 8px 10px; background: #fafbfc; }
-        .edit-hd { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #86909c; }
-        .rng-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
-        .rng-row .empty { font-size: 12px; color: #99a0ab; }
-        .rng-row.rng-empty { min-height: 30px; margin-top: 8px; display: flex; align-items: center; }
-        .tseg-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-        .tseg { display: inline-flex; align-items: center; height: 30px; padding: 0 6px 0 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
-        .tseg .tr-ic { display: inline-flex; color: #b0b6bf; }
-        .tseg .tr-ic svg { display: block; }
-        .tseg .tr-dash { color: #c9ced6; font-size: 13px; margin: 0 2px; }
-        .tseg .ai-sel { height: 28px; border: 0; background: none; padding: 0 2px; font-size: 13px; color: #1d2129; cursor: pointer; appearance: none; -webkit-appearance: none; width: auto; }
-        .tseg .ai-sel:hover { color: #2d68f6; }
-        .tseg .del { width: 22px; height: 22px; border: 0; background: none; color: #c9ced6; cursor: pointer; font-size: 12px; border-radius: 50%; margin-left: 2px; }
-        .tseg .del:hover { color: #c2413a; background: #fdeeec; }
-        .add-range { border: 0; background: none; color: #2d68f6; font-size: 12px; cursor: pointer; padding: 4px 0 0; font-family: inherit; }
-        .det-ft { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid #eef0f4; background: #fff; }
-        .det-ft .btn { height: 34px; padding: 0 18px; font-size: 13px; border-radius: 6px; }
-        .seg-ctl { display: inline-flex; background: #f2f3f5; border-radius: 8px; padding: 3px; }
-        .seg-ctl button { border: 0; background: none; padding: 6px 14px; border-radius: 6px; font-size: 13px; color: #4e5969; cursor: pointer; font-family: inherit; }
-        .seg-ctl button.sel { background: #fff; color: #2d68f6; font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.1); }
-        .time-line { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-        .time-line .note { font-size: 12px; color: #99a0ab; }
-        .det-rule { flex: 0 0 auto; margin: 14px 0 16px; background: #f7f8fa; border-radius: 8px; padding: 11px 14px; font-size: 14px; line-height: 1.7; }
-        .det-rule b { color: #2d68f6; font-weight: 600; }
-        .ai-sel { height: 32px; border: 1px solid #e5e7eb; border-radius: 6px; padding: 0 8px; font-size: 13px; font-family: inherit; color: var(--text); background: #fff; outline: none; cursor: pointer; }
-        .ai-sel:focus { border-color: var(--blue); }
-        .ai-link { border: 0; background: none; color: var(--blue); font-size: 13px; cursor: pointer; font-family: inherit; padding: 0; }
-        .ai-link:hover { text-decoration: underline; }
-        .edit-hd .hd-acts { display: flex; align-items: center; gap: 10px; }
-        .edit-hd .hd-sep { width: 1px; height: 12px; background: #d9dee6; }
-        .ai-chips { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        .ai-chip { height: 34px; padding: 0 16px; border: 1px solid #e5e7eb; border-radius: 17px; background: #fff; font-size: 13px; color: var(--text-2); cursor: pointer; font-family: inherit; }
-        .ai-chip:hover { border-color: var(--blue); color: var(--blue); }
-        .ai-chip.sel { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
-        .ai-num { width: 62px; height: 34px; border: 1px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 13px; font-family: inherit; outline: none; }
-        .ai-num:focus { border-color: var(--blue); }
-        .ai-stage { width: 100%; max-width: 440px; aspect-ratio: 16/9; margin: 10px auto 0; position: relative; border-radius: 8px; overflow: hidden; background: #232b35; }
-        .ai-cam { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% -10%, rgba(140,170,210,.22), transparent 62%), linear-gradient(180deg,#3d4855 0%,#252d38 58%,#151a20 100%); }
-        .ai-cam i { position: absolute; display: block; border-radius: 6px; filter: blur(14px); opacity: .5; }
-        .ai-cam .b1 { left: 6%; bottom: 18%; width: 34%; height: 26%; background: #4c5a6b; }
-        .ai-cam .b2 { right: 8%; bottom: 22%; width: 26%; height: 20%; background: #43505f; }
-        .ai-cam .b3 { left: 40%; bottom: 8%; width: 20%; height: 12%; background: #556476; }
-        .ai-cam::after { content: '通道 02 · 实时画面'; position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: rgba(255,255,255,.5); }
-        #aiCv { position: absolute; inset: 0; cursor: crosshair; }
-        .ai-count { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 12px; pointer-events: none; }
-        .ai-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-        .ai-tools { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; gap: 4px; }
-        .ai-tools button { border: 0; background: none; color: #fff; font-size: 13px; cursor: pointer; padding: 5px 10px; font-family: inherit; }
-        .ai-tools button:disabled { color: rgba(255,255,255,.35); cursor: not-allowed; }
-        .ai-tools .sep { width: 1px; height: 13px; background: rgba(255,255,255,.25); }
-        /* 列表行：配置状态角标 + 规则配置入口（与 2.3.x 一致，整行可点） */
-        .as-state { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: #8c8c8c; white-space: nowrap; }
-        .as-state::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #c9ced6; }
-        .as-state.ok { color: #15803d; }
-        .as-state.ok::before { background: #34c77b; }
-        .row-arrow { flex: 0 0 auto; margin-left: 4px; font-size: 18px; line-height: 1; color: #c9ced6; }
-        /* ===== 算法配置：资源包先行（复用 V2.3.1 下拉展开卡片样式） ===== */
-        .ai-pkg-field { margin: 0 0 10px; }
-        .ai-pkg-label { font-size: 13px; font-weight: 600; color: #1d2129; margin-bottom: 8px; }
-        .ai-pkg-label .req { color: #f56c6c; margin-right: 3px; }
-        .ai-pkg-select { position: relative; display: flex; align-items: center; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; user-select: none; transition: border-color .2s; }
-        .ai-pkg-select:hover { border-color: #c6dcff; }
-        .ai-pkg-select.open { border-color: #2d68f6; }
-        .ai-pkg-seltext { flex: 1; min-width: 0; font-size: 13px; color: #99a0ab; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ai-pkg-seltext.filled { color: var(--text); }
-        .ai-pkg-seltext .pk-avail { color: #8c8c8c; font-size: 12px; margin-left: 8px; }
-        .ai-pkg-arrow { flex: 0 0 auto; font-size: 11px; color: #8c8c8c; margin-left: 8px; transition: transform .2s; }
-        .ai-pkg-select.open .ai-pkg-arrow { transform: rotate(180deg); }
-        .ai-pkg-drop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; display: none; padding: 10px; background: #fff; border: 1px solid #e5e8ef; border-radius: 10px; box-shadow: 0 12px 32px rgba(16, 24, 40, .14); }
-        .ai-pkg-drop.show { display: block; }
-        .ai-pkg-search-wrap { position: relative; margin-bottom: 10px; }
-        .ai-pkg-search-wrap svg { position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: #99a0ab; pointer-events: none; }
-        .ai-pkg-search { width: 100%; height: 34px; padding: 0 10px 0 31px; border: 1px solid #e5e8ef; border-radius: 8px; font-size: 13px; color: var(--text); background: #fff; outline: none; font-family: inherit; }
-        .ai-pkg-search:focus { border-color: #2d68f6; }
-        .ai-pkg-empty { padding: 18px 0; text-align: center; font-size: 13px; color: #99a0ab; }
-        .ai-pkg-list { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
-        .ai-pkg-card { border-radius: 10px; border: 1px solid #d3ddff; background: #fff; padding: 10px 14px; cursor: pointer; transition: box-shadow .2s, border-color .2s; }
-        .ai-pkg-card:hover { box-shadow: 0 4px 12px rgba(17, 79, 254, .12); }
-        .ai-pkg-card.is-active { border-color: #0052d9; box-shadow: 0 4px 12px rgba(17, 79, 254, .2); }
-        .ai-pkg-content { position: relative; padding-right: 26px; }
-        .ai-pkg-ct { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
-        .ai-pkg-name { font-size: 14px; font-weight: 600; color: #262626; }
-        .ai-pkg-remain { flex: 0 0 auto; font-size: 12px; color: #8c8c8c; }
-        .ai-pkg-remain b { font-size: 17px; font-weight: 600; font-style: italic; color: #0052d9; margin-left: 4px; }
-        .ai-pkg-line { font-size: 13px; font-weight: 500; line-height: 1.75; color: #4c505c; }
-        .ai-pkg-circle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; border-radius: 50%; border: 2px solid #d9d9d9; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; line-height: 1; transition: all .2s; }
-        .ai-pkg-circle.is-selected { border-color: #2d68f6; background: #2d68f6; }
-        .algo-pkg-hint { font-size: 12px; line-height: 1.6; color: #99a0ab; margin: 0 0 10px; }
-        .algo-pkg-hint.ok { color: #15803d; }
-        #algoGroups.locked { opacity: .55; }
-        .algo-item.locked { cursor: not-allowed; }
-        .algo-item.locked .switch { opacity: .45; cursor: not-allowed; }
-        .algo-item.locked .row-arrow, .algo-item.locked .as-state { display: none; }
-        .algo-lock { display: block; width: fit-content; margin-top: 4px; padding: 1px 6px; border-radius: 4px; font-size: 11px; color: #b54708; background: #fff7e6; white-space: nowrap; }
-        /* 行内新增了资源包状态与规则配置入口，抽屉内改为单列以保证算法名/说明不被压缩 */
-        .drawer-body .algo-group-body { grid-template-columns: 1fr; }
-        /* 算法行：单个算法占一整行，资源包完整展示不省略 */
-        .drawer-body .algo-txt { flex: 1; min-width: 0; }
-        .drawer-body .algo-item { padding: 13px 16px; border-bottom: 1px solid #f2f4f8; cursor: pointer; }
-        .drawer-body .algo-item:last-child { border-bottom: 0; }
-        .drawer-body .algo-name .sw-group { margin-left: 0; flex: 0 0 auto; }
-        .drawer-body .algo-name { display: flex; align-items: center; gap: 8px; }
-        .drawer-body .algo-name .switch { width: 34px; height: 18px; border-radius: 9px; flex-basis: 34px; }
-        .drawer-body .algo-name .switch .knob { width: 14px; height: 14px; top: 2px; left: 2px; }
-        .drawer-body .algo-name .switch.on .knob { left: 18px; }
-        .algo-pkg-cell { flex: 0 0 264px; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 10px; border: 0; border-radius: 6px; background: #f2f3f5; cursor: pointer; transition: background .15s; }
-        .algo-pkg-cell:hover { background: #e9ecf1; }
-        .algo-pkg-cell.is-open { background: #e8f0ff; }
-        .algo-pkg-lbl { flex: 0 0 auto; font-size: 11px; color: #86909c; }
-        .algo-pkg-val { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; color: #1d2129; white-space: normal; word-break: break-all; }
-        .algo-pkg-caret { flex: 0 0 auto; width: 12px; height: 12px; color: #86909c; transition: transform .2s, color .15s; }
-        .algo-pkg-cell:hover .algo-pkg-caret { color: #1d2129; }
-        .algo-pkg-cell.is-open .algo-pkg-val { color: #2d68f6; }
-        .algo-pkg-cell.is-open .algo-pkg-caret { color: #2d68f6; transform: rotate(180deg); }
-        .row-pkg-pop { position: fixed; z-index: 1200; display: none; width: 300px; max-width: 400px; max-height: 288px; overflow-y: auto; padding: 4px; background: #fff; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.08), 0 3px 6px -4px rgba(0,0,0,.12), 0 9px 28px 8px rgba(0,0,0,.05); }
-        .row-pkg-pop::-webkit-scrollbar { width: 6px; }
-        .row-pkg-pop::-webkit-scrollbar-thumb { background: #d9dce1; border-radius: 3px; }
-        .row-pkg-pop.show { display: block; animation: rowPkgIn .16s ease-out; }
-        @keyframes rowPkgIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-        .row-pkg-opt { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 6px; cursor: pointer; transition: background .15s; }
-        .row-pkg-opt + .row-pkg-opt { margin-top: 2px; }
-        .row-pkg-opt:hover { background: #f5f7fa; }
-        .row-pkg-opt.sel { background: #edf3ff; }
-        .row-pkg-opt .opt-radio { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 1px solid #c9cdd4; background: #fff; transition: all .15s; }
-        .row-pkg-opt.sel .opt-radio { border-color: #2d68f6; background: #2d68f6; box-shadow: inset 0 0 0 3px #fff; }
-        .row-pkg-opt .opt-txt { flex: 1; min-width: 0; }
-        .row-pkg-opt .opt-name { font-size: 13px; line-height: 20px; color: #1d2129; word-break: break-all; }
-        .row-pkg-opt.sel .opt-name { color: #2d68f6; font-weight: 500; }
-        .row-pkg-opt .opt-cur { flex: 0 0 auto; margin-top: 1px; padding: 0 6px; height: 18px; line-height: 18px; border-radius: 4px; font-size: 11px; color: #2d68f6; background: #e8f0ff; }
-        .row-pkg-opt .opt-no { margin-top: 1px; font-size: 12px; line-height: 18px; color: #86909c; word-break: break-all; }
-        .row-pkg-tip { padding: 12px 10px; font-size: 12px; color: #99a0ab; text-align: center; }
-        /* 抽屉内局部轻提示：位置跟随右侧抽屉，不打断主视角 */
-        .algo-toast { position: absolute; left: 50%; bottom: 64px; z-index: 5; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 48px); padding: 7px 14px; border-radius: 8px; background: rgba(29, 33, 41, .9); color: #fff; font-size: 12px; line-height: 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-50%, 8px); pointer-events: none; transition: opacity .18s, transform .18s; }
-        .algo-toast.show { opacity: 1; transform: translate(-50%, 0); }
-        .algo-toast svg { flex: 0 0 auto; width: 13px; height: 13px; color: #4ade80; }
-        .algo-empty { padding: 28px 16px; text-align: center; font-size: 13px; color: #99a0ab; }
-        /* 层级：抽屉 410 < AI 保存弹窗 950 < 系统确认 1200；toast 提到 1100 以盖过抽屉 */
-        .msg { z-index: 1100; }
-        .ai-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 950; display: none; align-items: center; justify-content: center; }
-        .ai-mask.show { display: flex; }
-        .ai-dlg { width: 520px; background: #fff; border-radius: 12px; box-shadow: 0 12px 48px rgba(16,24,40,.22); overflow: hidden; }
-        .ai-dlg-hd { padding: 16px 20px; border-bottom: 1px solid #eef0f4; display: flex; align-items: center; justify-content: space-between; }
-        .ai-dlg-hd .t { font-size: 15px; font-weight: 600; }
-        .ai-dlg-hd .x { border: 0; background: none; color: #99a0ab; cursor: pointer; font-size: 14px; }
-        .ai-dlg-bd { padding: 18px 20px; }
-        .ai-dlg-s { font-size: 15px; line-height: 1.9; color: var(--text); }
-        .ai-dlg-s b { color: var(--blue); font-weight: 600; }
-        .ai-dlg-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px dashed #eef0f4; font-size: 12px; color: #99a0ab; }
-        .ai-dlg-tip { font-size: 12px; color: var(--text-3); line-height: 1.7; margin-top: 12px; }
-        .ai-dlg-ft { padding: 12px 20px; border-top: 1px solid #eef0f4; display: flex; justify-content: flex-end; gap: 10px; }
+        .tree .tnode .cnt { margin-left: 4px; }
+        .role-readonly .sup-write { display: none !important; }
     </style>
 </head>
 <body data-top="video">
@@ -403,7 +199,6 @@
                     <div class="page-head">
                         <h2>视频监控</h2>
                     </div>
-                    <div class="readonly-bar" id="readonlyBar">ⓘ 当前为总部账号，设备数据只读；数据范围为企业绑定并集，不提供新增、编辑、算法配置等写操作。</div>
 
                     <!-- ===================== 管理员 / 地市管理员 ===================== -->
                     <div id="adminView" class="vd-layout">
@@ -568,10 +363,10 @@
                                                     <span class="ep-live" id="adminEpLive">实况</span>
                                                     <span class="ep-name" id="adminPlayerCap">—</span>
                                                     <div class="ep-tools">
-                                                        <span class="ep-tool" title="声音" onclick="__pcToast('声音开关（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 425L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span>
+                                                        <span class="ep-tool" title="声音" onclick="__pcToast('声音开关（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span>
                                                         <span class="ep-tool" title="抓图" onclick="__pcToast('已抓图（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span>
                                                         <span class="ep-tool" title="录制" onclick="__pcToast('开始录制（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></span>
-                                                        <span class="ep-tool" title="全屏" onclick="__pcToast('全屏（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 924h5M20 924h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+                                                        <span class="ep-tool" title="全屏" onclick="__pcToast('全屏（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -605,6 +400,77 @@
                                             </div>
                                         </aside>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================== 总部账号 ===================== -->
+                    <div id="supView" class="vd-layout" style="display:none;">
+                        <div class="box vd-aside">
+                            <div class="aside-head"><span class="t">企业 · 门店</span><span class="n" id="supCount">—</span></div>
+                            <div class="aside-search"><input id="supSearch" placeholder="查询企业 / 门店" oninput="renderSupTree()"></div>
+                            <div class="tree" id="supTree" style="padding-top:4px;"></div>
+                        </div>
+                        <div class="box" style="padding:0;overflow:hidden;">
+                            <div class="ent-bar">
+                                <div class="eb-left">
+                                    <span class="eb-dev-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>
+                                    <span class="eb-title" id="supBarTitle">全部企业</span>
+                                    <span class="st g2" id="supBarStatus" style="display:none;">在线</span>
+                                    <span class="pe-ro">只读</span>
+                                </div>
+                                <div class="eb-right">
+                                    <div class="eb-poll" id="supPollGroup">
+                                        <span class="label">轮巡开关</span>
+                                        <button class="switch" id="supPollSwitch" onclick="toggleSupPoll()"><span class="knob"></span></button>
+                                    </div>
+                                    <button class="btn sm" id="supPollSetting" onclick="__pcToast('轮巡设置：间隔 30 秒（演示）','info')">轮巡设置</button>
+                                    <span class="eb-sep" id="supPollSep"></span>
+                                    <div class="eb-grids" id="supGridSeg">
+                                        <span class="gi" data-grid="1" title="单画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/></svg></span>
+                                        <span class="gi on" data-grid="4" title="四画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg></span>
+                                        <span class="gi" data-grid="9" title="九画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></span>
+                                    </div>
+                                    <div class="segment" id="supViewSeg">
+                                        <span class="seg on" data-sv="grid">宫格</span>
+                                        <span class="seg" data-sv="list">列表</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ent-body">
+                                <div id="supGrid"></div>
+                                <div id="supList" style="display:none;">
+                                    <div class="ent-filter" id="supFilter">
+                                        <div class="form-grid">
+                                            <div class="f-item"><span class="label">企业</span><select class="f-ipt" id="supfEnt" onchange="onSupEntFilterChange()"></select></div>
+                                            <div class="f-item"><span class="label">门店</span><select class="f-ipt" id="supfStore" onchange="onSupStoreFilterChange()"></select></div>
+                                            <div class="f-item"><span class="label">设备名称</span><input class="f-ipt" id="supfName" placeholder="模糊搜索设备名称" oninput="renderSupList()"></div>
+                                            <div class="f-item"><span class="label">设备编号</span><input class="f-ipt" id="supfId" placeholder="请输入设备编号"></div>
+                                            <div class="f-item"><span class="label">设备状态</span><select class="f-ipt" id="supfStatus"><option value="">全部</option><option>在线</option><option>离线</option></select></div>
+                                        </div>
+                                        <div class="filter-foot">
+                                            <button class="btn" onclick="resetSupFilter()">重 置</button>
+                                            <button class="btn primary" onclick="renderSupList()">查 询</button>
+                                        </div>
+                                    </div>
+                                    <div class="table-scroll">
+                                        <table class="env-table">
+                                            <thead>
+                                            <tr>
+                                                <th style="width:60px;">序号</th>
+                                                <th>企业</th>
+                                                <th>门店</th>
+                                                <th>设备名称</th>
+                                                <th>设备编号</th>
+                                                <th style="width:88px;">状态</th>
+                                                <th style="width:100px;">操作</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="supListBody"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="table-pager" id="supPager"></div>
                                 </div>
                             </div>
                         </div>
@@ -721,10 +587,10 @@
                                                     <span class="ep-live" id="epLive">实况</span>
                                                     <span class="ep-name" id="epPlayerName">—</span>
                                                     <div class="ep-tools">
-                                                        <span class="ep-tool" title="声音" onclick="__pcToast('声音开关（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 425L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span>
+                                                        <span class="ep-tool" title="声音" onclick="__pcToast('声音开关（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span>
                                                         <span class="ep-tool" title="抓图" onclick="__pcToast('已抓图（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span>
                                                         <span class="ep-tool" title="录制" onclick="__pcToast('开始录制（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></span>
-                                                        <span class="ep-tool" title="全屏" onclick="__pcToast('全屏（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 924h5M20 924h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+                                                        <span class="ep-tool" title="全屏" onclick="__pcToast('全屏（演示）','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -762,83 +628,13 @@
                             </div>
                         </div>
                     </div>
-                    <!-- ===================== 总部账号 ===================== -->
-                    <div id="supView" class="vd-layout" style="display:none;">
-                        <div class="box vd-aside">
-                            <div class="aside-head"><span class="t">企业 · 门店</span><span class="n" id="supCount">—</span></div>
-                            <div class="aside-search"><input id="supSearch" placeholder="查询企业 / 门店" oninput="renderSupTree()"></div>
-                            <div class="tree" id="supTree" style="padding-top:4px;"></div>
-                        </div>
-                        <div class="box" style="padding:0;overflow:hidden;">
-                            <div class="ent-bar">
-                                <div class="eb-left">
-                                    <span class="eb-dev-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>
-                                    <span class="eb-title" id="supBarTitle">全部企业</span>
-                                    <span class="st g2" id="supBarStatus" style="display:none;">在线</span>
-                                    <span class="pe-ro">只读</span>
-                                </div>
-                                <div class="eb-right">
-                                    <div class="eb-poll" id="supPollGroup">
-                                        <span class="label">轮巡开关</span>
-                                        <button class="switch" id="supPollSwitch" onclick="toggleSupPoll()"><span class="knob"></span></button>
-                                    </div>
-                                    <button class="btn sm" id="supPollSetting" onclick="__pcToast('轮巡设置：间隔 30 秒（演示）','info')">轮巡设置</button>
-                                    <span class="eb-sep" id="supPollSep"></span>
-                                    <div class="eb-grids" id="supGridSeg">
-                                        <span class="gi" data-grid="1" title="单画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/></svg></span>
-                                        <span class="gi on" data-grid="4" title="四画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg></span>
-                                        <span class="gi" data-grid="9" title="九画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></span>
-                                    </div>
-                                    <div class="segment" id="supViewSeg">
-                                        <span class="seg on" data-sv="grid">宫格</span>
-                                        <span class="seg" data-sv="list">列表</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="ent-body">
-                                <div id="supGrid"></div>
-                                <div id="supList" style="display:none;">
-                                    <div class="ent-filter" id="supFilter">
-                                        <div class="form-grid">
-                                            <div class="f-item"><span class="label">企业</span><select class="f-ipt" id="supfEnt" onchange="onSupEntFilterChange()"></select></div>
-                                            <div class="f-item"><span class="label">门店</span><select class="f-ipt" id="supfStore" onchange="onSupStoreFilterChange()"></select></div>
-                                            <div class="f-item"><span class="label">设备名称</span><input class="f-ipt" id="supfName" placeholder="模糊搜索设备名称" oninput="renderSupList()"></div>
-                                            <div class="f-item"><span class="label">设备编号</span><input class="f-ipt" id="supfId" placeholder="请输入设备编号"></div>
-                                            <div class="f-item"><span class="label">设备状态</span><select class="f-ipt" id="supfStatus"><option value="">全部</option><option>在线</option><option>离线</option></select></div>
-                                        </div>
-                                        <div class="filter-foot">
-                                            <button class="btn" onclick="resetSupFilter()">重 置</button>
-                                            <button class="btn primary" onclick="renderSupList()">查 询</button>
-                                        </div>
-                                    </div>
-                                    <div class="table-scroll">
-                                        <table class="env-table">
-                                            <thead>
-                                            <tr>
-                                                <th style="width:60px;">序号</th>
-                                                <th>企业</th>
-                                                <th>门店</th>
-                                                <th>设备名称</th>
-                                                <th>设备编号</th>
-                                                <th style="width:88px;">状态</th>
-                                                <th style="width:100px;">操作</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody id="supListBody"></tbody>
-                                        </table>
-                                    </div>
-                                    <div class="table-pager" id="supPager"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- 单摄像头算法配置抽屉 -->
+<!-- 单摄像头算法配置抽屉（V2.3.0 · 客流模块 · 基于后端真实 algorithm_code · 二级详情覆盖式配置） -->
 <div class="drawer-mask" id="algoMask" data-page-float onclick="closeAlgo(event)">
     <div class="drawer" onclick="event.stopPropagation()">
         <div class="algo-detail" id="algoEditor"></div>
@@ -866,101 +662,65 @@
                     </div>
                 </div>
             </div>
-            <div class="algo-pkg-hint ok" id="algoPkgHint">当前展示全部 6 个算法；行内可直接切换算法所属资源包。</div>
+            <div class="algo-pkg-hint ok" id="algoPkgHint">当前展示全部 3 个算法；行内可直接切换算法所属资源包。</div>
             <div id="algoGroups">
+            <!-- 客流智能：3 个真实后端算法 -->
             <div class="algo-group" data-group>
                 <div class="algo-group-head" onclick="toggleGroup(this)">
-                    <span class="chev">▾</span><span class="g-name">经营分析智能</span><span class="g-cap">客流与排队数据进入经营报表</span>
+                    <span class="chev">▾</span><span class="g-name">客流智能</span><span class="g-cap">客流统计 / 排队预警 / 重点区域防护 · 数据进入经营报表</span>
                 </div>
                 <div class="algo-group-body">
                     <div class="algo-item">
                         <div class="algo-ic" style="background:#edf2ff;color:#2d68f6">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M15 19c.3-2.6 1.8-4.5 4.5-4.9"/></svg>
                         </div>
-                        <div class="algo-txt"><div class="algo-name">排队超时<span class="sw-group"><button class="switch" data-algo="queue" onclick="toggleAlgo('queue')"><span class="knob"></span></button></span></div></div>
-                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'queue')">
+                        <div class="algo-txt"><div class="algo-name">客流统计<span class="sw-group"><button class="switch" data-algo="people_counting" onclick="toggleAlgo('people_counting')"><span class="knob"></span></button></span></div></div>
+                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'people_counting')">
                             <span class="algo-pkg-lbl">资源包</span>
-                            <span class="algo-pkg-val" id="rowPkgVal_queue">—</span>
+                            <span class="algo-pkg-val" id="rowPkgVal_people_counting">—</span>
                             <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
                         </div>
-                        <span class="as-state" data-state="queue">未配置</span><span class="row-arrow">›</span>
                     </div>
                     <div class="algo-item">
-                        <div class="algo-ic" style="background:#e7f7f4;color:#0e9c8a">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg>
+                        <div class="algo-ic" style="background:#fff7e6;color:#b54708">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M8 10V6a4 4 0 1 1 8 0v4"/><path d="M3 16h18"/></svg>
                         </div>
-                        <div class="algo-txt"><div class="algo-name">区域统计<span class="sw-group"><button class="switch" data-algo="zone" onclick="toggleAlgo('zone')"><span class="knob"></span></button></span></div></div>
-                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'zone')">
+                        <div class="algo-txt"><div class="algo-name">排队预警<span class="sw-group"><button class="switch" data-algo="person_gather" onclick="toggleAlgo('person_gather')"><span class="knob"></span></button></span></div></div>
+                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'person_gather')">
                             <span class="algo-pkg-lbl">资源包</span>
-                            <span class="algo-pkg-val" id="rowPkgVal_zone">—</span>
+                            <span class="algo-pkg-val" id="rowPkgVal_person_gather">—</span>
                             <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
                         </div>
-                        <span class="as-state" data-state="zone">未配置</span><span class="row-arrow">›</span>
+                    </div>
+                    <div class="algo-item">
+                        <div class="algo-ic" style="background:#f3efff;color:#7c5cff">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s-8-7-8-13a8 8 0 1 1 16 0c0 6-8 13-8 13z"/><circle cx="12" cy="9" r="2.8"/></svg>
+                        </div>
+                        <div class="algo-txt"><div class="algo-name">重点区域防护<span class="sw-group"><button class="switch" data-algo="invade" onclick="toggleAlgo('invade')"><span class="knob"></span></button></span></div></div>
+                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'invade')">
+                            <span class="algo-pkg-lbl">资源包</span>
+                            <span class="algo-pkg-val" id="rowPkgVal_invade">—</span>
+                            <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                        </div>
                     </div>
                 </div>
             </div>
 
+            <!-- 环境事件智能（后续版本开放，沿用 2.4.0 规划口径） -->
             <div class="algo-group" data-group>
                 <div class="algo-group-head" onclick="toggleGroup(this)">
-                    <span class="chev">▾</span><span class="g-name">环境事件智能</span><span class="g-cap">物品遗留 / 人员走动 / 长时间徘徊 / 整洁检查 · 店内环境分析</span>
+                    <span class="chev">▸</span><span class="g-name">环境事件智能 <span class="algo-tag" style="background:#f5f5f5;color:#8c8c8c;font-size:11px;padding:1px 6px;border-radius:4px;margin-left:6px">后续版本</span></span><span class="g-cap">遗留检测 · 移动侦测 · 徘徊检测 · 整洁检测</span>
                 </div>
-                <div class="algo-group-body">
-                    <div class="algo-item">
-                        <div class="algo-ic" style="background:#fff4e6;color:#b45309">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 725a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M4 12h16"/></svg>
-                        </div>
-                        <div class="algo-txt"><div class="algo-name">遗留检测<span class="sw-group"><button class="switch" data-algo="left" onclick="toggleAlgo('left')"><span class="knob"></span></button></span></div></div>
-                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'left')">
-                            <span class="algo-pkg-lbl">资源包</span>
-                            <span class="algo-pkg-val" id="rowPkgVal_left">—</span>
-                            <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-                        </div>
-                        <span class="as-state" data-state="left">未配置</span><span class="row-arrow">›</span>
-                    </div>
-                    <div class="algo-item">
-                        <div class="algo-ic" style="background:#f3efff;color:#7c5cff">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="13" cy="5" r="2"/><path d="M12 9l-3 3 3 3 1 5"/><path d="M9 12l-4 1M13 12l4 2"/></svg>
-                        </div>
-                        <div class="algo-txt"><div class="algo-name">移动侦测<span class="sw-group"><button class="switch" data-algo="move" onclick="toggleAlgo('move')"><span class="knob"></span></button></span></div></div>
-                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'move')">
-                            <span class="algo-pkg-lbl">资源包</span>
-                            <span class="algo-pkg-val" id="rowPkgVal_move">—</span>
-                            <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-                        </div>
-                        <span class="as-state" data-state="move">未配置</span><span class="row-arrow">›</span>
-                    </div>
-                    <div class="algo-item">
-                        <div class="algo-ic" style="background:#e9f8ef;color:#15803d">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
-                        </div>
-                        <div class="algo-txt"><div class="algo-name">徘徊检测<span class="sw-group"><button class="switch" data-algo="wander" onclick="toggleAlgo('wander')"><span class="knob"></span></button></span></div></div>
-                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'wander')">
-                            <span class="algo-pkg-lbl">资源包</span>
-                            <span class="algo-pkg-val" id="rowPkgVal_wander">—</span>
-                            <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-                        </div>
-                        <span class="as-state" data-state="wander">未配置</span><span class="row-arrow">›</span>
-                    </div>
-                    <div class="algo-item">
-                        <div class="algo-ic" style="background:#fdeeec;color:#c2413a">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>
-                        </div>
-                        <div class="algo-txt"><div class="algo-name">整洁检测<span class="sw-group"><button class="switch" data-algo="clean" onclick="toggleAlgo('clean')"><span class="knob"></span></button></span></div></div>
-                        <div class="algo-pkg-cell" title="点击切换资源包" onclick="openRowPkg(event,'clean')">
-                            <span class="algo-pkg-lbl">资源包</span>
-                            <span class="algo-pkg-val" id="rowPkgVal_clean">—</span>
-                            <svg class="algo-pkg-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-                        </div>
-                        <span class="as-state" data-state="clean">未配置</span><span class="row-arrow">›</span>
-                    </div>
+                <div class="algo-group-body" style="display:none;padding:14px 0;text-align:center;color:#8c8c8c;font-size:13px">
+                    环境事件模块（遗留检测 / 移动侦测 / 徘徊检测 / 整洁检测）将在后续版本开放，敬请期待。
                 </div>
             </div>
             <div class="algo-empty" id="algoEmpty" style="display:none">当前资源包下暂无已绑定算法，可切换「全部」查看。</div>
             </div>
 
             <div class="algo-foot">
-                支持检测区域/检测线、生效时间、持续时长配置，保存后由系统后台自动下发。<br>
-                华为相机侧算法仍由系统后台自动对接。
+                开启算法后需完成规则配置：检测范围 / 生效时间 / 判定时长。<br>
+                未完成配置的算法仅保持开关状态，不会上报数据。
             </div>
         </div>
         <div class="drawer-foot" id="algoFoot">
@@ -1033,7 +793,7 @@
                 <span class="pf-label req">经营许可证号</span>
                 <div class="pf-ctrl">
                     <input class="pf-ipt" id="marketLicense" placeholder="请输入经营许可证号" autocomplete="off" oninput="sanitizeLicense(this)" onpaste="pasteLicense(event)">
-                    <button class="btn pf-verify" id="market2erifyBtn" onclick="verifyLicense()">校 验</button>
+                    <button class="btn pf-verify" id="marketVerifyBtn" onclick="verifyLicense()">校 验</button>
                 </div>
             </div>
             <div class="pf-row"><span class="pf-label">企业名称</span><div class="pf-ctrl"><input class="pf-ipt" id="marketEnt" placeholder="校验回填，不可修改填写" disabled></div></div>
@@ -1047,7 +807,7 @@
 </div>
 
 <!-- 美团绑定 / 美团解绑 -->
-<div class="push-mask" id="meituanMask" data-page-float onclick="closeMeituanDialog(event)">
+<div class="push-mask" id="meituanMask" onclick="closeMeituanDialog(event)">
     <div class="push-card" onclick="event.stopPropagation()">
         <div class="push-head"><span id="meituanTitle">美团绑定</span><span class="mb-close" onclick="closeMeituanDialog(null)">×</span></div>
         <div class="push-body">
@@ -1060,7 +820,7 @@
 </div>
 
 <!-- 淘宝绑定 / 淘宝解绑 -->
-<div class="push-mask" id="taobaoMask" data-page-float onclick="closeTaobaoDialog(event)">
+<div class="push-mask" id="taobaoMask" onclick="closeTaobaoDialog(event)">
     <div class="push-card" onclick="event.stopPropagation()">
         <div class="push-head"><span id="taobaoTitle">淘宝绑定</span><span class="mb-close" onclick="closeTaobaoDialog(null)">×</span></div>
         <div class="push-body">
@@ -1073,37 +833,9 @@
     </div>
 </div>
 
-<!-- AI 规则保存确认弹窗 -->
-<div class="ai-mask" id="aiConfirm" data-page-float>
-    <div class="ai-dlg">
-        <div class="ai-dlg-hd">
-            <span class="t">确认保存规则</span>
-            <button class="x" onclick="aiCloseConfirm()">×</button>
-        </div>
-        <div class="ai-dlg-bd">
-            <div class="ai-dlg-s" id="aiDlgSentence"></div>
-            <div class="ai-dlg-row">
-                <span>资源包</span>
-                <span id="aiDlgPkg" style="color:#1d2129;font-weight:500"></span>
-            </div>
-            <div class="ai-dlg-row">
-                <span>保存后立即生效</span>
-                <span class="as-state ok">已配置</span>
-            </div>
-            <p class="ai-dlg-tip">保存后按上述时间自动分析，告警会出现在「AI 告警」中，可在告警记录里查看截图与录像；规则由系统后台自动下发。</p>
-        </div>
-        <div class="ai-dlg-ft">
-            <button class="btn" onclick="aiCloseConfirm()">取 消</button>
-            <button class="btn primary" onclick="aiConfirmSave()">保存并启用</button>
-        </div>
-    </div>
-</div>
-
-
-
 <script src="../js/site.js"></script>
-<script src="../js/ui.js"></script>
-<script src="../js/shell.js"></script>
+<script src="../js/ui.js?v=20261119"></script>
+<script src="../js/shell.js?v=20261212"></script>
 <script>
     /* ===================== 设备数据（演示） ===================== */
     var devices = [
@@ -1119,8 +851,8 @@
 
     /* 一机一配：算法开关状态、推送绑定信息按摄像头存储在 devices 上 */
     devices.forEach(function (d) {
-        d.algo = d.algo || { queue: d.huawei, zone: d.huawei, left: false, move: false, wander: false, clean: false };
-        d.algoRules = d.algoRules || {};
+        /* V2.3.0 客流模块 3 个算法，key 使用后端 algorithm_code */
+        d.algo = d.algo || { people_counting: d.huawei, person_gather: d.huawei, invade: d.huawei };
         d.creditCode = d.creditCode || '91430103MA4L1234X9';
         d.meituanDeviceName = d.meituanDeviceName || d.name;
         d.meituanResource = d.meituanResource || 'pushA';
@@ -1128,9 +860,23 @@
         d.taobaoResource = d.taobaoResource || 'pushA';
         d.shopId = d.shopId || '';
         d.devicePoint = d.devicePoint || '0';
+        /* 设备默认资源包（演示：首个设备预置客流包，用于算法所属资源包初值推导） */
+        d.aiPkg = d.aiPkg || (d.huawei ? 'pkg_flow' : '');
+        /* 各算法所属资源包：未单独指定时按设备资源包推导 */
+        d.algoPkg = d.algoPkg || {};
     });
 
-    var ALGO_NAMES = { queue: '排队超时', zone: '区域统计', left: '遗留检测', move: '移动侦测', wander: '徘徊检测', clean: '整洁检测' };
+    /* V2.3.0 客流模块算法名，key 必须和后端 algorithm_code 一致 */
+    var ALGO_NAMES = { people_counting: '客流统计', person_gather: '排队预警', invade: '重点区域防护' };
+
+    /* AI 算法资源包（演示数据）：算法按资源包下发，可在算法行内切换所属资源包 */
+    var AI_PACKAGES = [
+        { id: 'pkg_flow', no: 'AI202610200000002001', name: '商企AI客流包-2026', avail: '2/5', start: '2026-10-20 00:00:00', end: '2027-10-19 23:59:59', algos: ['people_counting', 'person_gather', 'invade'] },
+        { id: 'pkg_base', no: 'AI202609300000002002', name: '商企AI基础包-2026', avail: '1/2', start: '2026-09-30 00:00:00', end: '2027-09-29 23:59:59', algos: ['people_counting'] }
+    ];
+    var pkgFilter = '';        /* 资源包筛选：'' = 全部 */
+    var draftAlgoPkg = {};     /* 抽屉内各算法当前所属资源包 */
+    var rowPkgKey = null;      /* 行内资源包切换：当前算法 key */
     var currentRegion = '湖南省/长沙市/天心区';
     var scopePrefix = '';   /* 地市管理员数据范围：只返回属地市设备 */
     var editingDevice = null;
@@ -1141,48 +887,18 @@
     var adminPolling = false; /* 管理员轮巡开关 */
     var curRole = 'admin';    /* 当前角色：admin | city | ent */
 
-    /* ===================== 角色切换 ===================== */
+    /* ===================== 角色视图切换（平台 / 企业 / 总部） ===================== */
     function setRole(role) {
         var isEnt = role === 'ent';
-        var isCity = role === 'city';
         var isSup = role === 'sup';
         curRole = role;
-        /* 地市管理员不支持查看画面：隐藏列表/宫格切换，固定列表视图 */
-        document.getElementById('adminViewSeg').style.display = isCity ? 'none' : '';
-        document.getElementById('adminGridSeg').style.display = isCity ? 'none' : '';
-        document.getElementById('adminSaveCfg').style.display = isCity ? 'none' : '';
-        document.getElementById('adminSaveSep').style.display = isCity ? 'none' : '';
-        if (isCity) adminView = 'list';
+        document.body.classList.toggle('role-readonly', isSup);
         document.getElementById('adminView').style.display = (isEnt || isSup) ? 'none' : 'grid';
         document.getElementById('entView').style.display = isEnt ? 'grid' : 'none';
         document.getElementById('supView').style.display = isSup ? 'grid' : 'none';
         adminPlaying = null;
         stopPlayerClock();
         document.getElementById('adminPlayerBox').style.display = 'none';
-        document.getElementById('orgTree').style.display = isCity ? 'none' : '';
-        document.getElementById('cityTree').style.display = isCity ? '' : 'none';
-        document.querySelector('.aside-head .t').textContent = isCity ? '属地市组织' : '组织列表';
-        if (isCity) {
-            scopePrefix = '湖南省/长沙市';
-            currentRegion = '';
-            document.querySelectorAll('#cityTree .tnode').forEach(function (n, i) { n.classList.toggle('active', i === 0); });
-            document.getElementById('cityAllCnt').textContent = devices.filter(function (d) { return d.org.indexOf(scopePrefix) === 0; }).length;
-        } else if (!isEnt) {
-            scopePrefix = '';
-            currentRegion = '湖南省/长沙市/天心区';
-            document.querySelectorAll('#orgTree .tnode').forEach(function (n) {
-                n.classList.toggle('active', n.getAttribute('data-region') === currentRegion);
-            });
-        }
-        if (isEnt) {
-            currentEntDeviceId = null;
-            currentEntDevice = null;
-            entView = 'grid';
-            document.querySelectorAll('#viewSeg .seg').forEach(function (s) { s.classList.toggle('on', s.getAttribute('data-view') === 'grid'); });
-            renderEntBody();
-        } else {
-            stopPlayerClock();
-        }
         if (isSup) {
             stopSupPoll();
             refreshSupScope();
@@ -1191,11 +907,20 @@
             supSingle = null;
             supPage = 1;
             document.getElementById('supSearch').value = '';
+            document.body.classList.add('role-readonly');
             fillSupFilterOptions();
             renderSupTree();
             renderSupBody();
+        } else if (isEnt) {
+            currentEntDeviceId = null;
+            currentEntDevice = null;
+            entView = 'grid';
+            document.querySelectorAll('#viewSeg .seg').forEach(function (s) { s.classList.toggle('on', s.getAttribute('data-view') === 'grid'); });
+            renderEntBody();
+        } else {
+            stopPlayerClock();
+            renderAdminTable();
         }
-        if (!isEnt) renderAdminTable();
         fitVideoArea();
     }
     document.getElementById('adminViewSeg').addEventListener('click', function (e) {
@@ -1365,7 +1090,7 @@
             var on = d.status === '在线';
             return '<div class="vtile' + (on ? '' : ' off') + '" onclick="' + (on ? 'playAdmin(\'' + d.id + '\')' : '') + '">' +
                 (on ? '' : '设备离线') +
-                '<span class="live">' + (on ? '● LI2E' : '离线') + '</span>' +
+                '<span class="live">' + (on ? '● LIVE' : '离线') + '</span>' +
                 '<span class="cap">' + d.name + '</span>' +
                 '</div>';
         });
@@ -1456,6 +1181,7 @@
             '<span style="flex:1"></span>' +
             '<button class="btn" onclick="openAlgo(\'' + d.id + '\')">算法配置</button>' +
             '<button class="btn" onclick="openQr(\'' + d.id + '\')">设备二维码</button>' +
+            '<button class="btn" style="color:#e5484d" onclick="deleteDevice(\'' + d.id + '\')">删 除</button>' +
             '<button class="btn primary" onclick="closeDeviceDetail(null)">关 闭</button>';
         document.getElementById('devMask').classList.add('show');
     }
@@ -1471,7 +1197,7 @@
     /* ===================== 平台推送（美团 / 市监局 / 淘宝闪购） ===================== */
     var pushMenuDeviceId = null;
     var marketCtx = null;
-    var market2erified = false;
+    var marketVerified = false;
     var meituanCtx = null;
     var taobaoCtx = null;
 
@@ -1566,8 +1292,8 @@
         ['marketPerson', 'marketLink', 'marketResource', 'marketLicense'].forEach(function (fid) {
             document.getElementById(fid).disabled = ro;
         });
-        document.getElementById('market2erifyBtn').style.display = ro ? 'none' : '';
-        market2erified = ro;
+        document.getElementById('marketVerifyBtn').style.display = ro ? 'none' : '';
+        marketVerified = ro;
         document.getElementById('marketFoot').innerHTML = ro
             ? '<button class="btn" onclick="unbindMarket()">解除绑定</button>'
             : '<button class="btn" onclick="closeMarketDialog(null)">取 消</button><button class="btn primary" onclick="submitMarket()">立即绑定</button>';
@@ -1582,7 +1308,7 @@
         var clean = String(el.value || '').replace(/\s/g, '').replace(/[^\d]/g, '');
         if (el.value !== clean) el.value = clean;
         if (marketCtx && !marketCtx.detail) {
-            market2erified = false;
+            marketVerified = false;
             document.getElementById('marketEnt').value = '';
             document.getElementById('marketCredit').value = '';
         }
@@ -1600,14 +1326,14 @@
         if (!lic.value) { __pcToast('请输入经营许可证号', 'warn'); return; }
         document.getElementById('marketEnt').value = '长沙果多美餐饮有限公司';
         document.getElementById('marketCredit').value = '91430103MA4L1234X9';
-        market2erified = true;
+        marketVerified = true;
         __pcToast('校验成功');
     }
     function submitMarket() {
         if (!marketCtx) return;
         var licenseNo = document.getElementById('marketLicense').value;
         if (!licenseNo) { __pcToast('请输入经营许可证号', 'warn'); return; }
-        if (!market2erified) { __pcToast('请先校验经营许可证号', 'warn'); return; }
+        if (!marketVerified) { __pcToast('请先校验经营许可证号', 'warn'); return; }
         var person = document.getElementById('marketPerson').value.trim();
         if (!person) { __pcToast('请输入负责人姓名', 'warn'); return; }
         var monitorLink = document.getElementById('marketLink').value;
@@ -1746,7 +1472,7 @@
         }
         return null;
     }
-    /* 删除设备：平台 / 地市 / 企业可用，总部只读（入口不渲染） */
+    /* 删除设备：平台 / 地市 / 企业可用 */
     function deleteDevice(id) {
         var d = findDevice(id);
         if (!d) return;
@@ -1756,10 +1482,11 @@
                 g.devices = g.devices.filter(function (x) { return x.id !== id; });
             });
             if (adminPlaying === id) adminPlaying = null;
-            if (currentEntDeviceId === id) { currentEntDeviceId = null; currentEntDevice = null; }
+            if (currentEntDeviceId === id) currentEntDeviceId = null;
             renderAdminTable(true);
             renderEntTree();
             renderEntBody();
+            document.getElementById('devMask').classList.remove('show');
             __pcToast('已删除设备：' + d.name, 'success');
         });
     }
@@ -1801,17 +1528,6 @@
     }
 
     /* ===================== 单摄像头算法配置（抽屉） ===================== */
-    /* AI 算法资源包（演示数据）：算法按资源包下发，未选包 / 包外算法不可配置 */
-    var AI_PACKAGES = [
-        { id: '商企标准包-2026', no: 'AI202610200000002001', name: '商企标准包-2026', avail: '2/5', start: '2026-10-20 00:00:00', end: '2027-10-19 23:59:59', algos: ['queue', 'zone', 'left', 'move'] },
-        { id: '商企增强包-2026', no: 'AI202609300000002002', name: '商企增强包-2026', avail: '1/2', start: '2026-09-30 00:00:00', end: '2027-09-29 23:59:59', algos: ['queue', 'zone', 'left', 'move', 'wander', 'clean'] }
-    ];
-    var draftAlgoPkg = {};   /* 每个算法当前归属的资源包 */
-    var pkgFilter = '';      /* 资源包筛选：'' 表示全部 */
-    var rowPkgKey = null;
-    var algoToastTimer = null;
-
-    /* ===== 算法配置抽屉 ===== */
     function pkgById(id) {
         return AI_PACKAGES.filter(function (p) { return p.id === id; })[0] || null;
     }
@@ -1835,12 +1551,14 @@
         renderDraftAlgo();
         document.getElementById('algoMask').classList.add('show');
     }
-    /* 算法默认资源包：沿用设备已记录的资源包（需包含该算法），否则取第一个支持该算法的包 */
+    /* 算法默认资源包：沿用设备资源包（需包含该算法），否则取第一个支持该算法的包 */
     function defaultPkgFor(key) {
+        var p = editingDevice && pkgById(editingDevice.aiPkg);
+        if (p && p.algos.indexOf(key) > -1) return p.id;
         var cand = AI_PACKAGES.filter(function (x) { return x.algos.indexOf(key) > -1; })[0];
         return cand ? cand.id : '';
     }
-    /* 资源包筛选：触发器文案（默认全部；选中具体包时显示当前已绑定到该包的算法数） */
+    /* 资源包筛选：触发器文案（默认全部；显示当前已绑定到该包的算法数） */
     function boundCount(pid) {
         return Object.keys(draftAlgoPkg).filter(function (k) { return draftAlgoPkg[k] === pid; }).length;
     }
@@ -1920,6 +1638,7 @@
         var fpkg = pkgById(pkgFilter);
         var keys = Object.keys(ALGO_NAMES);
         var groups = document.getElementById('algoGroups');
+        groups.classList.remove('locked');
         /* 筛选口径 = 算法当前所属资源包，切包后不再归属即移出当前筛选 */
         var shown = keys.filter(function (k) { return !fpkg || draftAlgoPkg[k] === pkgFilter; });
         var hint = document.getElementById('algoPkgHint');
@@ -1934,7 +1653,6 @@
             var item = sw.closest('.algo-item');
             if (!item) return;
             item.classList.remove('locked');
-            item.removeAttribute('title');
             var tag = item.querySelector('.algo-lock');
             if (tag) tag.remove();
             item.style.display = (!fpkg || draftAlgoPkg[k] === pkgFilter) ? '' : 'none';
@@ -1952,7 +1670,8 @@
         if (empty) empty.style.display = (fpkg && !shown.length) ? '' : 'none';
         renderPkgText();
     }
-    /* 抽屉内局部轻提示 */
+    /* 开关即确认：直接保存到设备 */
+    var algoToastTimer = null;
     function algoToast(text) {
         var el = document.getElementById('algoToast');
         if (!el) return;
@@ -1961,7 +1680,6 @@
         clearTimeout(algoToastTimer);
         algoToastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
     }
-    /* 开关即保存：直接写入设备 */
     function toggleAlgo(key) {
         draftAlgo[key] = !draftAlgo[key];
         persistAlgoDraft();
@@ -2031,527 +1749,6 @@
     function toggleGroup(head) {
         head.parentElement.classList.toggle('closed');
     }
-
-    /* ===================== AI 规则配置（抽屉内二级详情，移植自 V2.3.1） ===================== */
-    (function () {
-        var W = ['一', '二', '三', '四', '五', '六', '日'];
-        var IC_CLOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>';
-
-        /* 2.4.0 六个算法 → 2.3.1 规则形态：
-           polygon 多边形检测区域 / line 检测线（2 点）/ fullOnly 整画面不可绘制 / dur 0 表示无持续时长 */
-        var META = {
-            queue: { name: '排队超时', cap: '排队长度统计 · 人员分析报表', shape: 'polygon', dur: 5, durLabel: '持续时长',
-                rule: function (a, d, t) { return '当 <b>' + a + '</b> 内排队超过 <b>' + d + ' 分钟</b>，在 <b>' + t + '</b> 提醒我'; } },
-            zone: { name: '区域统计', cap: '客流统计（检测线） · 客流分析报表', shape: 'line', dur: 0, mustDraw: true,
-                rule: function (a, d, t) { return '统计 <b>' + a + '</b> 的进出客流，时间范围 <b>' + t + '</b>'; } },
-            left: { name: '遗留检测', cap: '物品滞留上报 · 店内环境分析', shape: 'polygon', dur: 10, durLabel: '滞留时长',
-                rule: function (a, d, t) { return '当 <b>' + a + '</b> 内物品滞留超过 <b>' + d + ' 分钟</b>，在 <b>' + t + '</b> 提醒我'; } },
-            move: { name: '移动侦测', cap: '非营业时段移动 · 店内环境分析', shape: 'polygon', dur: 0, fullOnly: true,
-                rule: function (a, d, t) { return '在 <b>' + t + '</b> 检测画面移动并提醒我'; } },
-            wander: { name: '徘徊检测', cap: '区域内长时间停留 · 店内环境分析', shape: 'polygon', dur: 3, durLabel: '停留时长',
-                rule: function (a, d, t) { return '当有人在 <b>' + a + '</b> 内停留超过 <b>' + d + ' 分钟</b>，在 <b>' + t + '</b> 提醒我'; } },
-            clean: { name: '整洁检测', cap: '桌面/地面整洁度 · 店内环境分析', shape: 'polygon', dur: 0,
-                rule: function (a, d, t) { return '在 <b>' + t + '</b> 检查 <b>' + a + '</b> 的整洁度'; } }
-        };
-
-        var curKey = null;
-        var drawing = false, snapPts = [], dirty = false;
-
-        function $(s) { return document.querySelector(s); }
-        function pad(n) { return (n < 10 ? '0' : '') + n; }
-
-        function seedCfg(key) {
-            var c = { configured: false, area: 'full', pts: [], dur: META[key].dur || 5,
-                mode: 'business', biz: { s: 9, e: 18 }, days: [1, 2, 3, 4, 5], ranges: {}, activeDay: 1,
-                rangesTouched: false };
-            [1, 2, 3, 4, 5].forEach(function (d) { c.ranges[d] = [[9, 18]]; });
-            c.ranges[6] = []; c.ranges[7] = [];
-            if (META[key].mustDraw) c.area = 'custom';
-            return c;
-        }
-        /* 规则按设备存放：editingDevice.algoRules[key] */
-        function cfgFor(key) {
-            if (!editingDevice) return seedCfg(key);
-            if (!editingDevice.algoRules) editingDevice.algoRules = {};
-            if (!editingDevice.algoRules[key]) editingDevice.algoRules[key] = seedCfg(key);
-            return editingDevice.algoRules[key];
-        }
-        function cfg() { return cfgFor(curKey); }
-
-        /* ---------- 文案 ---------- */
-        function areaText(c) {
-            if (c.area === 'full') return '整个画面';
-            return META[curKey].shape === 'line' ? '检测线' : '指定区域';
-        }
-        function rangeText(list) {
-            if (!list || !list.length) return '未设置';
-            return list.map(function (r) { return pad(r[0]) + ':00–' + pad(r[1]) + ':00'; }).join('、');
-        }
-        function weekdayText(days) {
-            var arr = days.slice().sort(function (a, b) { return a - b; });
-            if (!arr.length) return '未选择日期';
-            if (arr.length === 7) return '每天';
-            var segs = [], s = arr[0], p = arr[0];
-            for (var i = 1; i < arr.length; i++) {
-                if (arr[i] === p + 1) p = arr[i];
-                else { segs.push([s, p]); s = p = arr[i]; }
-            }
-            segs.push([s, p]);
-            return segs.map(function (g) {
-                if (g[0] === g[1]) return '周' + W[g[0] - 1];
-                if (g[1] === g[0] + 1) return '周' + W[g[0] - 1] + '、周' + W[g[1] - 1];
-                return '周' + W[g[0] - 1] + '至周' + W[g[1] - 1];
-            }).join('、');
-        }
-        function weekHours(c) {
-            if (c.mode === 'all') return 168;
-            if (c.mode === 'business') return (c.biz.e - c.biz.s) * 7;
-            var h = 0;
-            c.days.forEach(function (d) { (c.ranges[d] || []).forEach(function (r) { h += r[1] - r[0]; }); });
-            return h;
-        }
-        function timeText(c) {
-            if (c.mode === 'all') return '每天 全天';
-            if (c.mode === 'business') return '每天 ' + pad(c.biz.s) + ':00–' + pad(c.biz.e) + ':00';
-            var groups = [];
-            c.days.slice().sort(function (a, b) { return a - b; }).forEach(function (d) {
-                var rs = c.ranges[d] || [];
-                var sig = rs.map(function (r) { return r.join('-'); }).join(',');
-                for (var i = 0; i < groups.length; i++) {
-                    if (groups[i].sig === sig) { groups[i].days.push(d); return; }
-                }
-                groups.push({ sig: sig, days: [d], rs: rs });
-            });
-            if (!groups.length) return '未设置';
-            if (groups.length === 1) return weekdayText(groups[0].days) + ' ' + rangeText(groups[0].rs);
-            return groups.map(function (g) { return weekdayText(g.days) + ' ' + rangeText(g.rs); }).join('；');
-        }
-        function sentence(c) {
-            return META[curKey].rule(areaText(c), c.dur, timeText(c));
-        }
-
-        /* ---------- 列表状态 ---------- */
-        function renderStates() {
-            if (!editingDevice) return;
-            Array.prototype.forEach.call(document.querySelectorAll('#algoBody .algo-item'), function (item) {
-                var sw = item.querySelector('[data-algo]');
-                if (!sw) return;
-                var key = sw.getAttribute('data-algo');
-                if (!META[key]) return;
-                item.setAttribute('data-open', key);
-                item.setAttribute('title', '点击配置「' + ALGO_NAMES[key] + '」');
-                var c = cfgFor(key);
-                var st = item.querySelector('.as-state');
-                if (!st) return;
-                st.classList.toggle('ok', !!c.configured);
-                st.textContent = c.configured ? '已配置' : '未配置';
-            });
-        }
-
-        /* ---------- 编辑器 ---------- */
-        function openEditor(key) {
-            if (!META[key] || !editingDevice) return;
-            var pkg = pkgById(draftAlgoPkg[key]);
-            if (!pkg) { __pcToast('请先为「' + ALGO_NAMES[key] + '」选择资源包', 'warn'); return; }
-            if (pkg.algos.indexOf(key) < 0) { __pcToast('当前资源包未包含「' + ALGO_NAMES[key] + '」，请更换资源包', 'warn'); return; }
-            closePkgDrop();
-            curKey = key;
-            drawing = false;
-            dirty = false;
-            var dr = document.querySelector('#algoMask .drawer');
-            if (dr) dr.classList.add('show-detail');
-            renderEditor();
-        }
-        function closeEditor() {
-            var dr = document.querySelector('#algoMask .drawer');
-            if (dr) dr.classList.remove('show-detail');
-            curKey = null;
-            drawing = false;
-            dirty = false;
-        }
-
-        function renderEditor() {
-            var m = META[curKey], c = cfg();
-            var enabled = !!draftAlgo[curKey];
-            $('#algoEditor').innerHTML =
-                '<div class="det">' +
-                '<div class="det-hd"><button class="back-btn" data-ea="closeDetail">‹ 返回</button>' +
-                '<span class="det-name">' + m.name + '</span>' +
-                '<span class="det-tag ' + (c.configured ? '' : 'none') + '">' + (c.configured ? (enabled ? '已启用' : '已停用') : '未配置') + '</span>' +
-                '<span class="det-cap">' + m.cap + '</span></div>' +
-                '<div class="det-body">' + areaBlock(c, m) + timeBlock(c) + durBlock(c, m) +
-                '<div class="det-rule">' + sentence(c) + '</div></div>' +
-                '<div class="det-ft">' +
-                '<button class="btn" data-ea="closeDetail">取 消</button>' +
-                '<button class="btn primary" data-ea="save">保存并启用</button></div>' +
-                '</div>';
-            initCanvas();
-        }
-
-        function areaBlock(c, m) {
-            if (m.fullOnly) {
-                return '<div class="sec-row">' +
-                    '<div class="sec-l">检测范围<span class="sec-note">整个画面</span></div>' +
-                    '<div class="sec-c"><div class="sec-desc">移动侦测覆盖整个画面，无需绘制检测区域。</div></div></div>';
-            }
-            var isLine = m.shape === 'line';
-            var must = !!m.mustDraw;
-            var max = isLine ? 2 : 10;
-            var seg = must ? '' :
-                '<div class="seg-ctl">' +
-                '<button class="' + (c.area === 'full' ? 'sel' : '') + '" data-ea="area" data-v="full">整个画面</button>' +
-                '<button class="' + (c.area === 'custom' ? 'sel' : '') + '" data-ea="area" data-v="custom">自定义区域</button>' +
-                '</div>';
-            var note = must
-                ? (c.pts.length ? '已绘制' : '点击两点连线')
-                : (c.area === 'custom' ? (drawing ? '依次点击取点' : '已框选') : '整个画面');
-            return '<div class="sec-row">' +
-                '<div class="sec-l">' + (isLine ? '检测线' : '检测范围') + '<span class="sec-note">' + note + '</span></div>' +
-                '<div class="sec-c">' + seg +
-                '<div class="ai-stage" id="aiStage"><div class="ai-cam"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>' +
-                '<canvas id="aiCv"></canvas>' +
-                (c.area === 'custom' && drawing ? '<div class="ai-count">' + c.pts.length + '/' + max + '</div>' : '') +
-                (c.area === 'custom' && !c.pts.length && !drawing
-                    ? '<div class="ai-center"><button class="btn primary" data-ea="startDraw" style="height:36px;padding:0 22px;font-size:13px">开始绘制</button></div>' : '') +
-                (drawing ? '<div class="ai-tools"><button data-ea="undo"' + (c.pts.length ? '' : ' disabled') + '>撤销上一点</button><span class="sep"></span>' +
-                    '<button data-ea="finish">完成绘制</button><span class="sep"></span><button data-ea="cancelDraw">取消</button></div>' : '') +
-                '</div>' +
-                '</div></div>';
-        }
-
-        function timeBlock(c) {
-            var html = '<div class="sec-row">' +
-                '<div class="sec-l">生效时间<span class="sec-sum">整体：<b>' + overallText(c) + '</b></span></div>' +
-                '<div class="sec-c">' +
-                '<div class="seg-ctl">' +
-                '<button class="' + (c.mode === 'business' ? 'sel' : '') + '" data-ea="mode" data-m="business">营业时间</button>' +
-                '<button class="' + (c.mode === 'all' ? 'sel' : '') + '" data-ea="mode" data-m="all">全天</button>' +
-                '<button class="' + (c.mode === 'custom' ? 'sel' : '') + '" data-ea="mode" data-m="custom">自定义</button>' +
-                '</div>';
-
-            if (c.mode === 'business') {
-                html += '<div class="time-line">' + hourSel('bizS', c.biz.s, 0, 23) +
-                    '<span class="dash">–</span>' + hourSel('bizE', c.biz.e, 1, 24) +
-                    '<span class="note">每天</span></div>';
-            }
-            if (c.mode === 'all') {
-                html += '<div class="time-line"><span class="note">每天 00:00–24:00 不间断分析</span></div>';
-            }
-            if (c.mode === 'custom') {
-                html += weekStrip(c, false) + editBox(c);
-            } else {
-                html += weekStrip(c, true);
-            }
-            return html + '</div></div>';
-        }
-
-        /* 周历：7 张日历卡片，每张含 24 小时刻度条与该天时段 */
-        function weekStrip(c, ro) {
-            var cols = [1, 2, 3, 4, 5, 6, 7].map(function (d) {
-                var on = ro ? true : c.days.indexOf(d) >= 0;
-                var cur = !ro && on && c.activeDay === d;
-                var rs = ro
-                    ? (c.mode === 'all' ? [[0, 24]] : [[c.biz.s, c.biz.e]])
-                    : (c.ranges[d] || []);
-                var txt;
-                if (!on || !rs.length) txt = '未设置';
-                else if (rs.length === 1) txt = pad(rs[0][0]) + ':00–' + pad(rs[0][1]) + ':00';
-                else txt = rs.length + ' 个时段';
-                var track = '<div class="track">' + rs.map(function (r) {
-                    return '<i style="left:' + (r[0] / 24 * 100) + '%;width:' + ((r[1] - r[0]) / 24 * 100) + '%"></i>';
-                }).join('') + '</div>';
-                var attr = ro ? '' : ' data-ea="day" data-d="' + d + '"';
-                return '<div class="wcol' + (ro ? ' ro' : '') + (on && rs.length ? ' on' : '') + (cur ? ' cur' : '') + '"' + attr + '>' +
-                    '<div class="wd">周' + W[d - 1] + '</div>' + track + '<span class="t">' + txt + '</span></div>';
-            }).join('');
-            return '<div class="week' + (ro ? ' ro' : '') + '">' + cols + '</div>';
-        }
-
-        /* 当前编辑日的时间段编辑区 */
-        function editBox(c) {
-            var rs = c.ranges[c.activeDay] || [];
-            var rows = rs.length ? '<div class="tseg-list">' + rs.map(function (r, i) {
-                return '<span class="tseg">' +
-                    '<span class="tr-ic">' + IC_CLOCK + '</span>' +
-                    hourSel('rs' + i, r[0], 0, 23) +
-                    '<span class="tr-dash">-</span>' +
-                    hourSel('re' + i, r[1], 1, 24) +
-                    '<button class="del" data-ea="delRange" data-i="' + i + '" title="删除该时段">✕</button></span>';
-            }).join('') + '</div>' : '<div class="rng-row rng-empty"><span class="empty">' +
-                (c.days.length ? '这一天还没有时段' : '先点击上方日期选择生效的天') + '</span></div>';
-            return '<div class="edit-box">' +
-                '<div class="edit-hd"><span>正在编辑 周' + W[c.activeDay - 1] + '</span>' +
-                '<span class="hd-acts">' +
-                '<button class="ai-link" data-ea="copyPrev">沿用前一日</button>' +
-                '<span class="hd-sep"></span>' +
-                '<button class="ai-link" data-ea="copyAll">同步至其他生效日</button>' +
-                '<span class="hd-sep"></span>' +
-                '<button class="ai-link" data-ea="clearDay">清空当日</button>' +
-                '</span></div>' +
-                rows +
-                '<button class="add-range" data-ea="addRange">+ 添加时段</button>' +
-                '</div>';
-        }
-
-        function overallText(c) {
-            if (c.mode === 'all') return '每天 00:00–24:00 · 每周 168 小时';
-            if (c.mode === 'business') return '每天 ' + pad(c.biz.s) + ':00–' + pad(c.biz.e) + ':00 · 每周 ' + weekHours(c) + ' 小时';
-            return weekdayText(c.days) + ' · 每周 ' + weekHours(c) + ' 小时';
-        }
-
-        function durBlock(c, m) {
-            if (!m.dur) return '';
-            return '<div class="sec-row">' +
-                '<div class="sec-l">' + m.durLabel + '</div>' +
-                '<div class="sec-c"><div class="ai-chips">' +
-                [3, 5, 10].map(function (v) {
-                    return '<button class="ai-chip ' + (c.dur === v ? 'sel' : '') + '" data-ea="dur" data-v="' + v + '">' + v + ' 分钟</button>';
-                }).join('') +
-                '<input class="ai-num" id="aiDur" type="number" min="1" max="60" value="' + c.dur + '"/>' +
-                '<span style="font-size:12px;color:#99a0ab">分钟</span>' +
-                '</div></div></div>';
-        }
-
-        function hourSel(id, val, min, max) {
-            var o = '';
-            for (var h = min; h <= max; h++) o += '<option value="' + h + '"' + (h === val ? ' selected' : '') + '>' + pad(h) + ':00</option>';
-            return '<select class="ai-sel" data-ai-sel="' + id + '">' + o + '</select>';
-        }
-
-        /* ---------- 画布 ---------- */
-        function initCanvas() {
-            var stage = document.querySelector('#aiStage'), cv = document.querySelector('#aiCv');
-            if (!stage || !cv) return;
-            var w = stage.clientWidth, h = stage.clientHeight, dpr = window.devicePixelRatio || 1;
-            cv.width = w * dpr; cv.height = h * dpr;
-            cv.style.width = w + 'px'; cv.style.height = h + 'px';
-            var ctx = cv.getContext('2d');
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            drawPts(ctx, w, h);
-            cv.addEventListener('click', function (e) {
-                if (!drawing) return;
-                var c = cfg(), max = META[curKey].shape === 'line' ? 2 : 10;
-                if (c.pts.length >= max) return;
-                var r = cv.getBoundingClientRect();
-                c.pts.push([+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4)]);
-                if (META[curKey].shape === 'line' && c.pts.length === 2) drawing = false;
-                renderEditor();
-            });
-            cv.addEventListener('dblclick', function () { if (drawing) finishDraw(); });
-        }
-        function drawPts(ctx, w, h) {
-            var c = cfg(), pts = c.pts;
-            if (c.area === 'full') {
-                ctx.setLineDash([6, 4]);
-                ctx.strokeStyle = 'rgba(45,104,246,.45)';
-                ctx.lineWidth = 1.5;
-                ctx.strokeRect(w * .02, h * .03, w * .96, h * .94);
-                ctx.setLineDash([]);
-                return;
-            }
-            if (!pts.length) return;
-            var P = pts.map(function (p) { return [p[0] * w, p[1] * h]; });
-            var isLine = META[curKey].shape === 'line';
-            if (isLine) {
-                ctx.strokeStyle = '#2d68f6'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-                if (P.length > 1) { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); ctx.lineTo(P[1][0], P[1][1]); ctx.stroke(); }
-            } else {
-                ctx.beginPath();
-                P.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
-                if (!drawing && P.length > 2) ctx.closePath();
-                ctx.strokeStyle = '#2d68f6'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
-                if (P.length > 2) { ctx.fillStyle = 'rgba(45,104,246,.16)'; ctx.fill(); }
-            }
-            P.forEach(function (p) {
-                ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);
-                ctx.fillStyle = '#fff'; ctx.fill();
-                ctx.lineWidth = 2.5; ctx.strokeStyle = '#2d68f6'; ctx.stroke();
-            });
-        }
-        function finishDraw() {
-            var min = META[curKey].shape === 'line' ? 2 : 3;
-            if (cfg().pts.length < min) { __pcToast('至少需要 ' + min + ' 个点', 'warn'); return; }
-            drawing = false;
-            renderEditor();
-        }
-
-        /* ---------- 交互 ---------- */
-        function onAiClick(e) {
-            if (e.target.closest && e.target.closest('.switch')) return;
-            if (e.target.closest && e.target.closest('.algo-pkg-cell')) return;
-            var openEl = e.target.closest && e.target.closest('[data-open]');
-            if (openEl) { e.stopPropagation(); openEditor(openEl.getAttribute('data-open')); return; }
-
-            var el = e.target.closest && e.target.closest('#algoEditor [data-ea]');
-            if (!el || !curKey) return;
-            var act = el.getAttribute('data-ea'), c = cfg();
-            if (act === 'closeDetail') {
-                if (dirty) {
-                    __pcConfirm('放弃修改？', '当前算法还有未保存的修改，返回列表后会丢失。', function () { closeEditor(); });
-                } else {
-                    closeEditor();
-                }
-                return;
-            }
-            if (act === 'save') { aiOpenConfirm(); return; }
-            dirty = true;
-            if (act === 'area') {
-                c.area = el.getAttribute('data-v');
-                drawing = false;
-                if (c.area === 'full') c.pts = [];
-                renderEditor(); return;
-            }
-            if (act === 'startDraw') { snapPts = c.pts.slice(); c.pts = []; drawing = true; renderEditor(); return; }
-            if (act === 'undo') { c.pts.pop(); renderEditor(); return; }
-            if (act === 'finish') { finishDraw(); return; }
-            if (act === 'cancelDraw') { c.pts = snapPts.slice(); drawing = false; renderEditor(); return; }
-            if (act === 'mode') {
-                var next = el.getAttribute('data-m');
-                if (next === 'custom' && !c.rangesTouched) {
-                    c.days = [];
-                    c.ranges = {};
-                    c.activeDay = 1;
-                }
-                c.mode = next;
-                renderEditor(); return;
-            }
-            if (act === 'dur') { c.dur = +el.getAttribute('data-v'); renderEditor(); return; }
-            if (act === 'day') {
-                var d = +el.getAttribute('data-d');
-                c.rangesTouched = true;
-                if (c.days.indexOf(d) >= 0) {
-                    if (c.activeDay === d) {
-                        c.days = c.days.filter(function (x) { return x !== d; });
-                        var rest = c.days.slice().sort(function (a, b) { return a - b; });
-                        c.activeDay = rest.length ? rest[0] : 1;
-                    } else c.activeDay = d;
-                } else {
-                    c.days.push(d);
-                    c.activeDay = d;
-                    /* 新选日期默认为空，由用户自行配置 */
-                    c.ranges[d] = [];
-                }
-                renderEditor(); return;
-            }
-            if (act === 'addRange') {
-                c.rangesTouched = true;
-                var list = (c.ranges[c.activeDay] || []).slice();
-                if (list.length) {
-                    var last = list[list.length - 1];
-                    list.push([Math.min(23, last[1] + 1), Math.min(24, last[1] + 3)]);
-                } else list.push([9, 18]);
-                c.ranges[c.activeDay] = list;
-                renderEditor(); return;
-            }
-            if (act === 'delRange') {
-                c.rangesTouched = true;
-                var l2 = (c.ranges[c.activeDay] || []).slice();
-                l2.splice(+el.getAttribute('data-i'), 1);
-                c.ranges[c.activeDay] = l2;
-                renderEditor(); return;
-            }
-            if (act === 'copyPrev') {
-                c.rangesTouched = true;
-                var prev = null;
-                c.days.forEach(function (x) {
-                    if (x < c.activeDay && (c.ranges[x] || []).length && (prev === null || x > prev)) prev = x;
-                });
-                if (prev === null) { __pcToast('前一个生效日尚未设置时段', 'warn'); return; }
-                c.ranges[c.activeDay] = c.ranges[prev].map(function (r) { return r.slice(); });
-                renderEditor();
-                __pcToast('已沿用周' + W[prev - 1] + '的时段');
-                return;
-            }
-            if (act === 'clearDay') {
-                c.rangesTouched = true;
-                if (!(c.ranges[c.activeDay] || []).length) { __pcToast('当日还没有时段', 'warn'); return; }
-                c.ranges[c.activeDay] = [];
-                renderEditor();
-                return;
-            }
-            if (act === 'copyAll') {
-                c.rangesTouched = true;
-                var src2 = c.ranges[c.activeDay] || [];
-                if (!src2.length) { __pcToast('请先为当日设置时段', 'warn'); return; }
-                c.days.forEach(function (d) { c.ranges[d] = src2.map(function (r) { return r.slice(); }); });
-                renderEditor();
-                __pcToast('已同步至 ' + c.days.length + ' 个生效日');
-                return;
-            }
-        }
-
-        document.getElementById('algoBody').addEventListener('click', onAiClick);
-        document.getElementById('algoEditor').addEventListener('click', onAiClick);
-
-        document.addEventListener('change', function (e) {
-            var sel = e.target.closest && e.target.closest('[data-ai-sel]');
-            if (!sel || !curKey) return;
-            var c = cfg(), id = sel.getAttribute('data-ai-sel'), v = +sel.value;
-            if (id === 'bizS') c.biz.s = Math.min(v, c.biz.e - 1);
-            else if (id === 'bizE') c.biz.e = Math.max(v, c.biz.s + 1);
-            else if (id.indexOf('rs') === 0) { c.ranges[c.activeDay][+id.slice(2)][0] = v; c.rangesTouched = true; }
-            else if (id.indexOf('re') === 0) { c.ranges[c.activeDay][+id.slice(2)][1] = v; c.rangesTouched = true; }
-            dirty = true;
-            renderEditor();
-        });
-
-        document.addEventListener('input', function (e) {
-            if (e.target.id !== 'aiDur' || !curKey) return;
-            var v = parseInt(e.target.value, 10);
-            if (isNaN(v)) return;
-            cfg().dur = Math.max(1, Math.min(60, v));
-            dirty = true;
-            var pv = document.querySelector('.det-rule');
-            if (pv) pv.innerHTML = sentence(cfg());
-        });
-
-        /* ---------- 确认保存 ---------- */
-        window.aiOpenConfirm = function () {
-            var c = cfg(), m = META[curKey];
-            if (!m.fullOnly && c.area === 'custom' && c.pts.length < (m.shape === 'line' ? 2 : 3)) {
-                __pcToast('请先完成' + (m.shape === 'line' ? '检测线' : '检测范围') + '绘制', 'warn'); return;
-            }
-            if (c.mode === 'custom' && (!c.days.length || weekHours(c) === 0)) {
-                __pcToast('请先设置生效时间', 'warn'); return;
-            }
-            $('#aiDlgSentence').innerHTML = sentence(c);
-            $('#aiDlgPkg').textContent = (pkgById(draftAlgoPkg[curKey]) || {}).name || '—';
-            $('#aiConfirm').classList.add('show');
-        };
-        window.aiCloseConfirm = function () { $('#aiConfirm').classList.remove('show'); };
-        window.aiConfirmSave = function () {
-            var key = curKey, c = cfg();
-            c.configured = true;
-            draftAlgo[key] = true;
-            persistAlgoDraft();
-            renderDraftAlgo();
-            $('#aiConfirm').classList.remove('show');
-            renderStates();
-            closeEditor();
-            __pcToast('「' + META[key].name + '」规则已保存并启用');
-        };
-
-        /* ---------- 包装原有抽屉逻辑（保持 2.4.0 既有开关/保存行为不变） ---------- */
-        var _openAlgo = window.openAlgo;
-        window.openAlgo = function (id) {
-            _openAlgo(id);
-            renderStates();
-        };
-        var _closeAlgo = window.closeAlgo;
-        window.closeAlgo = function (e) {
-            if (e && e.target !== e.currentTarget) return;
-            curKey = null; drawing = false; dirty = false;
-            closePkgDrop();
-            var dr = document.querySelector('#algoMask .drawer');
-            if (dr) dr.classList.remove('show-detail');
-            _closeAlgo(e);
-        };
-        var _toggleAlgo = window.toggleAlgo;
-        window.toggleAlgo = function (k) {
-            _toggleAlgo(k);
-            renderStates();
-        };
-    })();
 
     /* ===================== 二维码 ===================== */
     function openQr(id) {
@@ -2630,9 +1827,9 @@
         return audioOff[d.id] ? '打开音频' : '关闭音频';
     }
 
-    var ICON_MARKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.2-7.5 9.5-4.4-1.3-7.5-5.1-7.5-9.526z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg>';
+    var ICON_MARKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.2-7.5 9.5-4.4-1.3-7.5-5.1-7.5-9.5V6z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg>';
     var ICON_MEITUAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1.3 11H6.3z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>';
-    var ICON_TAOBAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16v11H4z"/><path d="M4 11h16"/><path d="M9 826h6v2"/></svg>';
+    var ICON_TAOBAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16v11H4z"/><path d="M4 11h16"/><path d="M9 8V6h6v2"/></svg>';
     var ICON_PUSH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12l16-8-6 16-4-6z"/><path d="M10 14l4-4"/></svg>';
 
     function entFilterMatch(d) {
@@ -2726,7 +1923,7 @@
         var tiles = list2.map(function (d, i) {
             return '<div class="vtile' + (d.online ? '' : ' off') + '" onclick="' + (d.online ? 'playDevice(' + currentGroup + ',' + i + ')' : '') + '">' +
                 (d.online ? '' : '设备离线') +
-                '<span class="live">' + (d.online ? '● LI2E' : '离线') + '</span>' +
+                '<span class="live">' + (d.online ? '● LIVE' : '离线') + '</span>' +
                 '<span class="cap">' + d.name + '</span>' +
                 '</div>';
         });
@@ -2768,7 +1965,7 @@
         if (currentEntDeviceId && currentEntDevice && currentEntDevice.id === list[idx].id) return;
         playDevice(currentGroup, idx);
     }
-    function setEntView(v) {
+    function setView(v) {
         entView = v;
         currentEntDeviceId = null;
         currentEntDevice = null;
@@ -2870,7 +2067,7 @@
     });
     document.getElementById('viewSeg').addEventListener('click', function (e) {
         var seg = e.target.closest('.seg');
-        if (seg) setEntView(seg.getAttribute('data-view'));
+        if (seg) setView(seg.getAttribute('data-view'));
     });
 
     /* ===================== 总部账号：企业 → 门店 → 设备（演示数据） ===================== */
@@ -3182,8 +2379,10 @@
         supFlat().forEach(function (x) { if (x.id === id) d = x; });
         if (!d) return;
         if (d.status !== '在线') { __pcToast('该设备当前离线，无法查看', 'warn'); return; }
+        var wasPolling = supPolling;
         supSingle = id;
         stopSupPoll();
+        if (wasPolling) __pcToast('单画面查看时不支持轮巡', 'warn');
         renderSupGrid();
     }
 
@@ -3281,9 +2480,10 @@
     });
 
     /* ===================== 初始化 ===================== */
-    /* 按视口高度收敛视频区域，任何窗口宽度下都不出现纵向滚动条 */
+    /* 按底部演示条实际位置收敛视频区域高度，任何窗口宽度下都不出现纵向滚动条 */
     function fitVideoArea() {
-        var limit = window.innerHeight - 24;
+        var bar = document.getElementById('demoSwitch');
+        var limit = bar ? bar.getBoundingClientRect().top - 12 : window.innerHeight - 10;
         var fit = function (el, extra) {
             if (!el || !el.getBoundingClientRect().width) return;
             var h = limit - el.getBoundingClientRect().top - extra;
@@ -3299,20 +2499,782 @@
 
     renderAdminTable();
     renderEntTree();
-    renderEntBody();
-    fitVideoArea();
-
-    (function initRoleView() {
-        var role = (window.Site && Site.currentRole) ? Site.currentRole() : 'enterprise';
-        if (role === 'supervisor') {
-            document.body.classList.add('role-readonly');
-            document.getElementById('readonlyBar').style.display = 'flex';
-        }
-        if (role === 'supervisor') setRole('sup');
-        else if (role === 'enterprise') setRole('ent');
-        else if (role === 'city') setRole('city');
-        else setRole('admin');
+    (function () {
+        var r = (window.Site && Site.currentRole && Site.currentRole()) || 'enterprise';
+        setRole(r === 'platform' ? 'admin' : (r === 'supervisor' ? 'sup' : 'ent'));
     })();
+    fitVideoArea();
+</script>
+    <style data-page-style>
+        /* 原型演示角色切换：刻意与项目 UI 区分，仅用于原型演示 */
+        .demo-switch {
+            position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1200;
+            display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 40px);
+            padding: 9px 12px; border-radius: 12px; color: #fff;
+            background: rgba(17, 24, 39, .94); border: 1px dashed rgba(255, 255, 255, .45);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
+        }
+        .demo-switch .ds-label { font-size: 12px; font-weight: 600; color: #ffd666; white-space: nowrap; }
+        .demo-switch .segment { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(255, 255, 255, .12); }
+        .demo-switch .seg { padding: 5px 10px; border-radius: 6px; font-size: 12px; color: rgba(255, 255, 255, .75); cursor: pointer; white-space: nowrap; }
+        .demo-switch .seg:hover { color: #fff; }
+        .demo-switch .seg.on { background: #ffd666; color: #111827; font-weight: 600; }
+        .demo-switch .ds-hint { max-width: 380px; font-size: 11px; line-height: 1.5; color: rgba(255, 255, 255, .62); }
+        @media (max-width: 960px) {
+            .demo-switch { left: 12px; right: 12px; transform: none; flex-wrap: wrap; max-width: none; }
+            .demo-switch .ds-hint { max-width: none; }
+        }
+    </style>
+    <style data-page-style>
+        /* ===== 算法配置：资源包筛选与行内绑定（下拉展开卡片，样式对齐「推送市监局-选择平台推送资源包」） ===== */
+        .ai-pkg-field { margin: 0 0 10px; }
+        .ai-pkg-label { font-size: 13px; font-weight: 600; color: #1d2129; margin-bottom: 8px; }
+        .ai-pkg-label .req { color: #f56c6c; margin-right: 3px; }
+        .ai-pkg-select { position: relative; display: flex; align-items: center; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; user-select: none; transition: border-color .2s; }
+        .ai-pkg-select:hover { border-color: #c6dcff; }
+        .ai-pkg-select.open { border-color: #2d68f6; }
+        .ai-pkg-seltext { flex: 1; min-width: 0; font-size: 13px; color: #99a0ab; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ai-pkg-seltext.filled { color: var(--text); }
+        .ai-pkg-seltext .pk-avail { color: #8c8c8c; font-size: 12px; margin-left: 8px; }
+        .ai-pkg-arrow { flex: 0 0 auto; font-size: 11px; color: #8c8c8c; margin-left: 8px; transition: transform .2s; }
+        .ai-pkg-select.open .ai-pkg-arrow { transform: rotate(180deg); }
+        .ai-pkg-drop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; display: none; padding: 10px; background: #fff; border: 1px solid #e5e8ef; border-radius: 10px; box-shadow: 0 12px 32px rgba(16, 24, 40, .14); }
+        .ai-pkg-drop.show { display: block; }
+        .ai-pkg-search-wrap { position: relative; margin-bottom: 10px; }
+        .ai-pkg-search-wrap svg { position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: #99a0ab; pointer-events: none; }
+        .ai-pkg-search { width: 100%; height: 34px; padding: 0 10px 0 31px; border: 1px solid #e5e8ef; border-radius: 8px; font-size: 13px; color: var(--text); background: #fff; outline: none; font-family: inherit; }
+        .ai-pkg-search:focus { border-color: #2d68f6; }
+        .ai-pkg-empty { padding: 18px 0; text-align: center; font-size: 13px; color: #99a0ab; }
+        .ai-pkg-list { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+        .ai-pkg-card { border-radius: 10px; border: 1px solid #d3ddff; background: #fff; padding: 10px 14px; cursor: pointer; transition: box-shadow .2s, border-color .2s; }
+        .ai-pkg-card:hover { box-shadow: 0 4px 12px rgba(17, 79, 254, .12); }
+        .ai-pkg-card.is-active { border-color: #0052d9; box-shadow: 0 4px 12px rgba(17, 79, 254, .2); }
+        .ai-pkg-content { position: relative; padding-right: 26px; }
+        .ai-pkg-ct { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+        .ai-pkg-name { font-size: 14px; font-weight: 600; color: #262626; word-break: break-all; }
+        .ai-pkg-remain { flex: 0 0 auto; font-size: 12px; color: #8c8c8c; }
+        .ai-pkg-remain b { font-size: 17px; font-weight: 600; font-style: italic; color: #0052d9; margin-left: 4px; }
+        .ai-pkg-line { font-size: 13px; font-weight: 500; line-height: 1.75; color: #4c505c; word-break: break-all; }
+        .ai-pkg-circle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; border-radius: 50%; border: 2px solid #d9d9d9; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; line-height: 1; transition: all .2s; }
+        .ai-pkg-circle.is-selected { border-color: #2d68f6; background: #2d68f6; }
+        .algo-pkg-hint { font-size: 12px; line-height: 1.6; color: #99a0ab; margin: 0 0 10px; }
+        .algo-pkg-hint.ok { color: #15803d; }
+        #algoGroups.locked { opacity: .55; }
+        .algo-item.locked { cursor: not-allowed; }
+        .algo-item.locked .switch { pointer-events: none; opacity: .6; }
+        .algo-item.locked .row-arrow, .algo-item.locked .as-state { display: none; }
+        .algo-lock { font-size: 11px; color: #99a0ab; background: #f2f3f5; border-radius: 4px; padding: 1px 6px; margin-left: 8px; font-weight: 400; }
+        /* 算法行：单个算法占一整行，资源包完整展示不省略 */
+        .drawer-body .algo-group-body { grid-template-columns: 1fr; }
+        .drawer-body .algo-txt { flex: 1; min-width: 0; }
+        .drawer-body .algo-item { border-bottom: 1px solid #f2f4f8; }
+        .drawer-body .algo-item:last-child { border-bottom: 0; }
+        .algo-pkg-cell { flex: 0 0 264px; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 10px; border: 0; border-radius: 6px; background: #f2f3f5; cursor: pointer; transition: background .15s; }
+        .algo-pkg-cell:hover { background: #e9ecf1; }
+        .algo-pkg-cell.is-open { background: #e8f0ff; }
+        .algo-pkg-lbl { flex: 0 0 auto; font-size: 11px; color: #86909c; }
+        .algo-pkg-val { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; color: #1d2129; white-space: normal; word-break: break-all; }
+        .algo-pkg-caret { flex: 0 0 auto; width: 12px; height: 12px; color: #86909c; transition: transform .2s, color .15s; }
+        .algo-pkg-cell:hover .algo-pkg-caret { color: #1d2129; }
+        .algo-pkg-cell.is-open .algo-pkg-val { color: #2d68f6; }
+        .algo-pkg-cell.is-open .algo-pkg-caret { color: #2d68f6; transform: rotate(180deg); }
+        .row-pkg-pop { position: fixed; z-index: 1200; display: none; width: 300px; max-width: 400px; max-height: 288px; overflow-y: auto; padding: 4px; background: #fff; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.08), 0 3px 6px -4px rgba(0,0,0,.12), 0 9px 28px 8px rgba(0,0,0,.05); }
+        .row-pkg-pop::-webkit-scrollbar { width: 6px; }
+        .row-pkg-pop::-webkit-scrollbar-thumb { background: #d9dce1; border-radius: 3px; }
+        .row-pkg-pop.show { display: block; animation: rowPkgIn .16s ease-out; }
+        @keyframes rowPkgIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .row-pkg-opt { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 6px; cursor: pointer; transition: background .15s; }
+        .row-pkg-opt + .row-pkg-opt { margin-top: 2px; }
+        .row-pkg-opt:hover { background: #f5f7fa; }
+        .row-pkg-opt.sel { background: #edf3ff; }
+        .row-pkg-opt .opt-radio { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 1px solid #c9cdd4; background: #fff; transition: all .15s; }
+        .row-pkg-opt.sel .opt-radio { border-color: #2d68f6; background: #2d68f6; box-shadow: inset 0 0 0 3px #fff; }
+        .row-pkg-opt .opt-txt { flex: 1; min-width: 0; }
+        .row-pkg-opt .opt-name { font-size: 13px; line-height: 20px; color: #1d2129; word-break: break-all; }
+        .row-pkg-opt.sel .opt-name { color: #2d68f6; font-weight: 500; }
+        .row-pkg-opt .opt-cur { flex: 0 0 auto; margin-top: 1px; padding: 0 6px; height: 18px; line-height: 18px; border-radius: 4px; font-size: 11px; color: #2d68f6; background: #e8f0ff; }
+        .row-pkg-opt .opt-no { margin-top: 1px; font-size: 12px; line-height: 18px; color: #86909c; word-break: break-all; }
+        .row-pkg-tip { padding: 12px 10px; font-size: 12px; color: #99a0ab; text-align: center; }
+        /* 抽屉内局部轻提示：位置跟随右侧抽屉，不打断主视角 */
+        .algo-toast { position: absolute; left: 50%; bottom: 64px; z-index: 5; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 48px); padding: 7px 14px; border-radius: 8px; background: rgba(29, 33, 41, .9); color: #fff; font-size: 12px; line-height: 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-50%, 8px); pointer-events: none; transition: opacity .18s, transform .18s; }
+        .algo-toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .algo-toast svg { flex: 0 0 auto; width: 13px; height: 13px; color: #4ade80; }
+        .algo-empty { padding: 28px 16px; text-align: center; font-size: 13px; color: #99a0ab; }
+        /* ===== AI 配置：二级详情覆盖式交互（移植自 AI配置重构设计） ===== */
+        .drawer-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+        .algo-detail { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
+            background: #fff; transform: translateX(100%); transition: transform .26s cubic-bezier(.4,0,.2,1);
+            box-shadow: -10px 0 30px rgba(16,24,40,.12); will-change: transform; }
+        .drawer.show-detail .algo-detail { transform: translateX(0); }
+        .back-btn { border: 0; background: none; color: #4e5969; font-size: 13px; cursor: pointer; font-family: inherit; padding: 4px 8px 4px 0; }
+        .back-btn:hover { color: #2d68f6; }
+        .det { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+        .det-hd { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 15px 24px; border-bottom: 1px solid #eef0f4; }
+        .det-name { font-size: 16px; font-weight: 600; }
+        .det-tag { font-size: 11px; color: #15803d; background: #e9f8ef; padding: 2px 8px; border-radius: 4px; }
+        .det-tag.none { color: #99a0ab; background: #f2f3f5; }
+        .det-cap { font-size: 12px; color: #99a0ab; }
+        .det-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 4px; }
+        .sec-row { display: block; padding-top: 16px; }
+        .sec-row:first-child { padding-top: 14px; }
+        .sec-l { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: #1d2129; margin-bottom: 8px; line-height: 1.5; }
+        .sec-c { min-width: 0; }
+        .sec-note { font-size: 12px; color: #99a0ab; font-weight: 400; }
+        .sec-sum { font-size: 12px; color: #99a0ab; font-weight: 400; }
+        .sec-sum b { color: #1d2129; font-weight: 600; }
+        .week.ro .wd, .week.ro .wc { cursor: default; }
+        .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+        .week .wcol { border-radius: 8px; background: #fafbfc; padding: 8px 7px 9px; cursor: pointer; transition: background .15s; }
+        .week .wcol:hover { background: #f2f6ff; }
+        .week .wcol .wd { font-size: 12px; color: #4e5969; margin-bottom: 7px; }
+        .week .wcol .track { position: relative; height: 4px; border-radius: 2px; background: #e9ebef; margin-bottom: 7px; overflow: hidden; }
+        .week .wcol .track i { position: absolute; top: 0; bottom: 0; background: #2d68f6; border-radius: 2px; }
+        .week .wcol .t { display: block; font-size: 10px; color: #b0b6bf; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .week .wcol.on { background: #f2f6ff; }
+        .week .wcol.on .wd { color: #2d68f6; font-weight: 600; }
+        .week .wcol.on .track { background: #dfe9ff; }
+        .week .wcol.on .t { color: #2d68f6; font-weight: 600; }
+        .week .wcol.cur { background: #eaf1ff; box-shadow: inset 0 0 0 1px #c9dbff; }
+        .week .wcol.ro { cursor: default; }
+        .edit-box { margin-top: 10px; border: 1px solid #eef0f4; border-radius: 8px; padding: 8px 10px; background: #fafbfc; }
+        .edit-hd { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #86909c; }
+        .rng-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+        .rng-row .dash { color: #99a0ab; font-size: 12px; }
+        .rng-row .del { width: 22px; height: 22px; border: 0; background: none; color: #c9ced6; cursor: pointer; font-size: 12px; border-radius: 4px; }
+        .rng-row .del:hover { color: #c2413a; background: #fdeeec; }
+        .rng-row .empty { font-size: 12px; color: #99a0ab; }
+        .rng-row.rng-empty { min-height: 30px; margin-top: 8px; display: flex; align-items: center; }
+        .tseg-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .tseg { display: inline-flex; align-items: center; height: 30px; padding: 0 6px 0 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+        .tseg .tr-ic { display: inline-flex; color: #b0b6bf; }
+        .tseg .tr-ic svg { display: block; }
+        .tseg .tr-dash { color: #c9ced6; font-size: 13px; margin: 0 2px; }
+        .tseg .ai-sel { height: 28px; border: 0; background: none; padding: 0 2px; font-size: 13px; color: #1d2129; cursor: pointer; appearance: none; -webkit-appearance: none; width: auto; }
+        .tseg .ai-sel:hover { color: #2d68f6; }
+        .tseg .del { width: 22px; height: 22px; border: 0; background: none; color: #c9ced6; cursor: pointer; font-size: 12px; border-radius: 50%; margin-left: 2px; }
+        .tseg .del:hover { color: #c2413a; background: #fdeeec; }
+        .add-range { border: 0; background: none; color: #2d68f6; font-size: 12px; cursor: pointer; padding: 4px 0 0; font-family: inherit; }
+        .det-ft { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid #eef0f4; }
+        .det-ft .btn { height: 34px; padding: 0 18px; font-size: 13px; border-radius: 6px; }
+        .seg-ctl { display: inline-flex; background: #f2f3f5; border-radius: 8px; padding: 3px; }
+        .seg-ctl button { border: 0; background: none; padding: 6px 14px; border-radius: 6px; font-size: 13px; color: #4e5969; cursor: pointer; font-family: inherit; }
+        .seg-ctl button.sel { background: #fff; color: #2d68f6; font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.1); }
+        .time-line { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+        .time-line .note { font-size: 12px; color: #99a0ab; }
+        .det-rule { flex: 0 0 auto; margin-top: 14px; background: #f7f8fa; border-radius: 8px; padding: 11px 14px; font-size: 14px; line-height: 1.7; }
+        .det-rule b { color: #2d68f6; font-weight: 600; }
+        .algo-item { cursor: pointer; padding: 13px 16px; }
+        /* 状态右置为主，开关随名弱化 */
+        .algo-name { display: flex; align-items: center; gap: 8px; }
+        .algo-name .sw-group { margin-left: 0; flex: 0 0 auto; }
+        .algo-name .switch { width: 34px; height: 18px; border-radius: 9px; flex-basis: 34px; }
+        .algo-name .switch .knob { width: 14px; height: 14px; top: 2px; left: 2px; }
+        .algo-name .switch.on .knob { left: 18px; }
+        .as-state { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: #8c8c8c; }
+        .as-state::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #c9ced6; }
+        .as-state.ok { color: #15803d; }
+        .as-state.ok::before { background: #34c77b; }
+        .as-tag { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 3px; font-size: 10px; font-weight: 400; line-height: 15px; vertical-align: 1px; }
+        .as-tag.ok { color: #15803d; background: #e9f8ef; }
+        .as-tag.no { color: #99a0ab; background: #f2f3f5; }
+        .row-arrow { flex: 0 0 auto; margin-left: 4px; font-size: 18px; line-height: 1; color: #c9ced6; }
+        .ai-sel { height: 32px; border: 1px solid #e5e7eb; border-radius: 6px; padding: 0 8px; font-size: 13px; font-family: inherit; color: var(--text); background: #fff; outline: none; cursor: pointer; }
+        .ai-sel:focus { border-color: var(--blue); }
+        .ai-link { border: 0; background: none; color: var(--blue); font-size: 13px; cursor: pointer; font-family: inherit; padding: 0; }
+        .ai-link:hover { text-decoration: underline; }
+        .edit-hd .hd-acts { display: flex; align-items: center; gap: 10px; }
+        .edit-hd .hd-sep { width: 1px; height: 12px; background: #d9dee6; }
+        .ai-chips { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .ai-chip { height: 34px; padding: 0 16px; border: 1px solid #e5e7eb; border-radius: 17px; background: #fff; font-size: 13px; color: var(--text-2); cursor: pointer; font-family: inherit; }
+        .ai-chip:hover { border-color: var(--blue); color: var(--blue); }
+        .ai-chip.sel { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+        .ai-num { width: 62px; height: 34px; border: 1px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 13px; font-family: inherit; outline: none; }
+        .ai-num:focus { border-color: var(--blue); }
+        .ai-stage { width: 100%; max-width: 440px; aspect-ratio: 16/9; margin: 10px auto 0; position: relative; border-radius: 8px; overflow: hidden; background: #232b35; }
+        .ai-cam { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% -10%, rgba(140,170,210,.22), transparent 62%), linear-gradient(180deg,#3d4855 0%,#252d38 58%,#151a20 100%); }
+        .ai-cam i { position: absolute; display: block; border-radius: 6px; filter: blur(14px); opacity: .5; }
+        .ai-cam .b1 { left: 6%; bottom: 18%; width: 34%; height: 26%; background: #4c5a6b; }
+        .ai-cam .b2 { right: 8%; bottom: 22%; width: 26%; height: 20%; background: #43505f; }
+        .ai-cam .b3 { left: 40%; bottom: 8%; width: 20%; height: 12%; background: #556476; }
+        .ai-cam::after { content: '通道 02 · 实时画面'; position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: rgba(255,255,255,.5); }
+        #aiCv { position: absolute; inset: 0; cursor: crosshair; }
+        .ai-count { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 12px; pointer-events: none; }
+        .ai-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+        .ai-tools { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .ai-tools button { border: 0; background: none; color: #fff; font-size: 13px; cursor: pointer; padding: 5px 10px; font-family: inherit; }
+        .ai-tools button:disabled { color: rgba(255,255,255,.35); cursor: not-allowed; }
+        .ai-tools .sep { width: 1px; height: 13px; background: rgba(255,255,255,.25); }
+        /* 层级：抽屉 410 < AI 保存弹窗 950 < 系统确认 1200；toast 提到 1100 以盖过抽屉 */
+        .msg { z-index: 1100; }
+        .ai-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 950; display: none; align-items: center; justify-content: center; }
+        .ai-mask.show { display: flex; }
+        .ai-dlg { width: 520px; background: #fff; border-radius: 12px; box-shadow: 0 12px 48px rgba(16,24,40,.22); overflow: hidden; }
+        .ai-dlg-hd { padding: 16px 20px; border-bottom: 1px solid #eef0f4; display: flex; align-items: center; justify-content: space-between; }
+        .ai-dlg-hd .t { font-size: 15px; font-weight: 600; }
+        .ai-dlg-hd .x { border: 0; background: none; color: #99a0ab; cursor: pointer; font-size: 14px; }
+        .ai-dlg-bd { padding: 18px 20px; }
+        .ai-dlg-s { font-size: 15px; line-height: 1.9; color: var(--text); }
+        .ai-dlg-s b { color: var(--blue); font-weight: 600; }
+        .ai-dlg-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px dashed #eef0f4; font-size: 12px; color: #99a0ab; }
+        .ai-dlg-row .switch { width: 34px; height: 18px; border-radius: 9px; flex-basis: 34px; }
+        .ai-dlg-row .switch .knob { width: 14px; height: 14px; top: 2px; left: 2px; }
+        .ai-dlg-row .switch.on .knob { left: 18px; }
+        .ai-dlg-tip { font-size: 12px; color: var(--text-3); line-height: 1.7; margin-top: 12px; }
+        .ai-dlg-ft { padding: 12px 20px; border-top: 1px solid #eef0f4; display: flex; justify-content: flex-end; gap: 10px; }
+    </style>
+<!-- AI 规则保存确认弹窗 -->
+<div class="ai-mask" id="aiConfirm">
+    <div class="ai-dlg">
+        <div class="ai-dlg-hd">
+            <span class="t">确认保存规则</span>
+            <button class="x" onclick="aiCloseConfirm()">×</button>
+        </div>
+        <div class="ai-dlg-bd">
+            <div class="ai-dlg-s" id="aiDlgSentence"></div>
+            <div class="ai-dlg-row">
+                <span>保存后立即生效</span>
+                <button class="switch on" id="aiDlgSwitch" onclick="aiToggleDlg()"><span class="knob"></span></button>
+            </div>
+            <p class="ai-dlg-tip">保存后按上述时间自动分析，告警会出现在「AI 告警」中，可在告警记录里查看截图与录像。</p>
+        </div>
+        <div class="ai-dlg-ft">
+            <button class="btn" onclick="aiCloseConfirm()">取 消</button>
+            <button class="btn primary" onclick="aiConfirmSave()">保存并启用</button>
+        </div>
+    </div>
+</div>
+<script>
+/* ===================== AI 规则配置（抽屉内二级详情，移植自 AI配置重构设计） ===================== */
+(function () {
+    var W = ['一', '二', '三', '四', '五', '六', '日'];
+    var IC_CLOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>';
+
+    var META = {
+        people_counting: { name: '客流统计', cap: '入口过线客流 · 经营报表', shape: 'line', dur: 0, mustDraw: true,
+            rule: function (a, d, t) { return '统计 <b>' + a + '</b> 的进出客流，时间范围 <b>' + t + '</b>'; } },
+        person_gather: { name: '排队预警', cap: '人员聚集检测 · 经营报表', shape: 'polygon', dur: 5, durLabel: '持续时长',
+            rule: function (a, d, t) { return '当 <b>' + a + '</b> 内人员聚集超过 <b>' + d + ' 分钟</b>，在 <b>' + t + '</b> 提醒我'; } },
+        invade: { name: '重点区域防护', cap: '异常入侵检测 · 经营报表', shape: 'polygon', dur: 0,
+            rule: function (a, d, t) { return '当有人闯入 <b>' + a + '</b>，在 <b>' + t + '</b> 提醒我'; } }
+    };
+
+    var store = {};
+    var curKey = null;
+    var drawing = false, snapPts = [], dlgOn = true, dirty = false;
+
+    function $(s) { return document.querySelector(s); }
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    function seedCfg(key) {
+        var c = { configured: false, area: 'full', pts: [], dur: META[key].dur || 5,
+            mode: 'business', biz: { s: 9, e: 18 }, days: [1, 2, 3, 4, 5], ranges: {}, activeDay: 1,
+            rangesTouched: false };
+        [1, 2, 3, 4, 5].forEach(function (d) { c.ranges[d] = [[9, 18]]; });
+        c.ranges[6] = []; c.ranges[7] = [];
+        if (META[key].mustDraw) c.area = 'custom';
+        if (key === 'people_counting') {
+            /* 客流统计演示态：设备侧已预置入口检测线 */
+            c.configured = true;
+            c.area = 'custom';
+            c.pts = [[0.32, 0.55], [0.68, 0.55]];
+        }
+        return c;
+    }
+    function cfgFor(devId, key) {
+        var k = devId + ':' + key;
+        if (!store[k]) store[k] = seedCfg(key);
+        return store[k];
+    }
+    function cfg() { return cfgFor(editingDevice.id, curKey); }
+
+    /* ---------- 文案 ---------- */
+    function areaText(c) {
+        if (c.area === 'full') return '整个画面';
+        return META[curKey].shape === 'line' ? '检测线' : '指定区域';
+    }
+    function rangeText(list) {
+        if (!list || !list.length) return '未设置';
+        return list.map(function (r) { return pad(r[0]) + ':00–' + pad(r[1]) + ':00'; }).join('、');
+    }
+    function weekdayText(days) {
+        var arr = days.slice().sort(function (a, b) { return a - b; });
+        if (!arr.length) return '未选择日期';
+        if (arr.length === 7) return '每天';
+        var segs = [], s = arr[0], p = arr[0];
+        for (var i = 1; i < arr.length; i++) {
+            if (arr[i] === p + 1) p = arr[i];
+            else { segs.push([s, p]); s = p = arr[i]; }
+        }
+        segs.push([s, p]);
+        return segs.map(function (g) {
+            if (g[0] === g[1]) return '周' + W[g[0] - 1];
+            if (g[1] === g[0] + 1) return '周' + W[g[0] - 1] + '、周' + W[g[1] - 1];
+            return '周' + W[g[0] - 1] + '至周' + W[g[1] - 1];
+        }).join('、');
+    }
+    function weekHours(c) {
+        if (c.mode === 'all') return 168;
+        if (c.mode === 'business') return (c.biz.e - c.biz.s) * 7;
+        var h = 0;
+        c.days.forEach(function (d) { (c.ranges[d] || []).forEach(function (r) { h += r[1] - r[0]; }); });
+        return h;
+    }
+    function timeText(c) {
+        if (c.mode === 'all') return '每天 全天';
+        if (c.mode === 'business') return '每天 ' + pad(c.biz.s) + ':00–' + pad(c.biz.e) + ':00';
+        /* 自定义模式：按时段组合对生效日分组，各组合分别呈现，避免只显示首日时段 */
+        var groups = [];
+        c.days.slice().sort(function (a, b) { return a - b; }).forEach(function (d) {
+            var rs = c.ranges[d] || [];
+            var sig = rs.map(function (r) { return r.join('-'); }).join(',');
+            for (var i = 0; i < groups.length; i++) {
+                if (groups[i].sig === sig) { groups[i].days.push(d); return; }
+            }
+            groups.push({ sig: sig, days: [d], rs: rs });
+        });
+        if (!groups.length) return '未设置';
+        if (groups.length === 1) return weekdayText(groups[0].days) + ' ' + rangeText(groups[0].rs);
+        return groups.map(function (g) { return weekdayText(g.days) + ' ' + rangeText(g.rs); }).join('；');
+    }
+    function sentence(c) {
+        return META[curKey].rule(areaText(c), c.dur, timeText(c));
+    }
+
+    /* ---------- 列表状态 ---------- */
+    function renderStates() {
+        if (!editingDevice) return;
+        Array.prototype.forEach.call(document.querySelectorAll('#algoBody .algo-item'), function (item) {
+            var sw = item.querySelector('[data-algo]');
+            if (!sw) return;
+            var key = sw.getAttribute('data-algo');
+            var c = cfgFor(editingDevice.id, key);
+            item.setAttribute('data-open', key);
+            item.setAttribute('title', '点击配置「' + META[key].name + '」');
+            var st = item.querySelector('.as-state');
+            if (!st) { st = document.createElement('span'); st.className = 'as-state'; item.appendChild(st); }
+            st.classList.toggle('ok', !!c.configured);
+            st.textContent = c.configured ? '已配置' : '未配置';
+            if (!item.querySelector('.row-arrow')) {
+                var ar = document.createElement('span');
+                ar.className = 'row-arrow';
+                ar.textContent = '›';
+                item.appendChild(ar);
+            }
+        });
+    }
+
+    /* ---------- 编辑器 ---------- */
+    function openEditor(key) {
+        var pkg = pkgById(draftAlgoPkg[key]);
+        if (!pkg || pkg.algos.indexOf(key) < 0) { __pcToast('当前算法暂无可用资源包', 'warn'); return; }
+        curKey = key;
+        drawing = false;
+        dirty = false;
+        var dr = document.querySelector('#algoMask .drawer');
+        if (dr) dr.classList.add('show-detail');
+        renderEditor();
+    }
+    window.aiCloseEditor = function () {
+        var dr = document.querySelector('#algoMask .drawer');
+        if (dr) dr.classList.remove('show-detail');
+        curKey = null;
+        drawing = false;
+        dirty = false;
+    };
+
+    function setFoot(mode) {
+        var f = $('#algoFoot');
+        if (!f) return;
+        if (mode === 'edit') {
+            f.innerHTML = '<button class="btn" onclick="aiCloseEditor()">返回列表</button>' +
+                '<button class="btn primary" onclick="aiOpenConfirm()">保存并启用</button>';
+        } else {
+            f.innerHTML = '<button class="btn" onclick="closeAlgo(null)">关 闭</button>';
+        }
+    }
+
+    function renderEditor() {
+        var m = META[curKey], c = cfg();
+        var enabled = !!draftAlgo[curKey];
+        $('#algoEditor').innerHTML =
+            '<div class="det">' +
+            '<div class="det-hd"><button class="back-btn" data-ea="closeDetail">‹ 返回</button>' +
+            '<span class="det-name">' + m.name + '</span>' +
+            '<span class="det-tag ' + (c.configured ? '' : 'none') + '">' + (c.configured ? (enabled ? '已启用' : '已停用') : '未配置') + '</span>' +
+            '<span class="det-cap">' + m.cap + '</span></div>' +
+            '<div class="det-body">' + areaBlock(c, m) + timeBlock(c) + durBlock(c, m) + '</div>' +
+            '<div class="det-ft">' +
+            '<button class="btn" data-ea="closeDetail">取 消</button>' +
+            '<button class="btn primary" data-ea="save">保存并启用</button></div>' +
+            '</div>';
+        initCanvas();
+    }
+
+    function areaBlock(c, m) {
+        var isLine = m.shape === 'line';
+        var must = !!m.mustDraw;
+        var max = isLine ? 2 : 10;
+        var seg = must ? '' :
+            '<div class="seg-ctl">' +
+            '<button class="' + (c.area === 'full' ? 'sel' : '') + '" data-ea="area" data-v="full">整个画面</button>' +
+            '<button class="' + (c.area === 'custom' ? 'sel' : '') + '" data-ea="area" data-v="custom">指定区域</button>' +
+            '</div>';
+        var note = must
+            ? (c.pts.length ? '已绘制' : '点击两点连线')
+            : (c.area === 'custom' ? (drawing ? '依次点击取点' : '已框选') : '整个画面');
+        return '<div class="sec-row">' +
+            '<div class="sec-l">' + (must ? '检测线' : '检测范围') + '<span class="sec-note">' + note + '</span></div>' +
+            '<div class="sec-c">' + seg +
+            '<div class="ai-stage" id="aiStage"><div class="ai-cam"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>' +
+            '<canvas id="aiCv"></canvas>' +
+            (c.area === 'custom' && drawing ? '<div class="ai-count">' + c.pts.length + '/' + max + '</div>' : '') +
+            (c.area === 'custom' && !c.pts.length && !drawing
+                ? '<div class="ai-center"><button class="btn primary" data-ea="startDraw" style="height:36px;padding:0 22px;font-size:13px">开始绘制</button></div>' : '') +
+            (drawing ? '<div class="ai-tools"><button data-ea="undo"' + (c.pts.length ? '' : ' disabled') + '>撤销上一点</button><span class="sep"></span>' +
+                '<button data-ea="finish">完成绘制</button><span class="sep"></span><button data-ea="cancelDraw">取消</button></div>' : '') +
+            '</div>' +
+            '</div></div>';
+    }
+
+    function timeBlock(c) {
+        var html = '<div class="sec-row">' +
+            '<div class="sec-l">生效时间<span class="sec-sum">整体：<b>' + overallText(c) + '</b></span></div>' +
+            '<div class="sec-c">' +
+            '<div class="seg-ctl">' +
+            '<button class="' + (c.mode === 'business' ? 'sel' : '') + '" data-ea="mode" data-m="business">营业时间</button>' +
+            '<button class="' + (c.mode === 'all' ? 'sel' : '') + '" data-ea="mode" data-m="all">全天</button>' +
+            '<button class="' + (c.mode === 'custom' ? 'sel' : '') + '" data-ea="mode" data-m="custom">自定义</button>' +
+            '</div>';
+
+        if (c.mode === 'business') {
+            html += '<div class="time-line">' + hourSel('bizS', c.biz.s, 0, 23) +
+                '<span class="dash">–</span>' + hourSel('bizE', c.biz.e, 1, 24) +
+                '<span class="note">每天</span></div>';
+        }
+        if (c.mode === 'all') {
+            html += '<div class="time-line"><span class="note">每天 00:00–24:00 不间断分析</span></div>';
+        }
+        if (c.mode === 'custom') {
+            html += weekStrip(c, false) + editBox(c);
+        } else {
+            html += weekStrip(c, true);
+        }
+        return html + '</div></div>';
+    }
+
+    /* 周历：7 张日历卡片，每张含 24 小时刻度条与该天时段 */
+    function weekStrip(c, ro) {
+        var cols = [1, 2, 3, 4, 5, 6, 7].map(function (d) {
+            var on = ro ? true : c.days.indexOf(d) >= 0;
+            var cur = !ro && on && c.activeDay === d;
+            var rs = ro
+                ? (c.mode === 'all' ? [[0, 24]] : [[c.biz.s, c.biz.e]])
+                : (c.ranges[d] || []);
+            var txt;
+            if (!on || !rs.length) txt = '未设置';
+            else if (rs.length === 1) txt = pad(rs[0][0]) + ':00–' + pad(rs[0][1]) + ':00';
+            else txt = rs.length + ' 个时段';
+            var track = '<div class="track">' + rs.map(function (r) {
+                return '<i style="left:' + (r[0] / 24 * 100) + '%;width:' + ((r[1] - r[0]) / 24 * 100) + '%"></i>';
+            }).join('') + '</div>';
+            var attr = ro ? '' : ' data-ea="day" data-d="' + d + '"';
+            return '<div class="wcol' + (ro ? ' ro' : '') + (on && rs.length ? ' on' : '') + (cur ? ' cur' : '') + '"' + attr + '>' +
+                '<div class="wd">周' + W[d - 1] + '</div>' + track + '<span class="t">' + txt + '</span></div>';
+        }).join('');
+        return '<div class="week' + (ro ? ' ro' : '') + '">' + cols + '</div>';
+    }
+
+    /* 当前编辑日的时间段编辑区 */
+    function editBox(c) {
+        var rs = c.ranges[c.activeDay] || [];
+        var rows = rs.length ? '<div class="tseg-list">' + rs.map(function (r, i) {
+            return '<span class="tseg">' +
+                '<span class="tr-ic">' + IC_CLOCK + '</span>' +
+                hourSel('rs' + i, r[0], 0, 23) +
+                '<span class="tr-dash">-</span>' +
+                hourSel('re' + i, r[1], 1, 24) +
+                '<button class="del" data-ea="delRange" data-i="' + i + '" title="删除该时段">✕</button></span>';
+        }).join('') + '</div>' : '<div class="rng-row rng-empty"><span class="empty">' +
+            (c.days.length ? '这一天还没有时段' : '先点击上方日期选择生效的天') + '</span></div>';
+        return '<div class="edit-box">' +
+            '<div class="edit-hd"><span>正在编辑 周' + W[c.activeDay - 1] + '</span>' +
+            '<span class="hd-acts">' +
+            '<button class="ai-link" data-ea="copyPrev">沿用前一日</button>' +
+            '<span class="hd-sep"></span>' +
+            '<button class="ai-link" data-ea="copyAll">同步至其他生效日</button>' +
+            '<span class="hd-sep"></span>' +
+            '<button class="ai-link" data-ea="clearDay">清空当日</button>' +
+            '</span></div>' +
+            rows +
+            '<button class="add-range" data-ea="addRange">+ 添加时段</button>' +
+            '</div>';
+    }
+
+    function overallText(c) {
+        if (c.mode === 'all') return '每天 00:00–24:00 · 每周 168 小时';
+        if (c.mode === 'business') return '每天 ' + pad(c.biz.s) + ':00–' + pad(c.biz.e) + ':00 · 每周 ' + weekHours(c) + ' 小时';
+        return weekdayText(c.days) + ' · 每周 ' + weekHours(c) + ' 小时';
+    }
+
+    function durBlock(c, m) {
+        if (!m.dur) return '';
+        return '<div class="sec-row">' +
+            '<div class="sec-l">' + m.durLabel + '</div>' +
+            '<div class="sec-c"><div class="ai-chips">' +
+            [3, 5, 10].map(function (v) {
+                return '<button class="ai-chip ' + (c.dur === v ? 'sel' : '') + '" data-ea="dur" data-v="' + v + '">' + v + ' 分钟</button>';
+            }).join('') +
+            '<input class="ai-num" id="aiDur" type="number" min="1" max="60" value="' + c.dur + '"/>' +
+            '<span style="font-size:12px;color:#99a0ab">分钟</span>' +
+            '</div></div></div>';
+    }
+
+    function hourSel(id, val, min, max) {
+        var o = '';
+        for (var h = min; h <= max; h++) o += '<option value="' + h + '"' + (h === val ? ' selected' : '') + '>' + pad(h) + ':00</option>';
+        return '<select class="ai-sel" data-ai-sel="' + id + '">' + o + '</select>';
+    }
+
+    /* ---------- 画布 ---------- */
+    function initCanvas() {
+        var stage = document.querySelector('#aiStage'), cv = document.querySelector('#aiCv');
+        if (!stage || !cv) return;
+        var w = stage.clientWidth, h = stage.clientHeight, dpr = window.devicePixelRatio || 1;
+        cv.width = w * dpr; cv.height = h * dpr;
+        cv.style.width = w + 'px'; cv.style.height = h + 'px';
+        var ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawPts(ctx, w, h);
+        cv.addEventListener('click', function (e) {
+            if (!drawing) return;
+            var c = cfg(), max = META[curKey].shape === 'line' ? 2 : 10;
+            if (c.pts.length >= max) return;
+            var r = cv.getBoundingClientRect();
+            c.pts.push([+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4)]);
+            if (META[curKey].shape === 'line' && c.pts.length === 2) drawing = false;
+            renderEditor();
+        });
+        cv.addEventListener('dblclick', function () { if (drawing) finishDraw(); });
+    }
+    function drawPts(ctx, w, h) {
+        var c = cfg(), pts = c.pts;
+        if (c.area === 'full') {
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = 'rgba(45,104,246,.45)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(w * .02, h * .03, w * .96, h * .94);
+            ctx.setLineDash([]);
+            return;
+        }
+        if (!pts.length) return;
+        var P = pts.map(function (p) { return [p[0] * w, p[1] * h]; });
+        var isLine = META[curKey].shape === 'line';
+        if (isLine) {
+            ctx.strokeStyle = '#2d68f6'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+            if (P.length > 1) { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); ctx.lineTo(P[1][0], P[1][1]); ctx.stroke(); }
+        } else {
+            ctx.beginPath();
+            P.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+            if (!drawing && P.length > 2) ctx.closePath();
+            ctx.strokeStyle = '#2d68f6'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+            if (P.length > 2) { ctx.fillStyle = 'rgba(45,104,246,.16)'; ctx.fill(); }
+        }
+        P.forEach(function (p) {
+            ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff'; ctx.fill();
+            ctx.lineWidth = 2.5; ctx.strokeStyle = '#2d68f6'; ctx.stroke();
+        });
+    }
+    function finishDraw() {
+        var min = META[curKey].shape === 'line' ? 2 : 3;
+        if (cfg().pts.length < min) { __pcToast('至少需要 ' + min + ' 个点', 'warn'); return; }
+        drawing = false;
+        renderEditor();
+    }
+
+    /* ---------- 交互 ---------- */
+    function onAiClick(e) {
+        if (e.target.closest && e.target.closest('.sw-group')) return;
+        if (e.target.closest && e.target.closest('.algo-pkg-cell')) return;
+        var openEl = e.target.closest && e.target.closest('[data-open]');
+        if (openEl) { e.stopPropagation(); openEditor(openEl.getAttribute('data-open')); return; }
+
+        var el = e.target.closest && e.target.closest('#algoEditor [data-ea]');
+        if (!el || !curKey) return;
+        var act = el.getAttribute('data-ea'), c = cfg();
+        if (act === 'closeDetail') {
+            if (dirty) {
+                __pcConfirm('放弃修改？', '当前算法还有未保存的修改，返回列表后会丢失。', function () { aiCloseEditor(); });
+            } else {
+                aiCloseEditor();
+            }
+            return;
+        }
+        if (act === 'save') { aiOpenConfirm(); return; }
+        if (act === 'back') { aiCloseEditor(); return; }
+        dirty = true;
+        if (act === 'area') {
+            c.area = el.getAttribute('data-v');
+            drawing = false;
+            if (c.area === 'full') c.pts = [];
+            renderEditor(); return;
+        }
+        if (act === 'startDraw') { snapPts = c.pts.slice(); c.pts = []; drawing = true; renderEditor(); return; }
+        if (act === 'undo') { c.pts.pop(); renderEditor(); return; }
+        if (act === 'finish') { finishDraw(); return; }
+        if (act === 'cancelDraw') { c.pts = snapPts.slice(); drawing = false; renderEditor(); return; }
+        if (act === 'mode') {
+            var next = el.getAttribute('data-m');
+            if (next === 'custom' && !c.rangesTouched) {
+                c.days = [];
+                c.ranges = {};
+                c.activeDay = 1;
+            }
+            c.mode = next;
+            renderEditor(); return;
+        }
+        if (act === 'dur') { c.dur = +el.getAttribute('data-v'); renderEditor(); return; }
+        if (act === 'day') {
+            var d = +el.getAttribute('data-d');
+            c.rangesTouched = true;
+            if (c.days.indexOf(d) >= 0) {
+                if (c.activeDay === d) {
+                    c.days = c.days.filter(function (x) { return x !== d; });
+                    var rest = c.days.slice().sort(function (a, b) { return a - b; });
+                    c.activeDay = rest.length ? rest[0] : 1;
+                } else c.activeDay = d;
+            } else {
+                c.days.push(d);
+                c.activeDay = d;
+                /* 新选日期默认为空，由用户自行配置，不再隐式复制首日时段 */
+                c.ranges[d] = [];
+            }
+            renderEditor(); return;
+        }
+        if (act === 'addRange') {
+            c.rangesTouched = true;
+            var list = (c.ranges[c.activeDay] || []).slice();
+            if (list.length) {
+                var last = list[list.length - 1];
+                list.push([Math.min(23, last[1] + 1), Math.min(24, last[1] + 3)]);
+            } else list.push([9, 18]);
+            c.ranges[c.activeDay] = list;
+            renderEditor(); return;
+        }
+        if (act === 'delRange') {
+            c.rangesTouched = true;
+            var l2 = (c.ranges[c.activeDay] || []).slice();
+            l2.splice(+el.getAttribute('data-i'), 1);
+            c.ranges[c.activeDay] = l2;
+            renderEditor(); return;
+        }
+        if (act === 'copyPrev') {
+            c.rangesTouched = true;
+            var prev = null;
+            c.days.forEach(function (x) {
+                if (x < c.activeDay && (c.ranges[x] || []).length && (prev === null || x > prev)) prev = x;
+            });
+            if (prev === null) { __pcToast('前一个生效日尚未设置时段', 'warn'); return; }
+            c.ranges[c.activeDay] = c.ranges[prev].map(function (r) { return r.slice(); });
+            renderEditor();
+            __pcToast('已沿用周' + W[prev - 1] + '的时段');
+            return;
+        }
+        if (act === 'clearDay') {
+            c.rangesTouched = true;
+            if (!(c.ranges[c.activeDay] || []).length) { __pcToast('当日还没有时段', 'warn'); return; }
+            c.ranges[c.activeDay] = [];
+            renderEditor();
+            return;
+        }
+        if (act === 'copyAll') {
+            c.rangesTouched = true;
+            var src2 = c.ranges[c.activeDay] || [];
+            if (!src2.length) { __pcToast('请先为当日设置时段', 'warn'); return; }
+            c.days.forEach(function (d) { c.ranges[d] = src2.map(function (r) { return r.slice(); }); });
+            renderEditor();
+            __pcToast('已同步至 ' + c.days.length + ' 个生效日');
+            return;
+        }
+    }
+
+    document.getElementById('algoBody').addEventListener('click', onAiClick);
+    document.getElementById('algoEditor').addEventListener('click', onAiClick);
+
+    document.addEventListener('change', function (e) {
+        var sel = e.target.closest && e.target.closest('[data-ai-sel]');
+        if (!sel || !curKey) return;
+        var c = cfg(), id = sel.getAttribute('data-ai-sel'), v = +sel.value;
+        if (id === 'bizS') c.biz.s = Math.min(v, c.biz.e - 1);
+        else if (id === 'bizE') c.biz.e = Math.max(v, c.biz.s + 1);
+        else if (id.indexOf('rs') === 0) { c.ranges[c.activeDay][+id.slice(2)][0] = v; c.rangesTouched = true; }
+        else if (id.indexOf('re') === 0) { c.ranges[c.activeDay][+id.slice(2)][1] = v; c.rangesTouched = true; }
+        renderEditor();
+    });
+
+    document.addEventListener('input', function (e) {
+        if (e.target.id !== 'aiDur' || !curKey) return;
+        var v = parseInt(e.target.value, 10);
+        if (isNaN(v)) return;
+        cfg().dur = Math.max(1, Math.min(60, v));
+        dirty = true;
+        var pv = document.querySelector('.det-rule');
+        if (pv) pv.innerHTML = sentence(cfg());
+    });
+
+    /* ---------- 确认保存 ---------- */
+    window.aiOpenConfirm = function () {
+        var c = cfg();
+        if (c.area === 'custom' && c.pts.length < (META[curKey].shape === 'line' ? 2 : 3)) {
+            __pcToast('请先完成检测范围绘制', 'warn'); return;
+        }
+        if (c.mode === 'custom' && (!c.days.length || weekHours(c) === 0)) {
+            __pcToast('请先设置生效时间', 'warn'); return;
+        }
+        dlgOn = true;
+        $('#aiDlgSentence').innerHTML = sentence(c);
+        $('#aiDlgSwitch').classList.add('on');
+        $('#aiConfirm').classList.add('show');
+    };
+    window.aiCloseConfirm = function () { $('#aiConfirm').classList.remove('show'); };
+    window.aiToggleDlg = function () {
+        dlgOn = !dlgOn;
+        $('#aiDlgSwitch').classList.toggle('on', dlgOn);
+    };
+    window.aiConfirmSave = function () {
+        var key = curKey, c = cfg();
+        c.configured = true;
+        draftAlgo[key] = dlgOn;
+        if (editingDevice) editingDevice.algo = Object.assign({}, draftAlgo);
+        renderDraftAlgo();
+        $('#aiConfirm').classList.remove('show');
+        renderStates();
+        aiCloseEditor();
+        dirty = false;
+        __pcToast('「' + META[key].name + '」规则已保存' + (dlgOn ? '并启用' : '（未启用）'));
+    };
+
+    /* ---------- 包装原有抽屉逻辑 ---------- */
+    var _openAlgo = window.openAlgo;
+    window.openAlgo = function (id) {
+        _openAlgo(id);
+        renderStates();
+        setFoot('list');
+    };
+    var _closeAlgo = window.closeAlgo;
+    window.closeAlgo = function (e) {
+        if (e && e.target !== e.currentTarget) return;
+        curKey = null; drawing = false; dirty = false;
+        var dr = document.querySelector('#algoMask .drawer');
+        if (dr) dr.classList.remove('show-detail');
+        _closeAlgo(e);
+    };
+    var _toggleAlgo = window.toggleAlgo;
+    window.toggleAlgo = function (k) {
+        _toggleAlgo(k);
+        renderStates();
+    };
+})();
 </script>
 </body>
 </html>

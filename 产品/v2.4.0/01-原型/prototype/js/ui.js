@@ -9,8 +9,6 @@
             el.id = 'uiToast';
             el.className = 'msg info';
             el.innerHTML = '<span class="m-ic" id="uiToastIc">i</span><span id="uiToastText"></span>';
-            el.setAttribute('role', 'status');
-            el.setAttribute('aria-live', 'polite');
             document.body.appendChild(el);
         }
         return el;
@@ -57,15 +55,18 @@
     var RUN_IC = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>';
 
     function decorateConcl() {
-        Array.prototype.forEach.call(document.querySelectorAll('.concl'), function (c) {
-            if (c.classList.contains('busy')) return;
-            if (!c.classList.contains('bubble')) c.classList.add('bubble');
+        Array.prototype.forEach.call(document.querySelectorAll('.concl,.ins-msg'), function (c) {
+            var isConcl = c.classList.contains('concl');
+            if (isConcl) {
+                if (c.classList.contains('busy')) return;
+                if (!c.classList.contains('bubble')) c.classList.add('bubble');
+            }
             if (c.querySelector('.concl-run')) return;
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'concl-run';
-            b.innerHTML = RUN_IC;
-            b.title = '重新分析'; b.setAttribute('aria-label', '重新分析');
+            b.innerHTML = RUN_IC + '<span class="concl-run-t">重新分析</span>';
+            b.setAttribute('aria-label', '重新分析');
             c.appendChild(b);
         });
     }
@@ -78,7 +79,7 @@
         c.innerHTML = '<div class="ai-think"><span class="ai-spin"></span><span class="ai-think-t">正在读取本页指标</span><span class="ai-dots"><i></i><i></i><i></i></span></div>' +
             '<div class="ins-skel"><span class="sk" style="width:92%"></span><span class="sk" style="width:74%"></span></div>';
         var t = c.querySelector('.ai-think-t');
-        var steps = ['正在读取本页指标', '正在对比参考值', '正在更新建议'];
+        var steps = ['正在读取本页指标', '正在对比参考值', '正在重新统计'];
         var i = 0;
         var tm = setInterval(function () { i++; if (i < steps.length) t.textContent = steps[i]; }, 450);
         setTimeout(function () {
@@ -135,10 +136,11 @@
         else fn();
     }
 
+    /* 仅 PC（pc.css）页面挂载「重新分析」；APP（app.css）页面按需求不挂载按钮与头像 */
     if (document.querySelector('link[href*="pc.css"]')) {
         ready(function () {
             decorateConcl();
-            var root = document.querySelector('.content') || document.body;
+            var root = document.querySelector('.content') || document.querySelector('.app-content') || document.body;
             var pending = false;
             new MutationObserver(function () {
                 if (pending) return;
@@ -152,7 +154,7 @@
                 var rpRun = e.target.closest && e.target.closest('.rp-run');
                 if (rpRun) {
                     var rp = rpRun.closest('.rp');
-                    if (rp && rp.getAttribute('data-done') === '1') toast('简报已生成，可直接转发（演示）', 'success');
+                    if (rp && rp.getAttribute('data-done') === '1') toast('简报已生成，可直接发给店长（演示）', 'success');
                     else runSummaryScan(rp);
                     return;
                 }

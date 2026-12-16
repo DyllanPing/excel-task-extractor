@@ -21,12 +21,11 @@
                         <span class="page-sub" id="holSub"></span>
                     </div>
 
-                    <div class="box">
+                    <div class="filter-plate">
                         <div class="form-row">
                             <div class="form-item">
-                                <span class="label">店铺:</span>
-                                <div class="sel-wrap" data-sel>
-                                    <div class="ipt sel-ctrl"><span class="sel-val">望京SOHO旗舰店</span><span class="chev">▼</span></div>
+                                <div class="sel-wrap store-pill" data-sel>
+                                    <div class="sel-ctrl"><span class="pill-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="sel-val">望京SOHO旗舰店</span><span class="chev">▼</span></div>
                                     <div class="sel-menu">
                                         <div class="sel-opt on" data-store="wangjing">望京SOHO旗舰店</div>
                                         <div class="sel-opt" data-store="guomao">国贸店</div>
@@ -48,9 +47,8 @@
                                     <span class="seg" data-type="workday">工作日</span>
                                 </div>
                             </div>
-                            <div class="form-item float-right">
-                                <button class="btn" id="holReset">重 置</button>
-                                <button class="btn primary" id="holQuery">查 询</button>
+                            <div class="form-item">
+                                <button class="btn ghost" id="holReset">重 置</button>
                             </div>
                         </div>
                     </div>
@@ -62,28 +60,28 @@
     </div>
 </div>
 <script src="../js/site.js"></script>
-<script src="../js/ui.js"></script>
-<script src="../js/report-data.js"></script>
+<script src="../js/ui.js?v=20261119"></script>
+<script src="../js/analysis-dict.js?v=20261120a"></script>
+<script src="../js/data-source.js"></script>
+<script src="../js/report-data.js?v=20261120a"></script>
 <script src="../js/charts.js"></script>
-<script src="../js/shell.js"></script>
+<script src="../js/shell.js?v=20261212"></script>
 <script>
 (function () {
     "use strict";
     var RD = window.ReportData, U = RD.U, IC = RD.ICONS;
-    var ENT = RD.detectEnt();
-    if (ENT) RD.setScope(ENT);
-    var state = { store:RD.STORE_KEYS[0], year:2026, type:"holiday" };
+    var state = { store:"wangjing", year:2026, type:"holiday" };
 
     function $(id){ return document.getElementById(id); }
 
     function render() {
         var h = RD.getHoliday(state);
         var H = h.H, W = h.W;
-        var diffPct = U.pctOf(H.avgEnter, W.avgEnter);
+        var diffPct = U.pctOf(H.avgInflow, W.avgInflow);
         var peak = h.peak;
         var best = h.yoy.reduce(function (a, b) { return a.ch >= b.ch ? a : b; });
         var worst = h.yoy.reduce(function (a, b) { return a.ch <= b.ch ? a : b; });
-        var groupsTop = h.groups.slice().sort(function (a, b) { return b.enter - a.enter; }).slice(0, 5);
+        var groupsTop = h.groups.slice().sort(function (a, b) { return b.inflowTotal - a.inflowTotal; }).slice(0, 5);
 
         $("holSub").textContent = U.storeName(state.store) + " · " + h.year + " 年 · " + (h.isHol ? "节假日" : "工作日") + "视角 · 节假日按国家法定口径";
         var wrap = document.querySelector("[data-sel]");
@@ -98,47 +96,57 @@
             s.classList.toggle("on", s.getAttribute("data-type") === state.type);
         });
 
-        var html = '<div class="box"><div class="box-title">节假日经营特征' + U.scoreTitle(H.scores.total, 80) + '<span class="title-note">' + h.year + ' 年 · 节假日 ' + H.days + ' 天 / 工作日 ' + W.days + ' 天</span></div>' +
-            '<p class="sec-lead">节假日日均 <b>' + U.num(H.avgEnter) + ' 人次</b>，是工作日（<b>' + U.num(W.avgEnter) + ' 人次</b>）的 <b>' + U.one(H.avgEnter / Math.max(1, W.avgEnter)) + ' 倍</b>；高峰时段出现在 <b>' + RD.HOURS[h.hourPeak] + '</b>。</p>' +
+        var html = '<div class="box"><div class="box-title">节假日经营特征' + U.scoreTitle(H.scores.total, 80) + '<span class="title-note">' + h.year + ' 年 · 节假日 ' + H.days + ' 天 / 工作日 ' + W.days + ' 天 · 分时对比</span></div>' +
+            '<p class="sec-lead">节假日日均进入 <b>' + U.num(H.avgInflow) + ' 人次</b>，是工作日（<b>' + U.num(W.avgInflow) + ' 人次</b>）的 <b>' + U.one(H.avgInflow / Math.max(1, W.avgInflow)) + ' 倍</b>；高峰时段出现在 <b>' + RD.HOURS[h.hourPeak] + '</b>。</p>' +
             '<div class="stat-cards">' +
-                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">节假日日均</div><div class="sc-v">' + U.num(H.avgEnter) + '<span>人次</span></div><div class="sc-d">共 ' + H.days + ' 天 · 评分 ' + H.scores.total + ' 分</div></div></div>' +
-                '<div class="stat-card"><span class="sc-ic teal">' + IC.trend18 + '</span><div><div class="sc-k">工作日日均</div><div class="sc-v">' + U.num(W.avgEnter) + '<span>人次</span></div><div class="sc-d">共 ' + W.days + ' 天 · 评分 ' + W.scores.total + ' 分</div></div></div>' +
+                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">节假日日均进入</div><div class="sc-v">' + U.num(H.avgInflow) + '<span>人次</span></div><div class="sc-d">共 ' + H.days + ' 天 · 告警 ' + H.alarmTotal + ' 条</div></div></div>' +
+                '<div class="stat-card"><span class="sc-ic teal">' + IC.trend18 + '</span><div><div class="sc-k">工作日日均进入</div><div class="sc-v">' + U.num(W.avgInflow) + '<span>人次</span></div><div class="sc-d">共 ' + W.days + ' 天 · 告警 ' + W.alarmTotal + ' 条</div></div></div>' +
                 '<div class="stat-card"><span class="sc-ic orange">' + IC.clock18 + '</span><div><div class="sc-k">节假日差异</div><div class="sc-v">' + (diffPct >= 0 ? "+" : "") + U.one(diffPct) + '<span>%</span></div><div class="sc-d">对比工作日日均</div></div></div>' +
-                '<div class="stat-card"><span class="sc-ic purple">' + IC.target + '</span><div><div class="sc-k">峰值日</div><div class="sc-v">' + U.num(peak.enter) + '<span>人次</span></div><div class="sc-d">' + U.fmtMD(peak.iso) + ' ' + U.weekdayCN(peak.date) + ' · ' + (peak.isHoliday ? "节假日" : "工作日") + '</div></div></div>' +
+                '<div class="stat-card"><span class="sc-ic purple">' + IC.target + '</span><div><div class="sc-k">峰值日</div><div class="sc-v">' + U.num(peak.inflowTotal) + '<span>人次</span></div><div class="sc-d">' + U.fmtMD(peak.iso) + ' ' + U.weekdayCN(peak.date) + ' · ' + (peak.isHoliday ? "节假日" : "工作日") + '</div></div></div>' +
             '</div>' +
-            '<div class="sub-title">分时对比<span class="sub-note">节假日 vs 工作日 · 各时段平均进入人次</span></div>' +
+            '<div class="sub-title">分时对比<span class="sub-note">节假日 vs 工作日 · 各时段日均进入人次</span></div>' +
             '<div class="legend-row"><span class="legend-item"><span class="legend-dot" style="background:#2d68f6"></span>节假日</span><span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>工作日</span></div>' +
             '<div class="chart" id="holLine"></div>' +
-            '<div class="concl"><span class="tag' + (diffPct >= 15 ? " orange" : " teal") + '">' + (diffPct >= 15 ? "节假日明显更旺" : "节假日与工作日接近") + '</span>节假日日均 <b>' + U.num(H.avgEnter) + ' 人次</b>，较工作日 <b>' + (diffPct >= 0 ? "高 " : "低 ") + U.one(Math.abs(diffPct)) + '%</b>，高峰时段在 <b>' + RD.HOURS[h.hourPeak] + '</b><span class="why">——依据：节假日 ' + H.days + ' 天与工作日 ' + W.days + ' 天逐时均值对比</span><span class="adv">，建议节假日提前 30 分钟补人，把高峰时段收银和导购排满。</span><span class="ref-line">参考值：<b>节假日日均应高于工作日 15% 以上</b></span></div>' +
+            /* 标准情况：HOLI_PEAK（双端同源） */
+            (function () {
+                var anH = window.AnalysisDict.get("HOLI_PEAK", {
+                    peakLevel: diffPct >= 15 ? "warn" : "ok",
+                    holi: U.num(H.avgInflow), holiDir: diffPct >= 0 ? "高" : "低",
+                    holiDiff: U.one(Math.abs(diffPct)), peakHour: RD.HOURS[h.hourPeak],
+                    holiDays: H.days, workDays: W.days
+                });
+                return '<div class="concl"><span class="tag' + (diffPct >= 15 ? " orange" : " teal") + '">' + (diffPct >= 15 ? "节假日明显更旺" : anH.levelName) + '</span>' + anH.text + '<span class="why">——依据：' + anH.basis + '</span><span class="ref-line">参考规则：' + anH.rule + '</span></div>';
+            })() +
         '</div>';
 
         html += '<div class="box"><div class="box-title">节假日 / 工作日指标对照<span class="title-note">同店同一年度口径</span></div>' +
             '<table class="env-table"><thead><tr><th>指标</th><th>节假日</th><th>工作日</th><th>差异</th></tr></thead><tbody>' +
-                '<tr><td>日均进入人次</td><td><b>' + U.num(H.avgEnter) + '</b> 人次</td><td><b>' + U.num(W.avgEnter) + '</b> 人次</td><td class="' + (H.avgEnter >= W.avgEnter ? "trend-up" : "trend-down") + '">' + (H.avgEnter >= W.avgEnter ? "+" : "") + U.one(diffPct) + '%</td></tr>' +
-                '<tr><td>平均进店率</td><td>' + U.one(H.rate) + '%</td><td>' + U.one(W.rate) + '%</td><td class="' + (H.rate >= W.rate ? "trend-up" : "trend-down") + '">' + (H.rate >= W.rate ? "+" : "") + U.one(H.rate - W.rate) + ' pt</td></tr>' +
-                '<tr><td>平均整洁度</td><td>' + H.clean + ' 分</td><td>' + W.clean + ' 分</td><td class="' + (H.clean >= W.clean ? "trend-up" : "trend-down") + '">' + (H.clean >= W.clean ? "+" : "") + (H.clean - W.clean) + ' 分</td></tr>' +
+                '<tr><td>日均进入人次</td><td><b>' + U.num(H.avgInflow) + '</b> 人次</td><td><b>' + U.num(W.avgInflow) + '</b> 人次</td><td class="' + (H.avgInflow >= W.avgInflow ? "trend-up" : "trend-down") + '">' + (H.avgInflow >= W.avgInflow ? "+" : "") + U.one(diffPct) + '%</td></tr>' +
+                '<tr><td>日均高峰小时值</td><td>' + U.num(H.peakVal) + ' 人/时</td><td>' + U.num(W.peakVal) + ' 人/时</td><td class="' + (H.peakVal >= W.peakVal ? "trend-up" : "trend-down") + '">' + (H.peakVal >= W.peakVal ? "+" : "") + U.one(U.pctOf(H.peakVal, W.peakVal)) + '%</td></tr>' +
+                '<tr><td>日均告警数</td><td>' + U.one(H.alarmTotal / H.days) + ' 条</td><td>' + U.one(W.alarmTotal / W.days) + ' 条</td><td class="' + ((H.alarmTotal / H.days) <= (W.alarmTotal / W.days) ? "trend-up" : "trend-down") + '">' + (((H.alarmTotal / H.days) <= (W.alarmTotal / W.days)) ? "减少" : "增加") + ' ' + U.one(Math.abs(H.alarmTotal / H.days - W.alarmTotal / W.days)) + ' 条</td></tr>' +
                 '<tr><td>综合评分</td><td>' + H.scores.total + ' 分</td><td>' + W.scores.total + ' 分</td><td class="' + (H.scores.total >= W.scores.total ? "trend-up" : "trend-down") + '">' + (H.scores.total >= W.scores.total ? "+" : "") + (H.scores.total - W.scores.total) + ' 分</td></tr>' +
             '</tbody></table>' +
-            '<div class="concl"><span class="tag teal">排班依据</span>节假日客流更高、进店率 <b>' + U.one(H.rate) + '%</b>，整洁度 <b>' + H.clean + ' 分</b>' +
+            '<div class="concl"><span class="tag teal">排班依据</span>节假日日均进入 <b>' + U.num(H.avgInflow) + ' 人次</b>，日均高峰 <b>' + U.num(H.peakVal) + ' 人/时</b>' +
                 '<span class="why">——依据：节假日高峰集中在 ' + RD.HOURS[h.hourPeak] + ' 前后</span>' +
-                '<span class="adv">，建议节假日单独使用一套排班模板，并在高峰前完成一次巡检。</span></div>' +
+                '</div>' +
         '</div>';
 
-        html += '<div class="box"><div class="box-title">节假日同比<span class="title-note">' + (h.year - 1) + ' 年同期对照</span></div>' +
-            '<table class="env-table"><thead><tr><th>节假日</th><th>本期区间</th><th>本期人次</th><th>去年同期</th><th>变化</th></tr></thead><tbody>' +
+        html += '<div class="box"><div class="box-title">节假日同比<span class="title-note">' + (h.year - 1) + ' 年同期对照 · 按日均进入人次对比（各年份按自身法定假期区间）</span></div>' +
+            '<table class="env-table"><thead><tr><th>节假日</th><th>本期区间</th><th>本期日均</th><th>去年同期</th><th>变化</th></tr></thead><tbody>' +
             h.yoy.map(function (r) {
-                return '<tr><td>' + r.name + '</td><td>' + U.fmtMD(r.start) + ' ~ ' + U.fmtMD(r.end) + '</td><td><b>' + U.num(r.cur.enter) + '</b> 人次</td><td>' + U.num(r.prev.enter) + ' 人次</td><td class="' + (r.ch >= 0 ? "trend-up" : "trend-down") + '">' + (r.ch >= 0 ? "+" : "") + U.one(r.ch) + '%</td></tr>';
+                if (!r.prev) return '<tr><td>' + r.name + '</td><td>' + U.fmtMD(r.start) + ' ~ ' + U.fmtMD(r.end) + '</td><td><b>' + U.num(r.curAvg) + '</b> 人次/日</td><td>—</td><td>—</td></tr>';
+                return '<tr><td>' + r.name + '</td><td>' + U.fmtMD(r.start) + ' ~ ' + U.fmtMD(r.end) + '</td><td><b>' + U.num(r.curAvg) + '</b> 人次/日</td><td>' + U.fmtMD(r.prevStart) + ' ~ ' + U.fmtMD(r.prevEnd) + ' · ' + U.num(r.prevAvg) + ' 人次/日</td><td class="' + (r.ch >= 0 ? "trend-up" : "trend-down") + '">' + (r.ch >= 0 ? "+" : "") + U.one(r.ch) + '%</td></tr>';
             }).join("") + '</tbody></table>' +
-            '<div class="concl"><span class="tag">' + best.name + '增长最好</span>' + best.name + '同比 <b>' + (best.ch >= 0 ? "+" : "") + U.one(best.ch) + '%</b>，' + worst.name + '同比 <b>' + (worst.ch >= 0 ? "+" : "") + U.one(worst.ch) + '%</b><span class="why">——依据：' + h.year + ' 年各节假日总人次与 ' + (h.year - 1) + ' 年同期对比</span><span class="adv">，建议复盘' + worst.name + '的下滑原因，把' + best.name + '的活动方案复用到其他节假日。</span><span class="ref-line">参考值：<b>节假日同比波动 10% 以内为正常</b></span></div>' +
+            '<div class="concl"><span class="tag">' + best.name + '增长最好</span>' + best.name + '日均同比 <b>' + (best.ch >= 0 ? "+" : "") + U.one(best.ch) + '%</b>，' + worst.name + '日均同比 <b>' + (worst.ch >= 0 ? "+" : "") + U.one(worst.ch) + '%</b><span class="why">——依据：' + h.year + ' 年各节假日日均进入人次与 ' + (h.year - 1) + ' 年同期对比（各年份按自身法定假期区间）</span><span class="ref-line">参考值：<b>节假日同比波动 10% 以内为正常</b></span></div>' +
         '</div>';
 
         html += '<div class="box"><div class="box-title">' + (h.isHol ? "节假日" : "工作日") + '关键日明细<span class="title-note">按进入人次排序 · 前 5 天</span></div>' +
-            '<table class="env-table"><thead><tr><th>日期</th><th>星期</th><th>进入人次</th><th>进店率</th><th>整洁度</th><th>综合评分</th></tr></thead><tbody>' +
+            '<table class="env-table"><thead><tr><th>日期</th><th>星期</th><th>进入人次</th><th>高峰小时值</th><th>告警数</th><th>综合评分</th></tr></thead><tbody>' +
             groupsTop.map(function (x) {
-                return '<tr><td>' + x.iso + '</td><td>' + U.weekdayCN(x.date) + '</td><td><b>' + U.num(x.enter) + '</b> 人次</td><td>' + U.one(x.rate) + '%</td><td>' + x.clean + ' 分</td><td>' + x.scores.total + ' 分</td></tr>';
+                return '<tr><td>' + x.iso + '</td><td>' + U.weekdayCN(x.date) + '</td><td><b>' + U.num(x.inflowTotal) + '</b> 人次</td><td>' + x.peakVal + ' 人/时</td><td>' + x.alarmTotal + ' 条</td><td>' + x.scores.total + ' 分</td></tr>';
             }).join("") + '</tbody></table>' +
-            '<div class="concl"><span class="tag teal">峰值可复制</span>' + (h.isHol ? "节假日" : "工作日") + '客流最高的一天是 <b>' + U.fmtMD(peak.iso) + ' ' + U.weekdayCN(peak.date) + '</b>（<b>' + U.num(peak.enter) + '</b> 人次）' +
-                '<span class="why">——依据：按当日进入人次排序</span><span class="adv">，建议把这一天的排班与陈列作为该类型日的标准模板。</span></div>' +
+            '<div class="concl"><span class="tag teal">峰值可复制</span>' + (h.isHol ? "节假日" : "工作日") + '进入人次最高的一天是 <b>' + U.fmtMD(peak.iso) + ' ' + U.weekdayCN(peak.date) + '</b>（<b>' + U.num(peak.inflowTotal) + '</b> 人次）' +
+                '<span class="why">——依据：按当日进入人次排序</span></div>' +
         '</div>';
 
         $("holBody").innerHTML = html;
@@ -149,8 +157,8 @@
                 el.innerHTML = window.Charts.line({
                     width: el.clientWidth || 860, height: 300, labels: RD.HOURS,
                     series: [
-                        {name:"节假日", color:"#2d68f6", data:H.hours, area:true},
-                        {name:"工作日", color:"#f59e0b", data:W.hours}
+                        {name:"节假日 inflow", color:"#2d68f6", data:H.inflowHours, area:true},
+                        {name:"工作日 inflow", color:"#f59e0b", data:W.inflowHours}
                     ]
                 });
             }
@@ -158,18 +166,17 @@
     }
 
     var wrap = document.querySelector("[data-sel]");
-    RD.buildStoreMenu(wrap);
     wrap.querySelector(".sel-ctrl").addEventListener("click", function (e) {
         e.stopPropagation();
         wrap.classList.toggle("open");
     });
-    wrap.querySelector(".sel-menu").addEventListener("click", function (e) {
-        var op = e.target.closest && e.target.closest(".sel-opt");
-        if (!op) return;
-        e.stopPropagation();
-        state.store = op.getAttribute("data-store");
-        wrap.classList.remove("open");
-        render();
+    wrap.querySelectorAll(".sel-opt").forEach(function (op) {
+        op.addEventListener("click", function (e) {
+            e.stopPropagation();
+            state.store = op.getAttribute("data-store");
+            wrap.classList.remove("open");
+            render();
+        });
     });
     document.addEventListener("click", function () { wrap.classList.remove("open"); });
 
@@ -185,20 +192,11 @@
             render();
         });
     });
-    $("holQuery").addEventListener("click", render);
+
     $("holReset").addEventListener("click", function () {
-        state = { store:RD.STORE_KEYS[0], year:2026, type:"holiday" };
+        state = { store:"wangjing", year:2026, type:"holiday" };
         render();
     });
-
-    /* 平台 / 总部切换企业：切换数据域并回到该企业第一家门店 */
-    var pageHead = document.querySelector(".main .page-head");
-    if (pageHead) pageHead.__patrolEntChange = function (id) {
-        RD.setScope(id);
-        state.store = RD.STORE_KEYS[0];
-        RD.buildStoreMenu(wrap);
-        render();
-    };
 
     render();
 })();

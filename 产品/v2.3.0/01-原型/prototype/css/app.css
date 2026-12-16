@@ -749,7 +749,7 @@ body::-webkit-scrollbar{display:none}
 .form-list .form-item textarea{height:auto;min-height:84px;padding:10px 12px;line-height:1.5;resize:vertical}
 .form-list .form-item select:focus,.form-list .form-item input[type=text]:focus,.form-list .form-item textarea:focus{border-color:var(--blue);background-color:#fff}
 
-/* ============ V2.3.1 经营报表首页 · V2.3.0 尺寸与底板风格 ============ */
+/* ============ V2.4.0 经营报表首页 · V2.3.0 尺寸与底板风格 ============ */
 /* 店铺面板：V2.3.0 渐变底板 */
 body.p-report-home .home-banner{cursor:pointer;transition:transform .14s}
 body.p-report-home .home-banner:active{transform:scale(.98)}

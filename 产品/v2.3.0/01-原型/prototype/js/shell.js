@@ -1,4 +1,4 @@
-/* AI商企视界 2.3.1 —— PC 外壳（顶栏 + 左侧二级菜单 + SPA 无刷新导航）
+/* AI商企视界 2.4.0 —— PC 外壳（顶栏 + 左侧二级菜单 + SPA 无刷新导航）
  * 依赖 js/site.js（菜单与版本文案单一配置源），需在 shell.js 之前引入。
  * 用法：<body data-top="video|patrol" data-side="overview|inspection|…">
  * 页面需保留 #appTopbar 与 #appSidebar 占位。

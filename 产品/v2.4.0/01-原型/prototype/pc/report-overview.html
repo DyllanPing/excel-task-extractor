@@ -15,63 +15,56 @@
         <div id="appSidebar"></div>
         <div class="main">
             <div class="content">
-                <div class="page active">
+                <div class="page ov-fit active">
                     <div class="page-head">
                         <h2>经营报表</h2>
                         <span class="page-sub" id="ovSub"></span>
                     </div>
 
-                    <div class="box">
-                        <div class="form-row">
-                            <div class="form-item">
-                                <span class="label">店铺:</span>
-                                <div class="sel-wrap" data-sel>
-                                    <div class="ipt sel-ctrl"><span class="sel-val">望京SOHO旗舰店</span><span class="chev">▼</span></div>
-                                    <div class="sel-menu">
-                                        <div class="sel-opt on" data-store="wangjing">望京SOHO旗舰店</div>
-                                        <div class="sel-opt" data-store="guomao">国贸店</div>
-                                        <div class="sel-opt" data-store="zhongguancun">中关村店</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-item">
-                                <span class="label">日期:</span>
-                                <input class="ipt" type="date" id="ovDate" value="2026-10-19" min="2026-01-01" max="2026-12-31">
-                            </div>
-                            <div class="form-item float-right">
-                                <button class="btn" id="ovReset">重 置</button>
-                                <button class="btn primary" id="ovQuery">查 询</button>
+                    <div class="filter-plate">
+                        <div class="sel-wrap store-pill" data-sel>
+                            <div class="sel-ctrl"><span class="pill-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="sel-val">望京SOHO旗舰店</span><span class="chev">▼</span></div>
+                            <div class="sel-menu">
+                                <div class="sel-opt on" data-store="wangjing">望京SOHO旗舰店</div>
+                                <div class="sel-opt" data-store="guomao">国贸店</div>
+                                <div class="sel-opt" data-store="zhongguancun">中关村店</div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="box score-box" id="ovScoreBox"></div>
-
                     <div class="box">
-                        <div class="box-title">实时动态<span class="title-note">静态示例 · 数据截至 10:45</span><span class="live-badge"><i></i>LIVE</span></div>
+                        <div class="box-title">客流经营评分<span class="title-note" id="ovScoreNote"></span></div>
+                        <div id="ovScoreBody"></div>
+                    </div>
+
+                    <div class="box rt-box">
+                        <div class="box-title">实时动态<span class="title-note">模拟实时推送 · 每 4 秒更新一条</span><span class="live-badge"><i></i>LIVE</span></div>
                         <div class="rt-live">
                             <div class="rt-live-cards">
                                 <div class="rt-card2">
-                                    <div class="rtc-head"><span class="rtc-ic blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5.6a3 3 0 0 1 0 5"/></svg></span>当前在店</div>
+                                    <div class="rtc-head"><span class="rtc-ic blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5.6a3 3 0 0 1 0 5"/></svg></span>今日进入</div>
                                     <div class="rtc-num"><b id="rtInStore">23</b><span>人</span></div>
                                     <div class="rtc-sub" id="rtTrend"></div>
-                                    <div class="rtc-foot" id="rtFoot1">承载上限 32 人</div>
+                                    <div class="rtc-viz"><div class="rtc-spark" id="rtSparkInflow"></div></div>
+                                    <div class="rtc-foot" id="rtFoot1">近30天日均 -- 人次/日</div>
                                 </div>
                                 <div class="rt-card2">
-                                    <div class="rtc-head"><span class="rtc-ic orange"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="18" cy="10" r="2.6"/><path d="M16.8 19c.3-2.3 1.6-3.9 3.9-4.3"/></svg></span>当前排队</div>
-                                    <div class="rtc-num"><b id="rtQueue">3</b><span>人</span></div>
-                                    <div class="rtc-sub" id="rtQueueSub"><i class="rtc-dot orange"></i>预计等待约 2 分钟</div>
-                                    <div class="rtc-foot" id="rtFoot2">排队参考值 5 人</div>
+                                    <div class="rtc-head"><span class="rtc-ic orange"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>今日客流告警</div>
+                                    <div class="rtc-num"><b id="rtAlarm">0</b><span>条</span></div>
+                                    <div class="rtc-sub" id="rtAlarmSub"><i class="rtc-dot orange"></i>排队预警 3 · 重点区域 0</div>
+                                    <div class="rtc-viz"><div class="rtc-spark" id="rtSparkAlarm"></div></div>
+                                    <div class="rtc-foot" id="rtFoot2">告警越少越好</div>
                                 </div>
                                 <div class="rt-card2">
                                     <div class="rtc-head"><span class="rtc-ic teal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/></svg></span>近 1 小时进入</div>
                                     <div class="rtc-num"><b id="rtHour">18</b><span>人</span></div>
                                     <div class="rtc-sub">今日累计 <b id="rtTotal" class="rt-b">96</b> 人次</div>
-                                    <div class="rtc-foot" id="rtFoot3">进店率 76%</div>
+                                    <div class="rtc-viz"><div class="rtc-spark" id="rtSparkHour"></div></div>
+                                    <div class="rtc-foot" id="rtFoot3"></div>
                                 </div>
                             </div>
                             <div class="rt-feed">
-                                <div class="rt-feed-head">最新动态<span class="rt-feed-live">静态</span></div>
+                                <div class="rt-feed-head">最新动态<span class="rt-feed-live">实时</span></div>
                                 <div class="rt-feed-list" id="rtFeed"></div>
                             </div>
                         </div>
@@ -87,17 +80,17 @@
     </div>
 </div>
 <script src="../js/site.js"></script>
-<script src="../js/ui.js"></script>
-<script src="../js/report-data.js"></script>
+<script src="../js/ui.js?v=20261119"></script>
+<script src="../js/analysis-dict.js?v=20261120a"></script>
+<script src="../js/data-source.js"></script>
+<script src="../js/report-data.js?v=20261120a"></script>
 <script src="../js/charts.js"></script>
-<script src="../js/shell.js"></script>
+<script src="../js/shell.js?v=20261212"></script>
 <script>
 (function () {
     "use strict";
     var RD = window.ReportData, U = RD.U, IC = RD.ICONS;
-    var ENT = RD.detectEnt();
-    if (ENT) RD.setScope(ENT);
-    var state = { store: RD.STORE_KEYS[0], date: RD.DEFAULT_DATE };
+    var state = { store: "wangjing", date: RD.DEFAULT_DATE };
 
     var ENTRIES = [
         { n:"日报表", s:"单店单日 · 按小时看客流", href:"report-period.html?period=day",
@@ -112,7 +105,7 @@
           i:'<path d="M3 8.4 4.4 5h6.3L12 8.4"/><path d="M3 8.4V20h9V8.4"/><path d="M13.4 11 14.7 8h5.8L21.8 11"/><path d="M13.4 11v9h8.4v-9"/><rect x="5.3" y="12" width="4.4" height="8" rx=".8" fill="#c7d8ff" stroke="none"/>' },
         { n:"区域对比报表", s:"同店不同摄像头 / 区域", href:"report-area-compare.html",
           i:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M12 4.5v15M3.5 12h17"/><rect x="5" y="6.1" width="5" height="4.1" rx="1" fill="#c7d8ff" stroke="none"/><circle cx="8" cy="15.6" r="1.3" fill="currentColor" stroke="none"/>' },
-        { n:"节假日 / 非节假日报表", s:"节假日与平日经营差异", href:"report-holiday.html",
+        { n:"节假日 / 非节假日报表", s:"节假日与工作日经营差异", href:"report-holiday.html",
           i:'<path d="M6.5 21V4"/><path d="M6.5 4.5h10.8l-2.3 3.4 2.3 3.4H6.5z" fill="#c7d8ff" stroke="none"/><path d="M6.5 4.5h10.8l-2.3 3.4 2.3 3.4H6.5"/>' }
     ];
 
@@ -125,6 +118,111 @@
         }).join("");
     }
 
+    /* ============ 实时动态：迷你趋势带 + 模拟推送（规格同 2.3.0 演示稿，字段为真实算法口径） ============ */
+    var rtState = { inflow: 0, alarm: 0, hour: 0, total: 0, gather: 0, invade: 0, h: 10, m: 45, hist: null };
+    var RT_SPARKS = [
+        { id: "rtSparkInflow", key: "inflow", color: "#2d68f6", amp: 3 },
+        { id: "rtSparkAlarm", key: "alarm", color: "#f59e0b", amp: 1 },
+        { id: "rtSparkHour", key: "hour", color: "#0e9c8a", amp: 4 }
+    ];
+    /* 事件仅保留客流进入 / 离场 / 告警三类真实算法口径 */
+    var RT_POOL = [
+        { dot: "blue", txt: "入口摄像机 客流统计 +1", fx: { inflow: 1, hour: 1, total: 1 } },
+        { dot: "blue", txt: "入口摄像机 客流统计 +2", fx: { inflow: 2, hour: 2, total: 2 } },
+        { dot: "blue", txt: "入口摄像机 客流统计 +1", fx: { inflow: 1, hour: 1, total: 1 } },
+        { dot: "gray", txt: "客流统计 离场 -1", fx: { hour: -1 } },
+        { dot: "orange", txt: "客流告警 · 排队预警 触发 1 条", fx: { alarm: 1, gather: 1 } },
+        { dot: "orange", txt: "客流告警 · 重点区域滞留 触发 1 条", fx: { alarm: 1, invade: 1 } }
+    ];
+    function rtPad(n) { return (n < 10 ? "0" : "") + n }
+    function rtPop(id, v) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = v;
+        el.classList.remove("pop");
+        void el.offsetWidth;
+        el.classList.add("pop");
+    }
+    /* 12 点趋势带种子：左旧右新，末点 = 当前值 */
+    function rtSeedHist(v, amp, n) {
+        var pts = [], x = Math.max(0, Math.round(v - Math.round((Math.random() * 2 - 1) * amp * (n - 1) / 2))), i;
+        for (i = 0; i < n - 1; i++) { x = Math.max(0, Math.round(x + (Math.random() * 2 - 1) * amp)); pts.push(x); }
+        pts.push(Math.round(v));
+        return pts;
+    }
+    function rtPushHist() {
+        RT_SPARKS.forEach(function (s) {
+            var a = rtState.hist[s.key];
+            if (!a) return;
+            a.push(Math.round(rtState[s.key]));
+            if (a.length > 12) a.shift();
+        });
+    }
+    function rtDrawSpark(spec) {
+        var el = document.getElementById(spec.id);
+        if (!el) return;
+        var pts = rtState.hist[spec.key];
+        if (!pts || pts.length < 2) return;
+        var w = 240, h = 44, max = Math.max.apply(null, pts) + 1, min = Math.min.apply(null, pts) - 1;
+        if (max <= min) max = min + 1;
+        var X = function (i) { return 2 + (w - 6) * i / (pts.length - 1) };
+        var Y = function (x) { return 5 + (h - 12) * (1 - (x - min) / (max - min)) };
+        var line = pts.map(function (x, i) { return X(i).toFixed(1) + " " + Y(x).toFixed(1) }).join(" L");
+        var gid = "rtlg-" + spec.id;
+        el.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
+            '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="' + spec.color + '" stop-opacity=".22"/><stop offset="1" stop-color="' + spec.color + '" stop-opacity="0"/></linearGradient></defs>' +
+            '<path d="M' + line + ' L' + X(pts.length - 1).toFixed(1) + ' ' + h + ' L2 ' + h + ' Z" fill="url(#' + gid + ')"/>' +
+            '<path d="M' + line + '" fill="none" stroke="' + spec.color + '" stroke-width="2" stroke-linecap="round"/>' +
+            '<circle cx="' + X(pts.length - 1).toFixed(1) + '" cy="' + Y(pts[pts.length - 1]).toFixed(1) + '" r="3.2" fill="' + spec.color + '">' +
+            '<animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/></circle></svg>';
+    }
+    /* 切换店铺 / 日期时重置实时数据与趋势带 */
+    function rtResetRT(rt) {
+        rtState.inflow = rt.inflow;
+        rtState.alarm = rt.alarmTotal;
+        rtState.hour = rt.peakVal;
+        rtState.total = rt.net;
+        rtState.gather = rt.alarmPersonGather;
+        rtState.invade = rt.alarmInvade;
+        rtState.h = 10; rtState.m = 45;
+        rtState.hist = {
+            inflow: rtSeedHist(rtState.inflow, 3, 12),
+            alarm: rtSeedHist(rtState.alarm, 1, 12),
+            hour: rtSeedHist(rtState.hour, 4, 12)
+        };
+        RT_SPARKS.forEach(rtDrawSpark);
+    }
+    function rtTick() {
+        var ev = RT_POOL[Math.floor(Math.random() * RT_POOL.length)];
+        var fx = ev.fx;
+        if (fx.alarm && rtState.alarm >= 12) return;
+        if (fx.inflow) { rtState.inflow += fx.inflow; rtPop("rtInStore", rtState.inflow); }
+        if (fx.alarm) {
+            rtState.alarm += fx.alarm;
+            if (fx.gather) rtState.gather += fx.gather;
+            if (fx.invade) rtState.invade += fx.invade;
+            rtPop("rtAlarm", rtState.alarm);
+            document.getElementById("rtAlarmSub").innerHTML = '<i class="rtc-dot orange"></i>排队预警 ' + rtState.gather + ' · 重点区域 ' + rtState.invade;
+            document.getElementById("rtFoot2").textContent = rtState.alarm <= 3 ? "告警较少 · 达标" : "告警偏多 · 需关注";
+        }
+        if (fx.hour) { rtState.hour = Math.max(0, rtState.hour + fx.hour); rtPop("rtHour", rtState.hour); }
+        if (fx.total) { rtState.total += fx.total; rtPop("rtTotal", rtState.total); }
+        rtPushHist();
+        RT_SPARKS.forEach(rtDrawSpark);
+        rtState.m += 1 + Math.floor(Math.random() * 2);
+        if (rtState.m >= 60) { rtState.m -= 60; rtState.h += 1; }
+        var feed = document.getElementById("rtFeed");
+        if (feed) {
+            var row = document.createElement("div");
+            row.className = "rt-fe new";
+            row.innerHTML = '<i class="dot ' + ev.dot + '"></i><span class="t">' + rtState.h + ':' + rtPad(rtState.m) + '</span><span>' + ev.txt + '</span>';
+            feed.insertBefore(row, feed.firstChild);
+            while (feed.children.length > 5) feed.removeChild(feed.lastChild);
+        }
+    }
+    if (!(window.DataSource && DataSource.isRealOnly())) setInterval(rtTick, 4000);
+
     function syncStore() {
         var wrap = document.querySelector("[data-sel]");
         wrap.querySelector(".sel-val").textContent = U.storeName(state.store);
@@ -136,84 +234,66 @@
     function render() {
         var sm = RD.getSummary(state.store, state.date);
         document.getElementById("ovSub").textContent = "总览 · " + sm.storeName + " · 统计范围：全店汇总，数据来自店内摄像头";
-        document.getElementById("ovDate").value = state.date;
         syncStore();
 
-        document.getElementById("ovScoreBox").innerHTML =
-            '<div class="box-title">经营评分<span class="title-note">' + sm.date + ' · ' + sm.storeName + ' · 系统自动统计</span></div>' +
+        document.getElementById("ovScoreNote").textContent = sm.date + " · " + sm.storeName + " · 系统自动统计";
+        document.getElementById("ovScoreBody").innerHTML =
             '<div class="score-top"><div class="score-hero">' +
                 '<div class="score-num">' + sm.total + '<span class="score-unit">分</span></div>' +
                 '<div class="stars">' + sm.stars + '</div>' +
-                '<div class="score-pct">超过 ' + sm.better + '% 的同规模门店</div>' +
-                '<div class="score-ref">参考值：80 分以上为良好</div>' +
+                '<div class="score-pct">客流规模 60% + 告警健康 40% · 系统固定规则统计</div>' +
+                '<div class="score-ref">参考值：85 分以上为良好</div>' +
             '</div><div class="ins-bubble"><div class="ins-avatar">' + IC.robot + '</div><div class="ins-body">' +
-                '<div class="ins-name"><span class="ai-tag">' + IC.robot + '</span>经营助手 · 解读当日数据</div>' +
+                '<div class="ins-name"><span class="ai-tag">' + IC.robot + '</span>数据解读 · 当日经营统计</div>' +
                 '<div class="ins-msg"><div class="ai-final">' +
                     '<p>' + sm.insight + '</p>' +
-                    '<p class="ins-adv">' + sm.advice + '</p>' +
                 '</div></div>' +
             '</div></div></div>' +
             '<div class="score-cards">' + sm.kpis.map(function (k) {
-                var g = U.gradeOf(+k.v, k.ref);
+                var g = k.kg === "cap" ? U.capGrade(+k.v, k.ref) : (k.kg === "score" ? U.scoreGradeOf(+k.v) : U.gradeOf(+k.v, k.ref));
+                var refTxt = k.kg === "cap" ? "参考值：近90天高峰 " + k.ref + " 人/时" : (k.kg === "kpi" ? "参考值：近30天日均 " + k.ref + " 人次/日" : "参考值：≥ " + k.ref + (k.u === "%" ? "%" : k.u === "分" ? " 分" : " " + k.u));
                 return '<div class="kpi"><span class="kpi-ic ' + k.ic + '">' + k.svg + '</span><div class="kpi-body">' +
                     '<div class="kpi-name">' + k.n + '</div>' +
                     '<div class="kpi-val">' + k.v + '<span class="kpi-unit">' + k.u + '</span><span class="st ' + g.lv + '">' + g.t + '</span></div>' +
-                    '<div class="kpi-ref">参考值：≥ ' + k.ref + (k.u === "%" ? "%" : " 分") + '</div></div></div>';
+                    '<div class="kpi-ref">' + refTxt + '</div></div></div>';
             }).join("") + '</div>';
 
         var rt = sm.realtime;
-        document.getElementById("rtInStore").textContent = rt.inStore;
-        document.getElementById("rtQueue").textContent = rt.queue;
-        document.getElementById("rtHour").textContent = rt.hour;
-        document.getElementById("rtTotal").textContent = rt.total;
+        document.getElementById("rtInStore").textContent = rt.inflow;
+        document.getElementById("rtAlarm").textContent = rt.alarmTotal;
+        document.getElementById("rtHour").textContent = rt.peakVal;
+        document.getElementById("rtTotal").textContent = rt.net;
         var trend = document.getElementById("rtTrend");
-        trend.className = "rtc-sub " + (rt.up ? "trend-up" : "trend-down");
-        trend.innerHTML = (rt.up ? IC.ARU : IC.ARD) + " 对比昨日同时段 " + (rt.up ? "+" : "-") + Math.abs(rt.diff);
-        document.getElementById("rtQueueSub").innerHTML = '<i class="rtc-dot orange"></i>预计等待约 ' + U.one(rt.waitMin) + ' 分钟';
-        document.getElementById("rtFoot1").textContent = "承载上限 " + rt.capacity + " 人";
-        document.getElementById("rtFoot2").textContent = "排队参考值 5 人";
-        document.getElementById("rtFoot3").textContent = "进店率 " + U.one(rt.rate) + "%";
-
-        document.getElementById("rtFeed").innerHTML = sm.feed.map(function (f) {
+        trend.className = "rtc-sub " + (rt.tup ? "trend-up" : "trend-down");
+        trend.innerHTML = (rt.tup ? IC.ARU : IC.ARD) + " 对比昨日 " + (rt.tup ? "+" : "") + Math.round(rt.tp) + "%";
+        document.getElementById("rtAlarmSub").innerHTML = '<i class="rtc-dot orange"></i>排队预警 ' + rt.alarmPersonGather + ' · 重点区域 ' + rt.alarmInvade;
+        document.getElementById("rtFoot1").textContent = "近30天日均 " + rt.ref30 + " 人次/日";
+        document.getElementById("rtFoot2").textContent = rt.alarmTotal === 0 ? "今日无客流告警 · 状态良好" : (rt.alarmTotal <= 3 ? "告警较少 · 达标" : "告警偏多 · 需关注");
+        document.getElementById("rtFoot3").textContent = "高峰 " + rt.peakHour + " · " + rt.peakVal + " 人";
+        var feedList = window.DataSource ? DataSource.feed(sm.feed) : sm.feed;
+        document.getElementById("rtFeed").innerHTML = feedList.slice(0, 3).map(function (f) {
             return '<div class="rt-fe"><i class="dot ' + f.dot + '"></i><span class="t">' + f.time + '</span><span>' + f.txt + '</span></div>';
         }).join("");
+        var feedBox = document.querySelector(".rt-feed");
+        if (feedBox) feedBox.style.display = feedList.length ? "" : "none";
+        rtResetRT(rt);
     }
 
-    /* 自定义下拉：按当前企业数据域重建门店选项 */
+    /* 自定义下拉 */
     var wrap = document.querySelector("[data-sel]");
-    RD.buildStoreMenu(wrap);
     wrap.querySelector(".sel-ctrl").addEventListener("click", function (e) {
         e.stopPropagation();
         wrap.classList.toggle("open");
     });
-    wrap.querySelector(".sel-menu").addEventListener("click", function (e) {
-        var op = e.target.closest && e.target.closest(".sel-opt");
-        if (!op) return;
-        e.stopPropagation();
-        state.store = op.getAttribute("data-store");
-        wrap.classList.remove("open");
-        render();
+    wrap.querySelectorAll(".sel-opt").forEach(function (op) {
+        op.addEventListener("click", function (e) {
+            e.stopPropagation();
+            state.store = op.getAttribute("data-store");
+            wrap.classList.remove("open");
+            render();
+        });
     });
     document.addEventListener("click", function () { wrap.classList.remove("open"); });
-
-    document.getElementById("ovDate").addEventListener("change", function () {
-        if (this.value) { state.date = this.value; render(); }
-    });
-    document.getElementById("ovQuery").addEventListener("click", render);
-    document.getElementById("ovReset").addEventListener("click", function () {
-        state.store = RD.STORE_KEYS[0];
-        state.date = RD.DEFAULT_DATE;
-        render();
-    });
-
-    /* 平台 / 总部切换企业：切换数据域并回到该企业第一家门店 */
-    var pageHead = document.querySelector(".main .page-head");
-    if (pageHead) pageHead.__patrolEntChange = function (id) {
-        RD.setScope(id);
-        state.store = RD.STORE_KEYS[0];
-        RD.buildStoreMenu(wrap);
-        render();
-    };
 
     renderEntries();
     render();

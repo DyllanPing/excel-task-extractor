@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 店铺对比</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+</head>
+<body class="p-report-store-compare" data-title="店铺对比" data-back="report-home.html">
+    <div id="app">
+        <header class="app-header"></header>
+        <main class="app-content" id="cmpBody"></main>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/site.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/report-data.js"></script>
+    <script src="../js/charts.js"></script>
+    <script src="../js/store-picker.js"></script>
+    <script src="../js/date-picker.js"></script>
+    <script>
+        var S = ReportData, U = S.U;
+        var qp = new URLSearchParams(location.search);
+        var A = S.STORES[qp.get("a")] ? qp.get("a") : (S.STORES[qp.get("store")] ? qp.get("store") : "wangjing");
+        var B = S.STORES[qp.get("b")] ? qp.get("b") : "guomao";
+        var DATE = S.DEFAULT_DATE;
+        if (A === B) B = S.STORE_KEYS[(S.STORE_KEYS.indexOf(A) + 1) % S.STORE_KEYS.length];
+
+        function el(id) { return document.getElementById(id); }
+
+        function pickCmpStore(which) {
+            var current = which === "a" ? A : B;
+            var other = which === "a" ? B : A;
+            StorePicker.open({
+                current: current,
+                onPick: function (key) {
+                    if (key === other) {
+                        UI.toast("对比店铺不能相同");
+                        return;
+                    }
+                    if (which === "a") A = key; else B = key;
+                    render();
+                }
+            });
+        }
+
+        function pickDate() {
+            DatePicker.open({
+                value: DATE,
+                onPick: function (v) { DATE = v; render(); }
+            });
+        }
+
+        function pctTag(cur, prev) {
+            if (!prev) return "";
+            var p = U.pctOf(cur, prev);
+            return '<span class="' + (p >= 0 ? "cmp-up" : "cmp-down") + '">' + (p >= 0 ? "↑" : "↓") + Math.abs(p).toFixed(0) + '%</span>';
+        }
+
+        function card(key, cur, prev) {
+            return '<div class="cmp-card"><div class="cc-head">店铺 · 较去年同期</div>' +
+                '<div class="cc-name">' + S.STORES[key].name + '</div>' +
+                '<div class="cc-row"><span>总到店</span><b>' + U.num(cur.enter) + pctTag(cur.enter, prev.enter) + '</b></div>' +
+                '<div class="cc-row"><span>去重客流</span><b>' + U.num(cur.dedup) + pctTag(cur.dedup, prev.dedup) + '</b></div>' +
+                '<div class="cc-row"><span>进店率</span><b>' + cur.rate.toFixed(1) + '%</b></div>' +
+                '<div class="cc-row"><span>平均停留</span><b>' + cur.stayAvg.toFixed(1) + ' min</b></div>' +
+                '<div class="cc-row"><span>综合评分</span><b style="color:#2d68f6">' + cur.scores.total + '</b></div></div>';
+        }
+
+        function conclusion(c) {
+            var aWin = c.A.enter >= c.B.enter;
+            var win = aWin ? S.STORES[A].short : S.STORES[B].short;
+            var lose = aWin ? S.STORES[B].short : S.STORES[A].short;
+            var betterRate = c.A.rate >= c.B.rate ? win : lose;
+            var betterStay = c.A.stayAvg >= c.B.stayAvg ? win : lose;
+            var loseQueue = aWin ? c.B.scores.queue : c.A.scores.queue;
+            return '<div class="concl"><p><span class="tag">核心判断</span><b>' + win + '</b> 本月客流领先，总到店 ' +
+                U.num(Math.max(c.A.enter, c.B.enter)) + ' 人次，超出 ' + lose + ' <b>' + U.num(Math.abs(c.A.enter - c.B.enter)) + '</b> 人次。</p>' +
+                '<p><span class="tag orange">关注发现</span>' + betterRate + ' 的转化率更高（到店即进入店内的比例），但 ' + betterStay + ' 的平均停留时长更长，场景更完整。</p>' +
+                '<p class="adv"><span class="tag teal">AI 建议</span>建议 ' + lose + ' 向 ' + win + ' 学习入口吸引策略；同时检查收银区排队情况——' +
+                (loseQueue >= 75 ? "排队体验良好" : "排队分较低，需在高峰增派人手") + '。</p></div>';
+        }
+
+        function render() {
+            var c = S.compare("store", { a: A, b: B, date: DATE, range: "month" });
+            el("cmpBody").innerHTML =
+                '<div class="filter-card">' +
+                '<div class="filter-row">' +
+                '<span class="fr-label">对比店铺</span>' +
+                '<div class="fr-chip cmp-a" onclick="pickCmpStore(\'a\')"><span class="fr-name">' + S.STORES[A].short + '</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></div>' +
+                '<span class="fr-label">vs</span>' +
+                '<div class="fr-chip cmp-b" onclick="pickCmpStore(\'b\')"><span class="fr-name">' + S.STORES[B].short + '</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></div></div>' +
+                '<div class="date-pill" style="flex-wrap:wrap;gap:6px">' +
+                '<div class="dp-arrow" onclick="shiftMonth(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>' +
+                '<div class="dp-cal-trigger" onclick="pickDate()">' + DATE + '</div>' +
+                '<div class="dp-arrow" onclick="shiftMonth(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>' +
+                '<div style="width:100%;font-size:10px;color:var(--muted);text-align:center;margin-top:1px">' + DATE.slice(0, 7) + ' · ' + c.days + ' 天 · 点击左侧店铺可切换</div></div>' +
+                '</div>' +
+                '<div class="cmp-grid">' + card(A, c.A, c.pA) + card(B, c.B, c.pB) + '</div>' +
+                '<div class="card"><div class="card-head"><div class="title">核心指标对比</div><div class="note">同周期横向</div></div>' +
+                '<div class="chart" id="cmpChart"></div>' +
+                '<div class="duo-tip">' + S.STORES[A].short + ' <i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2d68f6"></i> · ' + S.STORES[B].short + ' <i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b"></i></div></div>' +
+                '<div class="card"><div class="card-head"><div class="title">结论</div></div>' + conclusion(c) + '</div>' +
+                '<div class="footer-note">V' + Site.VERSION + ' 数据统计 · 以实际对接为准</div>';
+
+            var box = el("cmpChart");
+            box.innerHTML = Charts.dumbbell({
+                width: Math.max(300, box.clientWidth),
+                rows: c.rows,
+                aShort: S.STORES[A].short,
+                bShort: S.STORES[B].short,
+                aColor: "#2d68f6",
+                bColor: "#f59e0b"
+            });
+        }
+
+        function shiftMonth(n) {
+            DATE = U.ymd(U.addMonths(U.parseYMD(DATE), n));
+            render();
+        }
+
+        render();
+    </script>
+</body>
+</html>

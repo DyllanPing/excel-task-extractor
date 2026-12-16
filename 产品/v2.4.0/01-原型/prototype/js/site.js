@@ -1,5 +1,5 @@
 /* AI商企视界 2.4.0 —— 全站单一配置源
- * 版本号 / PC 顶栏与侧栏菜单 / PC 首页卡片 / APP 报表目录，均只在此维护。
+ * 版本号 / PC 角色 / 顶栏与侧栏菜单 / PC 首页卡片 / APP 报表目录，均只在此维护。
  * 页面引用：<script src="../js/site.js"></script>（PC 页在 shell.js 之前，APP 页在业务脚本之前）
  */
 (function () {
@@ -13,58 +13,61 @@
         stores: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.8-4h14.4L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>',
         users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 0 1 0 5"/><path d="M17 14c2.3.6 4 2.7 4 5"/></svg>',
         video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>',
-        alarm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>'
+        account: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c0-3.9 3.4-7 7.5-7s7.5 3.1 7.5 7"/></svg>'
     };
 
     /* PC 顶栏一级入口（按角色组合，见 PC_ROLES） */
     var PC_TOPS = {
         home: { text: "首页", href: "index.html" },
         video: { text: "视频设备", href: "video-device.html" },
-        warn: { text: "智能预警", href: "alarm-list.html", stub: "智能预警" },
+        warn: { text: "智能预警", stub: "智能预警" },
         resource: { text: "视频资源包", href: "resource-package.html" },
         analysis: { text: "统计分析", stub: "统计分析" },
         patrol: { text: "巡店管家", href: "report-overview.html" },
-        account: { text: "账号管理", href: "account-management.html" },
-        ai: { text: "AI检测", stub: "AI检测" }
+        account: { text: "账号管理", href: "account-management.html" }
     };
 
-    /* PC 角色：决定顶栏可见入口；overrides 用于同一入口在不同角色下指向不同页面 */
+    /* PC 角色：决定顶栏可见入口与侧栏可见菜单
+     * platform  平台管理员：既有全部模块 + 账号管理
+     * supervisor 总部账号：与地市管理员一致的 6 个页签，写操作只读
+     * enterprise 企业账号：与 2.3.0 一致
+     */
     var PC_ROLES = {
         platform: {
             name: "平台管理员",
             home: "index.html",
-            tops: ["home", "video", "resource", "account", "ai", "patrol"],
-            /* 巡店管家：只开放报表、告警与工单，点检配置 / 门店管理 / 用户列表不开放 */
+            tops: ["home", "video", "warn", "resource", "analysis", "patrol", "account"],
             sides: {
-                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "alarmlist", "workorders", "autoconfig"],
+                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "inspection", "storemgmt", "users"],
                 account: []
             },
-            overrides: { patrol: "work-orders.html" }
-        },
-        city: {
-            name: "地市管理员",
-            home: "index.html",
-            tops: ["home", "video", "resource", "account", "ai"],
-            sides: { account: [] }
+            cards: ["inspection", "stores", "users", "report", "video", "account"]
         },
         supervisor: {
             name: "总部账号",
             home: "index.html",
-            /* 总部账号：与地市管理员一致的 6 个页签；写操作只读
-             * 2.3.1 已交付的总部账号创建/绑定不在本版重复，账号管理入口不开放 */
             tops: ["home", "video", "warn", "resource", "analysis", "patrol"],
             sides: {
-                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "alarmlist", "inspection", "storemgmt", "users", "workorders", "autoconfig"]
-            },
-            overrides: { patrol: "work-orders.html" }
+                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "inspection", "storemgmt", "users"]
+            }
+        },
+        /* 地市管理员：总部账号的权限参照物，菜单与二级菜单和总部完全一致，保留写操作 */
+        city: {
+            name: "地市管理员",
+            home: "index.html",
+            tops: ["home", "video", "warn", "resource", "analysis", "patrol"],
+            sides: {
+                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "inspection", "storemgmt", "users"]
+            }
         },
         enterprise: {
             name: "企业账号",
             home: "index.html",
-            tops: ["home", "video", "resource", "analysis", "patrol"],
+            tops: ["home", "video", "warn", "resource", "analysis", "patrol"],
             sides: {
-                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "alarmlist", "inspection", "storemgmt", "users", "workorders", "autoconfig"]
-            }
+                patrol: ["overview", "day", "week", "month", "year", "storecmp", "areacmp", "holiday", "inspection", "storemgmt", "users"]
+            },
+            cards: ["inspection", "stores", "users", "report", "video"]
         }
     };
 
@@ -85,28 +88,56 @@
                     { key: "holiday", text: "节假日报表", href: "report-holiday.html" }
                 ]
             },
-            {
-                group: "告警与工单",
-                icon: ICON.alarm,
-                items: [
-                    { key: "alarmlist", text: "AI 告警列表", href: "alarm-list.html" },
-                    { key: "workorders", text: "工单列表", href: "work-orders.html" },
-                    { key: "autoconfig", text: "AI 自动建单", href: "alarm-work-order-config.html" }
-                ]
-            },
-            {
-                group: "巡店配置",
-                icon: ICON.inspection,
-                items: [
-                    { key: "inspection", text: "点检配置", href: "inspection-config.html" },
-                    { key: "storemgmt", text: "门店管理", href: "store-management.html" },
-                    { key: "users", text: "用户列表", href: "roles.html" }
-                ]
-            }
+            { key: "inspection", text: "点检配置", href: "inspection-config.html", icon: ICON.inspection },
+            { key: "storemgmt", text: "门店管理", href: "store-management.html", icon: ICON.stores },
+            { key: "users", text: "用户列表", href: "roles.html", icon: ICON.users }
         ],
-        /* 账号管理由 2.3.1 交付，本版不新增子菜单 */
         account: []
     };
+
+    /* PC 首页常用功能卡片（按角色的 cards 白名单裁剪） */
+    var PC_HOME_CARDS = [
+        {
+            key: "inspection",
+            n: "点检配置", d: "管理点检模板、分类与点检项<br>设置当前使用模板",
+            href: "inspection-config.html", color: "#2d68f6", bg: "#edf2ff", ic: ICON.inspection
+        },
+        {
+            key: "stores",
+            n: "门店管理", d: "管理门店信息<br>关联摄像头设备",
+            href: "store-management.html", color: "#0e9c8a", bg: "#e7f7f4", ic: ICON.stores
+        },
+        {
+            key: "users",
+            n: "用户列表", d: "管理系统用户账号<br>分配所属角色",
+            href: "roles.html", color: "#7c5cff", bg: "#f3efff", ic: ICON.users
+        },
+        {
+            key: "report",
+            n: "经营报表", d: "日 / 周 / 月 / 年报表<br>店铺与区域对比",
+            href: "report-overview.html", color: "#2d68f6", bg: "#e8f0ff", ic: ICON.report
+        },
+        {
+            key: "video",
+            n: "视频设备", d: "设备列表 / 实时画面<br>多企业合并巡看",
+            href: "video-device.html", color: "#0e9c8a", bg: "#e7f7f4", ic: ICON.video
+        },
+        {
+            key: "account",
+            n: "账号管理", d: "总部账号开通<br>绑定企业范围",
+            href: "account-management.html", color: "#7c5cff", bg: "#f3efff", ic: ICON.account
+        }
+    ];
+
+    /* 按角色返回首页卡片：未配置白名单时沿用原项目默认卡片（账号管理仅平台可见） */
+    function homeCards(role) {
+        var cfg = PC_ROLES[role] || PC_ROLES.enterprise;
+        var allow = cfg.cards;
+        return PC_HOME_CARDS.filter(function (c) {
+            if (allow) return allow.indexOf(c.key) !== -1;
+            return c.key !== 'account';
+        });
+    }
 
     /* APP 经营报表目录：周期报表分开列，其余合并 */
     var APP_REPORTS = {
@@ -118,60 +149,16 @@
         ],
         others: [
             { n: "店铺对比", s: "门店同周期横向对比", h: "report-store-compare.html", ic: '<rect x="3" y="8" width="7" height="12" rx="1"/><rect x="14" y="10" width="7" height="10" rx="1"/>' },
-            { n: "区域对比", s: "区域客流与停留时长", h: "report-area-compare.html", ic: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>' },
-            { n: "节假日报表", s: "节假日 vs 平日 · 同比", h: "report-holiday.html", ic: '<path d="M12 3l2 5 5 .7-3.7 3.5.9 5.1L12 15.5 7.8 17.3l.9-5.1L5 8.7 10 8z"/>' }
+            { n: "区域对比", s: "区域客流对比（功能规划中）", h: "report-area-compare.html", ic: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>' },
+            { n: "节假日报表", s: "节假日 vs 工作日 · 同比", h: "report-holiday.html", ic: '<path d="M12 3l2 5 5 .7-3.7 3.5.9 5.1L12 15.5 7.8 17.3l.9-5.1L5 8.7 10 8z"/>' }
         ]
     };
     APP_REPORTS.quick = [{ n: "周期报表", s: "日 / 周 / 月 / 年 · 客流趋势", h: "report-period.html?period=day", ic: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' }].concat(APP_REPORTS.others);
     APP_REPORTS.all = APP_REPORTS.periods.concat(APP_REPORTS.others);
 
-    /* ============ AI 建议反馈：点赞 / 踩（仅 PC 端） ============ */
-    function initAiFeedback() {
-        if (!document.body.hasAttribute("data-top")) return;
-        var UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
-        var DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(180 12 12)"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></g></svg>';
-        function fbHTML() {
-            return '<span class="ai-fb" role="group" aria-label="AI 建议反馈">' +
-                '<button type="button" data-v="up" data-tip="赞" aria-label="赞">' + UP + '</button>' +
-                '<button type="button" data-v="down" data-tip="踩" aria-label="踩">' + DOWN + '</button>' +
-                '</span>';
-        }
-        function attach() {
-            Array.prototype.forEach.call(document.querySelectorAll(".concl,.rp-sub,p.adv,.ins-adv"), function (el) {
-                var run = el.querySelector(".concl-run"), fb = el.querySelector(".ai-fb");
-                if (!fb) {
-                    if (run) run.insertAdjacentHTML("afterend", fbHTML());
-                    else el.insertAdjacentHTML("beforeend", fbHTML());
-                    return;
-                }
-                if (run && fb.previousElementSibling !== run) run.insertAdjacentElement("afterend", fb);
-            });
-        }
-        var pending = false;
-        function schedule() {
-            if (pending) return;
-            pending = true;
-            requestAnimationFrame(function () { pending = false; attach(); });
-        }
-        document.addEventListener("click", function (e) {
-            var b = e.target.closest(".ai-fb button");
-            if (!b) return;
-            var group = b.closest(".ai-fb"), was = b.classList.contains("on");
-            Array.prototype.forEach.call(group.querySelectorAll("button"), function (x) { x.classList.remove("on"); });
-            if (!was) b.classList.add("on");
-            e.stopPropagation();
-        }, true);
-        attach();
-        new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
-    }
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initAiFeedback);
-    } else {
-        initAiFeedback();
-    }
-
     /* ============ 总部账号数据范围（唯一企业目录 + 绑定/停用演示状态） ============
-     * 与 2.3.1 共用同一套 localStorage 键，账号管理页写入后各业务页读取。
+     * 账号管理页写入 localStorage；视频设备、报表、门店、点检、用户列表、视频资源包读取。
+     * 演示约定：以“最近一次编辑绑定或启停的账号”为当前总部账号；停用即视为未绑定。
      */
     var SUP_STATE_VERSION = "v231";
     var SUP_ACCOUNTS_KEY = "bizvision.sup.accounts";
@@ -189,6 +176,16 @@
         { id: "E1009", name: "邵阳大润发商业", short: "邵阳大润发", tag: "大润发" },
         { id: "E1010", name: "邵阳美宜佳便利店", short: "邵阳美宜佳", tag: "美宜佳" }
     ];
+
+    (function () {
+        try {
+            if (localStorage.getItem("bizvision.sup.version") !== SUP_STATE_VERSION) {
+                localStorage.removeItem(SUP_ACCOUNTS_KEY);
+                localStorage.removeItem(SUP_CURRENT_KEY);
+                localStorage.setItem("bizvision.sup.version", SUP_STATE_VERSION);
+            }
+        } catch (e) {}
+    })();
 
     function supCatalogById(id) {
         for (var i = 0; i < SUP_ENT_CATALOG.length; i++) if (SUP_ENT_CATALOG[i].id === id) return SUP_ENT_CATALOG[i];
@@ -208,6 +205,7 @@
         return { status: a.status || "正常", ents: (a.ents || []).slice(), name: a.name || "" };
     }
 
+    /* 总部账号当前可见企业：停用视为未绑定 */
     function supBindings() {
         var s = supState();
         return s.status === "正常" ? s.ents : [];
@@ -222,6 +220,7 @@
         return supBindings().indexOf(id) !== -1;
     }
 
+    /* 本地企业数组与目录同序时，按序号判断是否可见 */
     function entIndexVisible(i) {
         var e = SUP_ENT_CATALOG[i];
         return !!e && entVisible(e.id);
@@ -237,6 +236,8 @@
         PC_TOPS: PC_TOPS,
         PC_ROLES: PC_ROLES,
         PC_SIDE: PC_SIDE,
+        PC_HOME_CARDS: PC_HOME_CARDS,
+        homeCards: homeCards,
         APP_REPORTS: APP_REPORTS,
         SUP_ENT_CATALOG: SUP_ENT_CATALOG,
         supState: supState,
@@ -249,7 +250,7 @@
         entTag: function (id) { var e = supCatalogById(id); return e ? e.tag : id; }
     };
 
-    /* 版本文案统一：<span data-site-version></span> → V2.3.1，data-site-version-raw → 2.3.1 */
+    /* 版本文案统一：<span data-site-version></span> → V2.4.0，data-site-version-raw → 2.4.0 */
     function fillVersion() {
         Array.prototype.forEach.call(document.querySelectorAll("[data-site-version]"), function (el) {
             el.textContent = "V" + VERSION;

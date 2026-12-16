@@ -1,4 +1,4 @@
-/* AI商企视界 2.3.1 —— PC 外壳（顶栏 + 左侧二级菜单 + SPA 无刷新导航）
+/* AI商企视界 2.4.0 —— PC 外壳（顶栏 + 左侧二级菜单 + SPA 无刷新导航）
  * 依赖 js/site.js（菜单与版本文案单一配置源），需在 shell.js 之前引入。
  * 用法：<body data-top="video|patrol" data-side="overview|inspection|…">
  * 页面需保留 #appTopbar 与 #appSidebar 占位。
@@ -43,7 +43,18 @@
         (document.head || document.documentElement).appendChild(mapScript);
     }
 
-    /* ============ 巡店管家企业切换器（仅平台 / 总部账号） ============ */
+    /* ============ 页面需求徽章：与需求面板同页加载，SPA 换页后重建 ============ */
+    function loadBadgeAssets() {
+        if (window.ReqBadges) { window.ReqBadges.refresh(); return; }
+        if (document.getElementById("reqbJs")) return;
+        var s = document.createElement("script");
+        s.id = "reqbJs";
+        try { s.src = new URL("req-badges.js", SELF_SRC).href; } catch (e) { s.src = "req-badges.js"; }
+        s.onload = function () { if (window.ReqBadges) window.ReqBadges.refresh(); };
+        (document.head || document.documentElement).appendChild(s);
+    }
+
+    /* ============ 巡店管家企业切换器（仅平台 / 总部 / 地市账号） ============ */
     function loadPatrolEnt() {
         if (window.PatrolEnt) { window.PatrolEnt.refresh(); return; }
         if (document.getElementById("patrolEntJs")) return;
@@ -300,8 +311,7 @@
             '</aside>';
     }
 
-    /* 总部账号只读：只隐藏写操作入口，查询 / 筛选 / 导出 / 查看详情保持可用
-     * 视频设备算法配置同样只读，不开放任何写操作 */
+    /* 总部账号只读：只隐藏写操作入口，查询 / 筛选 / 导出 / 查看详情保持可用 */
     function applyRoleReadonly(role, top) {
         document.body.classList.toggle('role-readonly', role === 'supervisor');
         if (document.getElementById('vbwRoCss')) return;
@@ -320,7 +330,7 @@
         (document.head || document.documentElement).appendChild(st);
     }
 
-    /* 总部账号未绑定企业：报表页整模块空态（保留页头，隐藏图表与指标） */
+    /* 总部账号未绑定企业：报表页整模块空态（保留页头，清空图表与指标） */
     function applySupEmptyReport(role) {
         if (role !== 'supervisor' || !window.Site || !Site.supNoBinding || !Site.supNoBinding()) return;
         var file = (location.pathname.split('/').pop() || '').toLowerCase();
@@ -366,7 +376,7 @@
             if (head && !head.querySelector('.vbw-ro-tag')) {
                 var tag = document.createElement('span');
                 tag.className = 'vbw-ro-tag';
-                tag.textContent = '总部账号 · 数据范围：已绑定企业';
+                tag.textContent = '总部账号 · 只读视图 · 数据范围：已绑定企业';
                 head.appendChild(tag);
             }
         }
@@ -430,6 +440,7 @@
     }
 
     loadReqPanelAssets();
+    loadBadgeAssets();
 
     /* ============ SPA 无刷新导航 v2（换页单帧完成：消除骨架闪现 / 整页回退 / 定时器残留） ============ */
     var navLock = false, pendingHref = null, navEpoch = 0;
@@ -631,6 +642,7 @@
                         initShellExtras();
                         if (window.AppShell) window.AppShell.syncDates();
                         if (window.ReqPanel) window.ReqPanel.refresh();
+                        if (window.ReqBadges) window.ReqBadges.refresh();
                         applySupEmptyReport(currentRole());
                     } catch (err) {
                         /* 页面脚本异常只记录不回退：骨架已换上，整页跳转反而放大闪烁 */

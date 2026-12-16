@@ -8,9 +8,10 @@ schema: 1
 更新: 2026-12-14
 迁移状态: |
   批 1 落文档与注册表，批 2 移数据，批 3 已把六个门禁脚本移入 规范/门禁脚本/、
-  七个技能与禅道母版移入 插件/；本表「目录」「模板路径」「健康检查」与磁盘一致。
+  七个技能与禅道母版移入 插件/；2026-12-15 将全局技能 release-notes、zentao-fill 迁入插件，
+  现共九个仓库技能；本表「目录」「模板路径」「健康检查」与磁盘一致。
   插件内技能的调用名已改为短名（pm-flow / version-docs / feature-xlsx / data-contract /
-  chandao-docs / task-book / doc-generator）。
+  release-notes / chandao-docs / task-book / doc-generator / zentao-fill）。
 
 流程:
   - 1-接准需求
@@ -27,12 +28,13 @@ schema: 1
 插件:
   - 名称: 产品流程
     目录: 插件/产品流程
-    挂载步骤: [2-定版本号, 4-产品设计, 5-沉淀需求, 6-评审会]
+    挂载步骤: [2-定版本号, 4-产品设计, 5-沉淀需求, 6-评审会, 8-发版公告与交付文档]
     入口技能: pm-flow
-    技能: [version-docs, feature-xlsx, data-contract]
+    技能: [version-docs, feature-xlsx, data-contract, release-notes]
     模板路径: null
     产物落点:
       - 产品/${版本}/02-需求/
+      - 产品/${版本}/03-发版/发版公告.md
       - 交付/${版本}/评审记录/变更记录.md
     外部依赖:
       运行时: [python>=3.9, node>=16]
@@ -51,7 +53,7 @@ schema: 1
     目录: 插件/禅道
     挂载步骤: [7-录禅道, 10-六件套]
     入口技能: chandao-docs
-    技能: [task-book, doc-generator]
+    技能: [task-book, doc-generator, zentao-fill]
     模板路径: 插件/禅道/assets/模板
     产物落点:
       - 产品/${版本}/04-交付/
@@ -63,7 +65,8 @@ schema: 1
       外部程序:
         - Chrome 或 Edge（CHROME_PATH 必填）
         - Microsoft Excel（可选）
-      凭证: []
+        - Trae 内置浏览器（zentao-fill）
+      凭证: [".trae/config/zentao.json"]
     变量:
       CHROME_PATH: {默认: null, 必填: true}
       SHOT_OUT_DIR: {默认: null, 必填: false}

@@ -5,7 +5,7 @@
  * 状态单源：只读 vX.Y.Z/00-版本说明.md 的 YAML front-matter。
  * 用法：
  *   node 规范/门禁脚本/check-pipeline.js            # 全部 vX.Y.Z
- *   node 规范/门禁脚本/check-pipeline.js v2.4.0     # 指定版本
+ *   node 规范/门禁脚本/check-pipeline.js v2.5.0     # 指定版本
  *   node 规范/门禁脚本/check-pipeline.js --next     # 只看最新版本的当前位置与下一步
  * 退出码：0 = 结构门禁全 PASS 且质量门禁 PASS；1 = 任一未通过
  */

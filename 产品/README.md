@@ -12,13 +12,13 @@
 │  ├─ 02-需求/
 │  ├─ 03-发版/                  # 发版公告
 │  └─ 04-交付/                  # 禅道六件套
-├─ v2.3.1/                     # 状态见 v2.3.1/00-版本说明.md
+├─ v2.4.0/                     # 状态见 v2.4.0/00-版本说明.md
 │  ├─ 00-版本说明.md            # 版本入口
 │  ├─ 01-原型/prototype/
 │  ├─ 02-需求/
 │  ├─ 03-发版/
 │  └─ 04-交付/                 # 禅道六件套（未满则 README 标未完成）
-├─ v2.4.0/                     # 状态见 v2.4.0/00-版本说明.md
+├─ v2.5.0/                     # 状态见 v2.5.0/00-版本说明.md
 │  ├─ 00-版本说明.md            # 版本入口
 │  ├─ 01-原型/prototype/ · 原型参考截图/
 │  ├─ 02-需求/                  # 含 版本取舍清单.md
@@ -48,14 +48,14 @@
 | 阶 | 通过标准 | 下一步动作 |
 |---|---|---|
 | 01-原型 | 入口页可打开，页面清单与文件一致 | 补齐 prototype 入口页 |
-| 02-需求 | 功能清单 xlsx + PRD + 原型.md 齐全 | 运行 bizvision-version-docs |
-| 03-发版 | `发版公告.md` 条目可回溯功能清单 | 运行 bizvision-release-notes |
-| 04-交付 | 禅道 6 件套齐全、版本号一致 | 运行 bizvision-chandao-docs |
+| 02-需求 | 功能清单 xlsx + PRD + 原型.md 齐全 | 运行 `version-docs`（`插件/产品流程/.trae/skills/version-docs`） |
+| 03-发版 | `发版公告.md` 条目可回溯功能清单 | 运行 `release-notes`（`插件/产品流程/.trae/skills/release-notes`） |
+| 04-交付 | 禅道 6 件套齐全、版本号一致 | 运行 `chandao-docs`（`插件/禅道/.trae/skills/chandao-docs`） |
 
 每完成一阶先跑门禁：
 
 ```bash
-node 规范/门禁脚本/check-pipeline.js v2.4.0   # 结构门禁 + 质量门禁，FAIL 会给出退回阶段
+node 规范/门禁脚本/check-pipeline.js v2.5.0   # 结构门禁 + 质量门禁，FAIL 会给出退回阶段
 node 规范/门禁脚本/check-status.js            # 版本状态单源校验（禁止状态复述）
 ```
 

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 工单管理</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        body.p-order-list { background: #f5f7f9; }
+        .p-order-list .tabs-wrap {
+            background: #f5f7f9;
+            position: sticky;
+            top: 44px;
+            z-index: 40;
+        }
+        .p-order-list .tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 8px 14px 10px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .p-order-list .tabs::-webkit-scrollbar { display: none; }
+        .p-order-list .tab {
+            flex: 0 0 auto;
+            padding: 8px 16px;
+            border-radius: 10px;
+            background: #fff;
+            color: #5a5f66;
+            font-size: 13px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.04);
+            cursor: pointer;
+        }
+        .p-order-list .tab.active { color: #1a1a1a; font-weight: 600; }
+
+        .p-order-list .order-list { padding: 0 14px 20px; }
+        .p-order-list .order-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+            cursor: pointer;
+        }
+        .p-order-list .order-card:active { box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+        .p-order-list .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .p-order-list .order-no { font-size: 12px; color: #9aa0a6; letter-spacing: .1px; }
+        .p-order-list .status-pill {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+            font-weight: 400;
+            background: #fff;
+            border: 1px solid #d9d9d9;
+            color: #8c8c8c;
+        }
+        .p-order-list .status-pending_assign { border-color: #d9d9d9; color: #8c8c8c; }
+        .p-order-list .status-pending { border-color: #ffc078; color: #d46b08; }
+        .p-order-list .status-processing { border-color: #91b3ff; color: #436fff; }
+        .p-order-list .status-audit { border-color: #b39ddb; color: #7b5cf0; }
+        .p-order-list .status-closed { border-color: #95de64; color: #389e0d; }
+        .p-order-list .status-rejected { border-color: #ffa39e; color: #cf1322; }
+        .p-order-list .store-name { margin-top: 10px; font-size: 17px; font-weight: 600; color: #1a1a1a; }
+        .p-order-list .card-desc {
+            margin-top: 6px;
+            font-size: 14px;
+            color: #5a5f66;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .p-order-list .card-divider { margin: 12px 0 10px; height: 1px; background: #f0f1f3; }
+        .p-order-list .card-meta {
+            font-size: 12px;
+            color: #9aa0a6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .p-order-list .overdue-tag {
+            background: #ff4d4f;
+            color: #fff;
+            font-size: 11px;
+            line-height: 1;
+            padding: 3px 7px;
+            border-radius: 9px;
+        }
+        .p-order-list .card-action {
+            margin-left: auto;
+            font-size: 13px;
+            padding: 6px 18px;
+            border-radius: 15px;
+            border: none;
+            background: #8b93a3;
+            color: #fff;
+            cursor: pointer;
+        }
+        .p-order-list .empty {
+            padding: 60px 20px;
+            text-align: center;
+            color: #9aa0a6;
+            font-size: 13px;
+        }
+
+        /* 新增工单弹层 */
+        .p-order-list .modal-mask {
+            position: fixed;
+            inset: 0;
+            left: 50%;
+            right: auto;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,.45);
+            z-index: 3000;
+            display: none;
+            align-items: flex-end;
+        }
+        .p-order-list .modal-mask.active { display: flex; }
+        .p-order-list .modal-sheet {
+            width: 100%;
+            max-height: 88vh;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            animation: listSheetUp .2s ease;
+        }
+        @keyframes listSheetUp { from { transform: translateY(50px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
+        .p-order-list .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 16px;
+            flex-shrink: 0;
+        }
+        .p-order-list .modal-title { font-size: 17px; font-weight: 600; color: #1a1a1a; }
+        .p-order-list .modal-close { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; line-height: 1; color: #9aa0a6; cursor: pointer; }
+        .p-order-list .modal-body { flex: 1; overflow-y: auto; padding: 4px 16px 14px; }
+        .p-order-list .form-item { display: block; margin-bottom: 16px; }
+        .p-order-list .form-label { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #1a1a1a; margin-bottom: 8px; }
+        .p-order-list .form-label .req { color: #ff4d4f; margin-right: 3px; }
+        .p-order-list .counter { font-size: 12px; color: #c0c4cc; }
+        .p-order-list .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #eef0f3;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fff;
+            color: #1a1a1a;
+            outline: none;
+        }
+        .p-order-list select.form-control { color: #9aa0a6; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c0c4cc' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>"); background-repeat: no-repeat; background-position: right 14px center; }
+        .p-order-list .form-control:focus { border-color: #436fff; }
+        .p-order-list textarea.form-control { min-height: 96px; resize: vertical; }
+        .p-order-list .seg { display: flex; gap: 10px; }
+        .p-order-list .seg-item {
+            flex: 1;
+            text-align: center;
+            padding: 11px 0;
+            border-radius: 10px;
+            background: #fff;
+            color: #5a5f66;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #eef0f3;
+        }
+        .p-order-list .seg-item.selected { background: #fff7ef; color: #ff8a1f; border-color: #ffb066; font-weight: 500; }
+        .p-order-list .uploader { display: flex; gap: 10px; flex-wrap: wrap; }
+        .p-order-list .upload-box {
+            width: 84px;
+            height: 84px;
+            border-radius: 10px;
+            border: 1px dashed #d9d9d9;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: #c0c4cc;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .p-order-list .modal-foot {
+            display: flex;
+            gap: 12px;
+            padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+            flex-shrink: 0;
+        }
+        .p-order-list .btn { flex: 1; padding: 13px 0; border-radius: 10px; font-size: 15px; border: none; cursor: pointer; }
+        .p-order-list .btn-ghost { background: #eef1ff; color: #436fff; }
+        .p-order-list .btn-primary { background: #436fff; color: #fff; }
+    </style>
+</head>
+<body class="p-order-list" data-title="工单管理" data-back="history" data-back-fallback="inspection-home.html" data-right-text="创建工单" data-right-call="openCreate" data-right-style="color:#436fff;font-size:13px;font-weight:500;">
+    <div id="app">
+        <header class="app-header"></header>
+
+        <div class="tabs-wrap">
+            <div class="tabs" id="tabs"></div>
+        </div>
+        <div class="order-list" id="orderList"></div>
+    </div>
+
+    <!-- 新增工单弹层（对应 patrol-todo/components/order-create） -->
+    <div class="modal-mask" id="createMask" onclick="closeCreate(event)">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <span class="modal-title">新增工单</span>
+                <span class="modal-close" onclick="closeCreate()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>门店</span></label>
+                    <select class="form-control" id="fStore">
+                        <option value="">请选择门店</option>
+                        <option>长沙果多美</option>
+                        <option>武汉好又多</option>
+                        <option>南昌旺旺超市</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>问题分类</span></label>
+                    <select class="form-control" id="fCategory">
+                        <option value="">请选择</option>
+                        <option>环境卫生</option>
+                        <option>门店形象</option>
+                        <option>设备设施</option>
+                        <option>商品陈列</option>
+                        <option>服务质量</option>
+                        <option>其他</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>严重程度</span></label>
+                    <div class="seg" id="fSeverity">
+                        <div class="seg-item" data-value="mild">轻微</div>
+                        <div class="seg-item selected" data-value="normal">一般</div>
+                        <div class="seg-item" data-value="severe">严重</div>
+                    </div>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>问题描述</span><span class="counter" id="descCounter">0/200</span></label>
+                    <textarea class="form-control" id="fDesc" maxlength="200" placeholder="请描述具体问题"></textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span>整改要求</span><span class="counter" id="requireCounter">0/200</span></label>
+                    <textarea class="form-control" id="fRequire" maxlength="200" placeholder="请输入整改要求（选填）"></textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>处理时限(小时)</span></label>
+                    <input class="form-control" id="fHours" type="number" min="1" placeholder="48">
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span>照片</span></label>
+                    <div class="uploader">
+                        <div class="upload-box" data-ic="plus" data-sz="22" data-sw="1.6"><span>上传</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeCreate()">取消</button>
+                <button class="btn btn-primary" onclick="submitCreate()">提交</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/mock-data.js"></script>
+    <script>
+        var STATUS_MAP = {
+            pending_assign: '待指派',
+            pending: '待处理',
+            processing: '处理中',
+            audit: '待验收',
+            closed: '已关闭',
+            rejected: '已退回'
+        };
+        var ACTION_MAP = {
+            pending_assign: '指派',
+            pending: '开始处理',
+            processing: '提交整改',
+            rejected: '重新处理',
+            audit: '待验收'
+        };
+        var TABS = {
+            admin: ['all', 'pending_assign', 'audit', 'pending', 'processing', 'closed', 'rejected'],
+            inspector: ['all', 'pending_assign', 'audit', 'closed', 'rejected'],
+            store_manager: ['all', 'pending', 'processing', 'closed', 'rejected']
+        };
+        var TAB_LABEL = {
+            all: '全部',
+            pending_assign: '待指派',
+            audit: '待验收',
+            pending: '待处理',
+            processing: '处理中',
+            closed: '已关闭',
+            rejected: '已退回'
+        };
+
+        var currentRole = 'admin';
+        var activeTab = 'all';
+
+        // 代码事实：卡片标题取接口返回的门店名称，来源字段为 2.5.0 新增
+        var orders = [
+            { id: 'WO20251204080522103', storeName: '长沙果多美', status: 'pending', category: '设备设施', severity: '一般', desc: 'AI 识别到入口收银区人员未按规范佩戴口罩，连续 3 次抓拍确认，请门店核实整改。', createTime: '2025-12-04 08:05:22', source: 'alarm' },
+            { id: 'WO202608101721141565', storeName: '11', status: 'pending_assign', category: '环境卫生', severity: '一般', desc: '工单超时', createTime: '2026-08-10 17:21:14', source: 'inspection', overdue: true },
+            { id: 'WO202608061642584350', storeName: '11', status: 'pending_assign', category: '环境卫生', severity: '一般', desc: '骂人！！！！', createTime: '2026-08-06 16:42:58', source: 'manual', overdue: true },
+            { id: 'WO202608061642074337', storeName: '11', status: 'pending_assign', category: '环境卫生', severity: '一般', desc: '门头卫生不干净', createTime: '2026-08-06 16:42:07', source: 'inspection', overdue: true },
+            { id: 'WO202608061617470316', storeName: '11', status: 'pending_assign', category: '环境卫生', severity: '一般', desc: '垃圾篓无溢出', createTime: '2026-08-06 16:17:47', source: 'inspection', overdue: true },
+            { id: 'WO202608061613282045', storeName: '11', status: 'pending_assign', category: '环境卫生', severity: '一般', desc: '1222', createTime: '2026-08-06 16:13:28', source: 'manual', overdue: true },
+            { id: 'WO202608051102199033', storeName: '长沙果多美', status: 'pending', category: '设备设施', severity: '严重', desc: '冷柜温度异常，部分酸奶出现胀袋，需要检查制冷设备。', createTime: '2026-08-05 11:02:19', source: 'alarm' },
+            { id: 'WO202608041630051122', storeName: '武汉好又多', status: 'processing', category: '商品陈列', severity: '一般', desc: '端架商品陈列不饱满，已按陈列标准补货。', createTime: '2026-08-04 16:30:05', source: 'inspection' },
+            { id: 'WO202608031025440077', storeName: '南昌旺旺超市', status: 'audit', category: '服务质量', severity: '一般', desc: '收银台无人值守超过 5 分钟，已安排人员值守。', createTime: '2026-08-03 10:25:44', source: 'inspection' },
+            { id: 'WO202608020912330051', storeName: '武汉好又多', status: 'closed', category: '商品陈列', severity: '轻微', desc: '促销堆头价签缺失，已补充完成。', createTime: '2026-08-02 09:12:33', source: 'manual' }
+        ];
+
+        function readIdentity() {
+            try {
+                var saved = JSON.parse(localStorage.getItem('patrol_identity') || 'null');
+                if (saved && saved.inspectionRole) return saved;
+            } catch (e) {}
+            return { inspectionRole: 'admin', roleName: '巡店管理员', enterpriseName: '果多美连锁' };
+        }
+
+        function canCreate() { return currentRole === 'admin' || currentRole === 'inspector'; }
+
+        function canOperate(status) {
+            if (currentRole === 'admin' || currentRole === 'inspector') {
+                return status === 'pending_assign' || status === 'audit';
+            }
+            if (currentRole === 'store_manager') {
+                return status === 'pending' || status === 'processing' || status === 'rejected';
+            }
+            return false;
+        }
+
+        function renderTabs() {
+            var list = TABS[currentRole] || TABS.admin;
+            if (list.indexOf(activeTab) === -1) activeTab = 'all';
+            document.getElementById('tabs').innerHTML = list.map(function (key) {
+                return '<div class="tab ' + (activeTab === key ? 'active' : '') + '" onclick="switchTab(\'' + key + '\')">' +
+                    TAB_LABEL[key] +
+                '</div>';
+            }).join('');
+        }
+
+        function switchTab(key) {
+            activeTab = key;
+            renderTabs();
+            renderList();
+        }
+
+        function renderList() {
+            var list = orders.filter(function (o) { return activeTab === 'all' || o.status === activeTab; });
+            var wrap = document.getElementById('orderList');
+            if (!list.length) {
+                wrap.innerHTML = '<div class="empty">暂无工单</div>';
+                return;
+            }
+            wrap.innerHTML = list.map(function (o) {
+                var showAction = canOperate(o.status);
+                return '<div class="order-card" onclick="openDetail(\'' + o.id + '\')">' +
+                    '<div class="card-top">' +
+                        '<span class="order-no">' + o.id + '</span>' +
+                        '<span class="status-pill status-' + o.status + '">' + STATUS_MAP[o.status] + '</span>' +
+                    '</div>' +
+                    '<div class="store-name">' + o.storeName + '</div>' +
+                    '<div class="card-desc">' + o.desc + '</div>' +
+                    '<div class="card-divider"></div>' +
+                    '<div class="card-meta">' +
+                        '<span class="time">' + o.createTime + '</span>' +
+                        (o.overdue ? '<span class="overdue-tag">已超时</span>' : '') +
+                        (showAction
+                            ? '<button class="card-action" onclick="handleAction(event, \'' + o.id + '\')">' + ACTION_MAP[o.status] + '</button>'
+                            : '') +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function openDetail(id, action) {
+            var url = 'order-detail.html?id=' + id;
+            if (action) url += '&action=' + action;
+            location.href = url;
+        }
+
+        function handleAction(e, id) {
+            e.stopPropagation();
+            openDetail(id, 'operate');
+        }
+
+        function openCreate() {
+            if (!canCreate()) return;
+            document.getElementById('createMask').classList.add('active');
+        }
+
+        function closeCreate(e) {
+            if (e && e.target && e.target.id !== 'createMask') return;
+            document.getElementById('createMask').classList.remove('active');
+        }
+
+        function submitCreate() {
+            var store = document.getElementById('fStore').value;
+            var category = document.getElementById('fCategory').value;
+            var desc = document.getElementById('fDesc').value.trim();
+            var hours = document.getElementById('fHours').value || 48;
+            if (!store) { UI.toast('请选择门店'); return; }
+            if (!category) { UI.toast('请选择问题分类'); return; }
+            if (!desc) { UI.toast('请输入问题描述'); return; }
+            if (!hours || Number(hours) <= 0) { UI.toast('请输入处理时限'); return; }
+            var sevEl = document.querySelector('#fSeverity .seg-item.selected');
+            var sev = sevEl ? sevEl.textContent : '一般';
+            orders.unshift({
+                id: 'WO' + Date.now().toString().slice(-12),
+                storeName: store,
+                status: 'pending_assign',
+                category: category,
+                severity: sev,
+                desc: desc,
+                createTime: '2026-08-10 17:30:00',
+                source: 'manual'
+            });
+            activeTab = 'all';
+            closeCreate();
+            renderTabs();
+            renderList();
+            UI.toast('工单创建成功');
+        }
+
+        (function init() {
+            var identity = readIdentity();
+            currentRole = identity.inspectionRole || 'admin';
+            document.getElementById('fSeverity').addEventListener('click', function (e) {
+                var item = e.target.closest('.seg-item');
+                if (!item) return;
+                this.querySelectorAll('.seg-item').forEach(function (el) { el.classList.remove('selected'); });
+                item.classList.add('selected');
+            });
+            var desc = document.getElementById('fDesc');
+            desc.addEventListener('input', function () {
+                document.getElementById('descCounter').textContent = desc.value.length + '/200';
+            });
+            var req = document.getElementById('fRequire');
+            req.addEventListener('input', function () {
+                document.getElementById('requireCounter').textContent = req.value.length + '/200';
+            });
+            renderTabs();
+            renderList();
+            if (window.hydrateIcons) hydrateIcons();
+        })();
+    </script>
+</body>
+</html>

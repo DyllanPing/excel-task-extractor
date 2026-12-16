@@ -1,153 +1,92 @@
-<!DOCTYPE html>
+﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <script src="../js/phone-frame.js"></script>
     <script src="../js/app-icons.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AI商企视界 - 签到</title>
+    <title>AI商企视界 - 拍照签到</title>
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/app.css">
-    <style>
-        body.p-onsite-signin { background: #f5f7f9; }
-        .p-onsite-signin .container { padding: 16px 14px; }
-        .p-onsite-signin .sign-card {
-            background: #fff;
-            border-radius: 18px;
-            padding: 20px 18px;
-            box-shadow: 0 1px 2px rgba(16,24,40,.03);
-        }
-        .p-onsite-signin .store-name { font-size: 20px; font-weight: 700; color: var(--text); }
-        .p-onsite-signin .store-address {
-            margin-top: 6px;
-            font-size: 12px;
-            color: var(--text-3);
-            line-height: 1.5;
-            display: flex;
-            align-items: flex-start;
-            gap: 6px;
-        }
-        .p-onsite-signin .upload {
-            position: relative;
-            margin-top: 18px;
-            height: 210px;
-            border-radius: 14px;
-            background: var(--fill);
-            border: 1px dashed #d9dde3;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            color: #c0c4cc;
-            cursor: pointer;
-            overflow: hidden;
-        }
-        .p-onsite-signin .upload .placeholder-text { font-size: 13px; color: var(--text-3); }
-        .p-onsite-signin .badge {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            font-size: 11px;
-            padding: 3px 9px;
-            border-radius: 10px;
-            z-index: 2;
-        }
-        .p-onsite-signin .badge.pending { background: #f0f1f3; color: var(--text-3); }
-        .p-onsite-signin .badge.ready { background: #fff7e6; color: #d46b08; }
-        .p-onsite-signin .badge.done { background: #f6ffed; color: var(--good); }
-        .p-onsite-signin .preview {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(150deg,#4a5468,#2a3040);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            color: rgba(255,255,255,.7);
-            font-size: 12px;
-        }
-        .p-onsite-signin .sign-btn {
-            width: 100%;
-            margin-top: 20px;
-            padding: 13px 0;
-            border-radius: 24px;
-            border: none;
-            background: var(--blue);
-            color: #fff;
-            font-size: 15px;
-            font-weight: 500;
-            cursor: pointer;
-        }
-        .p-onsite-signin .sign-btn:disabled { opacity: .5; }
-        .p-onsite-signin .tip {
-            margin-top: 12px;
-            font-size: 11px;
-            color: var(--text-3);
-            line-height: 1.6;
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="../css/app-pages.css">
 </head>
-<body class="p-onsite-signin" data-title="签到" data-back="history" data-back-fallback="onsite-store-list.html">
+<body class="p-onsite-signin" data-title="门店签到" data-title-id="headerStoreName" data-back-call="goBack" data-right="submitBtn">
     <div id="app">
         <header class="app-header"></header>
-        <div class="container">
-            <div class="sign-card">
-                <div class="store-name" id="storeName">长沙果多美</div>
-                <div class="store-address">
-                    <span data-ic="pin" data-sz="14" data-sw="1.8"></span>
-                    <span id="storeAddress">湖南省长沙市岳麓区麓山南路 88 号</span>
-                </div>
+        <div style="display:none"><div class="header-right" id="submitBtn" style="color: var(--text-3); cursor: not-allowed;">提交</div></div>
 
-                <div class="upload" id="upload" onclick="takePhoto()">
-                    <span class="badge pending" id="badge">未上传</span>
-                    <div id="uploadInner" style="display:flex;flex-direction:column;align-items:center;gap:10px">
-                        <span data-ic="camera" data-sz="46" data-sw="1.3"></span>
-                        <span class="placeholder-text">拍照签到</span>
-                    </div>
-                </div>
-
-                <button class="sign-btn" onclick="signIn()">签到并开始巡店</button>
-                <div class="tip">签到照片仅用于本次巡店留档，请确保门店招牌或门头清晰可见。</div>
+        <main class="app-content">
+            <div class="signin-store-name" id="storeName">苏州吴中果多美</div>
+            <div class="signin-address-row">
+                <span id="storeAddress">江苏省苏州市吴中区木渎镇金枫南路173号枫华紫园</span>
+                <span class="refresh ic" data-ic="refresh" data-sz="16" data-sw="1.8" onclick="refreshAddress()"></span>
             </div>
-        </div>
+
+            <div class="camera-big-btn" id="cameraBtn" onclick="takePhoto()">
+                <div class="icon ic" data-ic="camera" data-sz="32" data-sw="1.5"></div>
+                <div class="text">拍照签到</div>
+            </div>
+
+            <div class="photo-preview-wrap hidden" id="photoPreview">
+                <img src="" id="previewImg" alt="签到照片">
+                <div class="unupload-badge">未上传</div>
+            </div>
+
+            <button class="start-patrol-btn" id="startPatrolBtn" onclick="startPatrol()">签到并开始巡店</button>
+        </main>
     </div>
 
     <script src="../js/app-shell.js"></script>
-    <script src="../js/ui.js"></script>
     <script>
-        var hasPhoto = false;
+        const urlParams = new URLSearchParams(window.location.search);
+        const storeId = urlParams.get('storeId') || 's003';
+        const storeName = decodeURIComponent(urlParams.get('storeName') || '苏州吴中果多美');
+        const address = decodeURIComponent(urlParams.get('address') || '江苏省苏州市吴中区木渎镇金枫南路173号枫华紫园');
+        let hasPhoto = false;
+
+        function init() {
+            document.getElementById('storeName').textContent = storeName;
+            document.getElementById('headerStoreName').textContent = storeName;
+            document.getElementById('storeAddress').textContent = address;
+            localStorage.setItem('currentOnsitePatrol', JSON.stringify({ storeId, storeName, address, startTime: new Date().toLocaleString('zh-CN') }));
+        }
 
         function takePhoto() {
+            // 模拟拍照
+            const preview = document.getElementById('photoPreview');
+            const img = document.getElementById('previewImg');
+            const btn = document.getElementById('cameraBtn');
+            const startBtn = document.getElementById('startPatrolBtn');
+
+            img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjIwMCIgeT0iMTQwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjOTk5Ij7lj5bor4HnjrDnkIbpobnnm67lrZfor4Y8L3RleHQ+PHRleHQgeD0iMjAwIiB5PSIxNzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiNiYmIiPue+juWbvuaYpeWto+WFrOWPuDwvdGV4dD48L3N2Zz4=';
+            preview.classList.remove('hidden');
+            btn.classList.add('hidden');
+
             hasPhoto = true;
-            document.getElementById('badge').textContent = '已拍照';
-            document.getElementById('badge').className = 'badge ready';
-            document.getElementById('uploadInner').innerHTML =
-                '<div class="preview">' +
-                    '<span data-ic="store" data-sz="40" data-sw="1.3"></span>' +
-                    '<span>门店签到照片</span>' +
-                '</div>';
-            if (window.hydrateIcons) hydrateIcons(document.getElementById('uploadInner'));
-            UI.toast('拍照成功');
+            startBtn.classList.add('active');
+            startBtn.style.cursor = 'pointer';
+            document.getElementById('submitBtn').style.color = 'var(--blue)';
+            document.getElementById('submitBtn').style.cursor = 'pointer';
         }
 
-        function signIn() {
-            if (!hasPhoto) { UI.toast('请先拍照签到'); return; }
-            document.getElementById('badge').textContent = '已上传';
-            document.getElementById('badge').className = 'badge done';
-            UI.toast('签到成功');
-            setTimeout(function () { location.href = 'onsite-patrol.html'; }, 600);
+        function refreshAddress() {
+            UI.toast('刷新位置中...');
+            setTimeout(() => UI.toast('位置已刷新'), 800);
         }
 
-        (function init() {
-            var nameMatch = /[?&]storeName=([^&]*)/.exec(location.search);
-            if (nameMatch) document.getElementById('storeName').textContent = decodeURIComponent(nameMatch[1]);
-            var addressMatch = /[?&]storeAddress=([^&]*)/.exec(location.search);
-            if (addressMatch) document.getElementById('storeAddress').textContent = decodeURIComponent(addressMatch[1]);
-        })();
+        function startPatrol() {
+            if (!hasPhoto) return;
+            window.location.href = 'onsite-patrol.html';
+        }
+
+        function goBack() {
+            window.location.href = 'onsite-location.html';
+        }
+
+        
+        init();
     </script>
+<script src="../js/ui.js?v=20261119"></script>
 </body>
 </html>

@@ -1,0 +1,63 @@
+{
+  "_comment": "zentao-fill 技能配置。改这里即可，不要改脚本。执行通道固定为 Trae 内置浏览器（browser_evaluate）。",
+
+  "reviewer": {
+    "text": "黎璞",
+    "value": "lipu",
+    "values": ["lipu"],
+    "note": "默认评审人固定为「黎璞」一个人。value 是 ZUI Picker item 的 z-key（不是中文显示文本），必须是禅道用户账号。多人可写成 [\"lipu\",\"caosha\"]。",
+    "candidates": [
+      { "text": "曹莎", "value": "caosha" },
+      { "text": "董世豪", "value": "dongshihao" },
+      { "text": "黎璞", "value": "lipu" },
+      { "text": "赵朴", "value": "zhaopu" }
+    ]
+  },
+
+  "runner": {
+    "runtimeDir": ".trae/zentao-fill/runtime",
+    "inlineTemplate": "scripts/inline_runner.js",
+    "autoSave": true,
+    "note": "autoSave=true 时 runner 在回读校验通过后用原生 form.submit() 提交；ZUI 的 JS 校验器会重建 FormData，不能点保存按钮。"
+  },
+
+  "excel": {
+    "_note": "Python read_excel.py 内部自动识别列结构，Agent 不需要指定格式",
+    "planSheetSkipPlatformValues": ["云智眼对接", "AI视界", "研发综合界面"],
+    "planSheetTitleTemplate": "【{action}】【{platform}】{module2}",
+    "planSheetTitleTemplateNoPlatform": "【{action}】{module2}",
+    "defaultAction": "新增",
+    "_actionNote": "动作前缀按源表标记判定：🔴=新增，🟡=调整；按组内首个功能点的动作定整条前缀",
+    "_groupNote": "排期计划表按「平台 + 一级模块 + 二级模块」分组成一条需求，功能点明细合并进描述",
+    "detectRules": [
+      { "key": "plan", "when": "含「迭代」列", "logic": "按平台+二级模块拼接标题，同二级模块合并为一条" },
+      { "key": "record", "when": "含「需求名称」+「需求描述」列", "logic": "直取标题和描述" },
+      { "key": "fallback", "when": "其他格式", "logic": "宽松兜底，找最可能的标题列和描述列" }
+    ]
+  },
+
+  "zentao": {
+    "_note": "URL 模板 —— 已固化，Agent 不要现场探索。{execId}、{productId} 由页面读取得出。",
+    "urls": {
+      "executionList": "/zentao/execution-all-all-rawID_desc-0--9999-20-1.html",
+      "executionStory": "/zentao/execution-story-{execId}.html",
+      "storyList": "/zentao/execution-story-{execId}-story_order_desc-all.html",
+      "batchCreate": "/zentao/story-batchCreate-{productId}-0-0-0-{execId}-0-story.html"
+    },
+    "probes": {
+      "executionLink": "iframe a[href*=\"execution-task-\"]",
+      "productIdFromCreateLink": "story-create-(\\d+)-0-0-0-(\\d+)",
+      "formFrameProbe": "input[name^=\"title[\"]"
+    },
+    "selectors": {
+      "rowAdd": "button[data-type=\"add\"]",
+      "reviewerPickerBox": ".picker-box[id^=\"reviewer_\"]"
+    }
+  },
+
+  "browser": {
+    "mode": "built-in",
+    "note": "统一走 Trae 内置浏览器：browser_navigate + browser_evaluate。外置 Chrome / Playwright 通道已移除。",
+    "credentials": ".trae/config/zentao.json"
+  }
+}

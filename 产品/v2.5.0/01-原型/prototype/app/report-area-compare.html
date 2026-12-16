@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 区域对比</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+</head>
+<body class="p-report-area-compare" data-title="区域对比" data-back="report-home.html" data-right="storeShort">
+    <div id="app">
+        <header class="app-header"></header>
+        <div style="display:none"><div class="header-right" id="storeShort" onclick="pickStore()">望京 ▾</div></div>
+        <main class="app-content" id="areaBody"></main>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/site.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/report-data.js"></script>
+    <script src="../js/charts.js"></script>
+    <script src="../js/store-picker.js"></script>
+    <script src="../js/date-picker.js"></script>
+    <script>
+        var S = ReportData, U = S.U;
+        var QP = new URLSearchParams(location.search);
+        var STORE = S.STORES[QP.get("store")] ? QP.get("store") : "wangjing", DATE = S.DEFAULT_DATE, scope = "all";
+        var SCOPES = [
+            { k: "all", n: "全部" },
+            { k: "front", n: "入口+主展区" },
+            { k: "main_only", n: "仅主展区" },
+            { k: "cash_only", n: "收银区" }
+        ];
+
+        function el(id) { return document.getElementById(id); }
+
+        function pickStore() {
+            StorePicker.open({
+                current: STORE,
+                onPick: function (key) { STORE = key; render(); }
+            });
+        }
+
+        function pickDate() {
+            DatePicker.open({
+                value: DATE,
+                onPick: function (v) { DATE = v; render(); }
+            });
+        }
+
+        function shiftDay(n) {
+            DATE = U.ymd(U.addDays(U.parseYMD(DATE), n));
+            render();
+        }
+
+        function conclusion(c) {
+            if (!c.rows.length) return '<div class="concl">暂无区域数据</div>';
+            var trial = null, cash = null;
+            c.rows.forEach(function (r) { if (r.key === "trial") trial = r; if (r.key === "cash") cash = r; });
+            var note = "";
+            if (trial || cash) {
+                var parts = [];
+                if (trial) parts.push("试用区停留 " + trial.stay + "min、" + U.num(trial.count) + " 人次");
+                if (cash) parts.push("收银区停留 " + cash.stay + "min、" + U.num(cash.count) + " 人次");
+                note = '<p><span class="tag orange">注意</span>' + parts.join("；") + '，结合停留与客流判断是否需增派导购或加开收银通道。</p>';
+            }
+            return '<div class="concl">' +
+                '<p><span class="tag">' + c.hot.name + '最热</span>' + c.hot.name + '进入 <b>' + U.num(c.hot.count) + ' 人次（' + c.hot.share.toFixed(1) + '%）</b>，为' + c.cold.name +
+                '的 <b>' + (c.hot.count / Math.max(1, c.cold.count)).toFixed(1) + ' 倍</b>' +
+                '<span class="why">——依据：顾客进门后往哪走，决定了各区域的客流，' + c.longStay.name + '停留最长（' + c.longStay.stay + ' 分钟）</span>' +
+                '<span class="adv">，建议在' + c.cold.name + '增加指引和试用，把' + c.hot.name + '的顾客往后场引。</span>' +
+                '<span class="ref-line">参考值：<b>单个区域不超过 35% · 平均停留不少于 3 分钟</b></span></p>' +
+                '<p><span class="tag teal">区域停留可优化</span>' + c.rows.filter(function (r) { return r.stay < 2; }).length + ' 个区域顾客逛得太快、' +
+                c.rows.filter(function (r) { return r.stay > 7; }).length + ' 个区域停留偏长' +
+                '<span class="why">——依据：顾客停留越久，成交机会越大</span>' +
+                '<span class="adv">，建议逛得快的区域多做试用和讲解，停留偏长的区域看看是不是需要人引导。</span></p>' +
+                note + '</div>';
+        }
+
+        function render() {
+            var c = S.compare("area", { store: STORE, date: DATE, scope: scope });
+            if (scope !== "all" && c.rows.length) {
+                c.rows.forEach(function (r) { r.share = c.total ? r.count / c.total * 100 : 0; });
+            }
+            var hotIdx = c.rows.indexOf(c.hot);
+            el("storeShort").textContent = S.STORES[STORE].short + " ▾";
+            el("areaBody").innerHTML =
+                '<div class="filter-card">' +
+                '<div class="filter-row">' +
+                '<div class="fr-chip" onclick="pickStore()"><span class="fr-name">' + S.STORES[STORE].short + '</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></div>' +
+                '<span class="fr-label">区域</span>' +
+                SCOPES.map(function (s) {
+                    return '<div class="fr-chip' + (s.k === scope ? " on" : "") + '" onclick="setScope(\'' + s.k + '\')"><span class="fr-name">' + s.n + '</span></div>';
+                }).join("") + '</div>' +
+                '<div class="date-pill" style="flex-wrap:wrap;gap:6px">' +
+                '<div class="dp-arrow" onclick="shiftDay(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>' +
+                '<div class="dp-cal-trigger" onclick="pickDate()">' + DATE + '</div>' +
+                '<div class="dp-arrow" onclick="shiftDay(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>' +
+                '<div style="width:100%;font-size:10px;color:var(--muted);text-align:center;margin-top:1px">' + c.data.weekday + ' · 点击店铺可切换门店</div></div>' +
+                '</div>' +
+                '<div class="card"><div class="card-head"><div class="title">区域客流分布</div><div class="note">按摄像头归属</div></div>' +
+                '<div class="chart" id="areaChart"></div></div>' +
+                '<div class="card"><div class="card-head"><div class="title">区域排行</div><div class="note">去重人数 + 停留</div></div>' +
+                c.rows.map(function (r, i) {
+                    var tag = r.stay < 2 ? "short" : (r.stay > 7 ? "long" : "mid");
+                    return '<div class="region-row"><span style="width:18px;font-size:12px;color:#c8ccd3">' + (i + 1) + '</span>' +
+                        '<span class="region-name">' + r.name + '</span>' +
+                        '<span class="region-cam">' + r.cam + '</span>' +
+                        '<div class="region-bar"><i class="h' + ((i % 4) + 1) + '" style="width:' + r.share.toFixed(0) + '%"></i></div>' +
+                        '<span class="region-val"><b>' + U.num(r.count) + '</b></span>' +
+                        '<span class="stay-tag ' + tag + '">' + r.stay + 'min</span></div>';
+                }).join("") + '</div>' +
+                '<div class="card"><div class="card-head"><div class="title">关键发现</div></div>' + conclusion(c) + '</div>' +
+                '<div class="footer-note">V' + Site.VERSION + ' 数据统计 · 以实际对接为准</div>';
+
+            var box = el("areaChart");
+            box.innerHTML = Charts.bar({
+                width: Math.max(280, box.clientWidth), height: 200,
+                labels: c.rows.map(function (r) { return r.name; }),
+                data: c.rows.map(function (r) { return r.count; }),
+                highlight: [hotIdx], hiColor: "#2d68f6", color: "#cbd8ff"
+            });
+        }
+
+        function setScope(k) { scope = k; render(); }
+
+        render();
+    </script>
+</body>
+</html>

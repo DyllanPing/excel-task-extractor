@@ -48,8 +48,6 @@
         .rp-act { display: flex; align-items: center; }
         .rp-act .lnk { color: var(--brand); font-size: 13px; cursor: pointer; white-space: nowrap; }
         .rp-act .lnk:hover { text-decoration: underline; }
-        .readonly-bar{display:none;align-items:center;gap:8px;padding:10px 14px;margin-bottom:14px;border-radius:10px;background:#f1f6ff;border:1px solid #dbe7ff;font-size:12px;color:#3d5fc4}
-        body.role-readonly #rpIssueBtn{display:none!important}
     </style>
 </head>
 <body data-top="resource">
@@ -61,10 +59,8 @@
                 <div class="page active">
                     <div class="page-head">
                         <h2>视频资源包</h2>
-                        <button class="btn" id="rpExportBtn" style="margin-left:auto;" onclick="exportResources()">导出</button>
-                        <button class="btn primary" id="rpIssueBtn" onclick="stub()" data-ro-hide>下发资源包</button>
+                        <button class="btn primary" style="margin-left:auto;" onclick="stub()" data-ro-hide>下发资源包</button>
                     </div>
-                    <div class="readonly-bar" id="readonlyBar">ⓘ 当前为总部账号，视频资源包只读，不可下发或调整资源包。</div>
 
                     <div class="box rp-filter">
                         <div class="f-item">
@@ -132,7 +128,7 @@
 </div>
 
 <script src="../js/site.js"></script>
-<script src="../js/ui.js"></script>
+<script src="../js/ui.js?v=20261119"></script>
 <script src="../js/shell.js?v=20261212"></script>
 <script>
     var packs = [
@@ -278,36 +274,8 @@
         __pcToast('已有功能，本版仅保留入口，原型不重复制作', 'info');
     }
 
-    /* 导出当前筛选结果（总部账号同样导出其数据范围） */
-    function exportResources() {
-        var rows = getRows();
-        var head = ['资源包ID', '用户账号', '使用量', '宽带账号/接入号', '生效时间', '失效时间', '剩余有效期(天)', '下单时间', '下单来源'];
-        var lines = [head].concat(rows.map(function (p) {
-            return [p.id, maskAccount(p.username), p.usingStatus, p.serialNumber, p.startDate, p.endDate, p.remainPeriod, p.createTime, p.orderSource];
-        }));
-        var csv = '\ufeff' + lines.map(function (r) {
-            return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
-        }).join('\r\n');
-        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var el = document.createElement('a');
-        el.href = url;
-        el.download = '视频资源包.csv';
-        document.body.appendChild(el);
-        el.click();
-        document.body.removeChild(el);
-        URL.revokeObjectURL(url);
-        __pcToast('已导出 ' + rows.length + ' 条资源包', 'info');
-    }
-
     if (isReadonlyRole()) fillRpEntOptions();
-
     render();
-
-    if (window.Site && Site.currentRole && Site.currentRole() === 'supervisor') {
-        document.body.classList.add('role-readonly');
-        document.getElementById('readonlyBar').style.display = 'flex';
-    }
 </script>
 </body>
 </html>

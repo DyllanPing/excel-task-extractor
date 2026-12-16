@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 巡店记录</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        body.p-history-list { background: #f5f7f9; }
+        .p-history-list .filter-bar {
+            padding: 8px 14px 6px;
+            background: #f5f7f9;
+        }
+        .p-history-list .store-filter-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: #fff;
+            border-radius: 10px;
+            font-size: 14px;
+            color: var(--text);
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+        }
+        .p-history-list .store-filter-btn .filter-arrow { color: var(--text-3); font-size: 12px; }
+        .p-history-list .tabs {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 14px 10px;
+            background: #f5f7f9;
+            scrollbar-width: none;
+        }
+        .p-history-list .tabs::-webkit-scrollbar { display: none; }
+        .p-history-list .tab {
+            flex: 0 0 auto;
+            padding: 7px 16px;
+            border-radius: 10px;
+            background: #fff;
+            color: #5a5f66;
+            font-size: 13px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+            cursor: pointer;
+        }
+        .p-history-list .tab.active { background: #eef1ff; color: #436fff; font-weight: 600; }
+        .p-history-list .store-record-list { padding: 0 14px 20px; }
+        .p-history-list .store-record-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+            cursor: pointer;
+        }
+        .p-history-list .store-record-card:active { box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+        .p-history-list .store-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .p-history-list .store-card-name { font-size: 18px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .p-history-list .score-grade {
+            display: inline-block;
+            padding: 1px 7px;
+            font-size: 11px;
+            border-radius: 4px;
+            background: #f2f3f5;
+            color: #9aa0a6;
+            font-weight: 400;
+        }
+        .p-history-list .score-grade.good { background: var(--brand-soft); color: var(--blue); }
+        .p-history-list .score-grade.mid { background: #fff7e6; color: #d46b08; }
+        .p-history-list .score-grade.low { background: #fff2f0; color: var(--bad); }
+        .p-history-list .score-grade.best { background: #f6ffed; color: var(--good); }
+        .p-history-list .freq-pill {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 3px 9px;
+            font-size: 12px;
+            border-radius: 6px;
+            background: #f2f3f5;
+            color: #8c8c8c;
+        }
+        .p-history-list .freq-pill.fulfill { background: #f6ffed; color: #389e0d; }
+        .p-history-list .freq-pill.lack { background: #fff7e6; color: #d46b08; }
+        .p-history-list .store-card-score-badge {
+            min-width: 66px;
+            padding: 8px 8px;
+            border-radius: 10px;
+            background: var(--brand-soft);
+            color: var(--blue);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.15;
+            flex-shrink: 0;
+        }
+        .p-history-list .store-card-score-badge.empty { background: #f2f3f5; color: #9aa0a6; }
+        .p-history-list .score-num { font-size: 22px; font-weight: 700; }
+        .p-history-list .score-unit { font-size: 12px; font-weight: 400; margin-left: 1px; }
+        .p-history-list .badge-sub { font-size: 11px; opacity: .8; margin-top: 2px; }
+        .p-history-list .store-card-body { display: flex; gap: 18px; margin-top: 12px; flex-wrap: wrap; }
+        .p-history-list .store-card-item { font-size: 13px; color: var(--text-2); }
+        .p-history-list .store-card-item .val { color: var(--blue); font-weight: 600; }
+        .p-history-list .store-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--fill);
+        }
+        .p-history-list .store-card-time { font-size: 13px; color: var(--text-3); }
+        .p-history-list .store-card-arrow { font-size: 13px; color: var(--blue); }
+        .p-history-list .empty { padding: 60px 20px; text-align: center; color: var(--text-3); font-size: 13px; }
+
+        .p-history-list .picker-mask {
+            position: fixed;
+            inset: 0;
+            left: 50%;
+            right: auto;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,.45);
+            z-index: 3000;
+            display: none;
+            align-items: flex-end;
+        }
+        .p-history-list .picker-mask.active { display: flex; }
+        .p-history-list .picker-sheet {
+            width: 100%;
+            max-height: 72vh;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .p-history-list .picker-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+        }
+        .p-history-list .picker-title { font-size: 16px; font-weight: 600; }
+        .p-history-list .picker-close { font-size: 22px; color: var(--text-3); line-height: 1; cursor: pointer; }
+        .p-history-list .picker-search { padding: 10px 16px; border-bottom: 1px solid var(--fill); }
+        .p-history-list .picker-search input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 9px;
+            background: var(--fill);
+            font-size: 14px;
+            outline: none;
+        }
+        .p-history-list .picker-body { flex: 1; overflow-y: auto; padding: 4px 0; }
+        .p-history-list .picker-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 16px;
+            font-size: 14px;
+            color: var(--text);
+            border-bottom: 1px solid var(--fill);
+            cursor: pointer;
+        }
+        .p-history-list .picker-item.selected { color: var(--blue); background: var(--brand-soft); }
+        .p-history-list .picker-item .region { font-size: 12px; color: var(--text-3); }
+        .p-history-list .picker-item.selected .region { color: var(--blue); opacity: .8; }
+    </style>
+</head>
+<body class="p-history-list" data-title="巡店记录" data-back="history" data-back-fallback="inspection-home.html">
+    <div id="app">
+        <header class="app-header"></header>
+
+        <div class="filter-bar">
+            <div class="store-filter-btn" onclick="openPicker()">
+                <span id="storeFilterText">全部门店</span>
+                <span class="filter-arrow">&#9662;</span>
+            </div>
+        </div>
+        <div class="tabs" id="tabs"></div>
+        <div class="store-record-list" id="storeList"></div>
+    </div>
+
+    <div class="picker-mask" id="pickerMask" onclick="closePicker(event)">
+        <div class="picker-sheet" onclick="event.stopPropagation()">
+            <div class="picker-head">
+                <span class="picker-title">选择门店</span>
+                <span class="picker-close" onclick="closePicker()">&times;</span>
+            </div>
+            <div class="picker-search">
+                <input id="storeSearch" type="text" placeholder="搜索门店名称" oninput="renderPickerList()">
+            </div>
+            <div class="picker-body" id="pickerBody"></div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/mock-data.js"></script>
+    <script>
+        var RANGE_TABS = [
+            { key: 'today', label: '今日' },
+            { key: 'week', label: '本周' },
+            { key: 'month', label: '本月' },
+            { key: 'all', label: '全部' }
+        ];
+        var activeRange = 'month';
+        var activeStore = 'all';
+
+        var stores = [
+            {
+                id: 's1', name: '长沙果多美', region: '华中区 · 湖南长沙',
+                score: 86, grade: '良好', gradeClass: 'good',
+                visitCount: 4, required: 4, problemCount: 7, totalScore: 344, maxScore: 400,
+                lastTime: '2025-12-03 09:12', ranges: ['today', 'week', 'month', 'all']
+            },
+            {
+                id: 's2', name: '武汉好又多', region: '华中区 · 湖北武汉',
+                score: 78, grade: '及格', gradeClass: 'mid',
+                visitCount: 3, required: 4, problemCount: 12, totalScore: 234, maxScore: 400,
+                lastTime: '2025-12-02 15:40', ranges: ['week', 'month', 'all']
+            },
+            {
+                id: 's3', name: '南昌旺旺超市', region: '华中区 · 江西南昌',
+                score: 92, grade: '优秀', gradeClass: 'best',
+                visitCount: 4, required: 4, problemCount: 3, totalScore: 368, maxScore: 400,
+                lastTime: '2025-12-01 11:20', ranges: ['week', 'month', 'all']
+            },
+            {
+                id: 's4', name: '郑州家园便利', region: '华中区 · 河南郑州',
+                score: 65, grade: '待提升', gradeClass: 'low',
+                visitCount: 2, required: 4, problemCount: 16, totalScore: 130, maxScore: 200,
+                lastTime: '2025-11-28 10:05', ranges: ['month', 'all']
+            },
+            {
+                id: 's5', name: '开心每一天', region: '华中区 · 湖南长沙',
+                score: 0, grade: '暂无巡店', gradeClass: '',
+                visitCount: 0, required: 4, problemCount: 0, totalScore: 0, maxScore: 0,
+                lastTime: '—', ranges: ['today', 'week', 'month', 'all']
+            }
+        ];
+
+        function freqOf(s) {
+            if (s.visitCount === 0) return { text: '暂无巡店', cls: '' };
+            if (s.visitCount >= s.required) return { text: '充足', cls: 'fulfill' };
+            return { text: '偏少', cls: 'lack' };
+        }
+
+        function renderTabs() {
+            document.getElementById('tabs').innerHTML = RANGE_TABS.map(function (t) {
+                return '<div class="tab ' + (activeRange === t.key ? 'active' : '') + '" onclick="switchRange(\'' + t.key + '\')">' + t.label + '</div>';
+            }).join('');
+        }
+
+        function switchRange(key) {
+            activeRange = key;
+            renderTabs();
+            renderList();
+        }
+
+        function renderList() {
+            var list = stores.filter(function (s) {
+                if (activeStore !== 'all' && s.id !== activeStore) return false;
+                return s.ranges.indexOf(activeRange) !== -1;
+            });
+            var wrap = document.getElementById('storeList');
+            if (!list.length) {
+                wrap.innerHTML = '<div class="empty">该时间范围内暂无巡店记录</div>';
+                return;
+            }
+            wrap.innerHTML = list.map(function (s) {
+                var freq = freqOf(s);
+                var empty = s.visitCount === 0;
+                return '<div class="store-record-card" onclick="openStore(\'' + s.id + '\')">' +
+                    '<div class="store-card-header">' +
+                        '<div>' +
+                            '<div class="store-card-name">' + s.name + '<span class="score-grade ' + s.gradeClass + '">' + s.grade + '</span></div>' +
+                            '<span class="freq-pill ' + freq.cls + '">' + freq.text + '</span>' +
+                        '</div>' +
+                        '<div class="store-card-score-badge ' + (empty ? 'empty' : '') + '">' +
+                            '<span><span class="score-num">' + s.score + '</span><span class="score-unit">分</span></span>' +
+                            '<span class="badge-sub">综合</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="store-card-body">' +
+                        '<span class="store-card-item">巡店: <span class="val">' + s.visitCount + '次</span></span>' +
+                        '<span class="store-card-item">问题: <span class="val">' + s.problemCount + '个</span></span>' +
+                        '<span class="store-card-item">累计得分: <span class="val">' + s.totalScore + '/' + s.maxScore + '</span></span>' +
+                    '</div>' +
+                    '<div class="store-card-footer">' +
+                        '<span class="store-card-time">最近巡店: ' + s.lastTime + '</span>' +
+                        '<span class="store-card-arrow">查看详情 &#8594;</span>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function renderPickerList() {
+            var keyword = (document.getElementById('storeSearch').value || '').trim();
+            var list = stores.filter(function (s) { return !keyword || s.name.indexOf(keyword) !== -1; });
+            var html = '<div class="picker-item ' + (activeStore === 'all' ? 'selected' : '') + '" onclick="selectStore(\'all\')">' +
+                '<span>全部门店</span>' +
+            '</div>';
+            html += list.map(function (s) {
+                return '<div class="picker-item ' + (activeStore === s.id ? 'selected' : '') + '" onclick="selectStore(\'' + s.id + '\')">' +
+                    '<span>' + s.name + '</span>' +
+                    '<span class="region">' + s.region + '</span>' +
+                '</div>';
+            }).join('');
+            document.getElementById('pickerBody').innerHTML = html;
+        }
+
+        function openPicker() {
+            document.getElementById('storeSearch').value = '';
+            renderPickerList();
+            document.getElementById('pickerMask').classList.add('active');
+        }
+
+        function closePicker(e) {
+            if (e && e.target && e.target.id !== 'pickerMask') return;
+            document.getElementById('pickerMask').classList.remove('active');
+        }
+
+        function selectStore(id) {
+            activeStore = id;
+            var store = stores.find(function (s) { return s.id === id; });
+            document.getElementById('storeFilterText').textContent = store ? store.name : '全部门店';
+            closePicker();
+            renderList();
+        }
+
+        function openStore(id) {
+            location.href = 'store-history-detail.html?store=' + id + '&range=' + activeRange;
+        }
+
+        renderTabs();
+        renderList();
+    </script>
+</body>
+</html>

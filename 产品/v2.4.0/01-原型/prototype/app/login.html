@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <script src="../js/phone-frame.js"></script>
@@ -42,10 +42,12 @@
     </div>
 
     <script src="../js/site.js"></script>
-    <script src="../js/ui.js"></script>
+    <script src="../js/ui.js?v=20261119"></script>
     <script>
         var STORE_KEY = 'aisj_login_remember';
         var remember = false;
+        /* 总部账号手机号：APP 端不支持，登录时提示改用 PC 端 */
+        var SUPERVISOR_PHONES = ['13800007979', '13900007979', '13700007979'];
 
         function toggleRemember() {
             remember = !remember;
@@ -65,8 +67,6 @@
                 localStorage.removeItem(STORE_KEY);
             }
         }
-
-        var SUPERVISOR_PHONES = ['13800002668', '13900002668'];
 
         function doLogin() {
             var account = document.getElementById('loginAccount').value.trim();

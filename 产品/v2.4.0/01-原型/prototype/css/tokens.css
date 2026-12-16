@@ -1,7 +1,9 @@
-﻿/* AI商企视界 2.3.0 —— 由 demo 设计稿拆分，勿手工加 !important */
+/* AI商企视界 2.3.0 —— 由 demo 设计稿拆分，勿手工加 !important */
 /* 唯一令牌源：PC 与 APP 共用，差异只在布局文件 */
 
   @font-face{font-family:AlimamaShuHeiTi;src:url(../images/fonts/alimama.ttf) format("truetype");font-display:swap}
+  /* 思源黑体（GB2312 全字符集 + ASCII 子集 woff2），全局默认字体 */
+  @font-face{font-family:"Source Han Sans CN";src:url(../images/fonts/SourceHanSansCN-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 
   /* ============ 基础 ============ */
   /* 设计规范
@@ -48,7 +50,7 @@
     --bg:var(--page);
   }
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",Arial,sans-serif;
+    font-family:"Source Han Sans CN","SourceHanSansCN",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",Arial,sans-serif;
     font-size:13px;color:var(--text);
     background:var(--page);
     -webkit-font-smoothing:antialiased;

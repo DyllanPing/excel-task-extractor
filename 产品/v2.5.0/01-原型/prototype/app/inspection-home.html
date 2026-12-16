@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 计划巡店</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
+    <style>
+        body.p-inspection-home { background: #f5f7f9; }
+        .p-inspection-home .home-intro {
+            padding: 6px 16px 14px;
+            font-size: 13px;
+            color: var(--text-3);
+            background: #f5f7f9;
+        }
+        .p-inspection-home .patrol-menu {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 4px 14px 20px;
+        }
+        .p-inspection-home .menu-item {
+            background: #fff;
+            border-radius: 16px;
+            padding: 18px 6px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 9px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+            cursor: pointer;
+            transition: transform .12s ease, box-shadow .2s;
+        }
+        .p-inspection-home .menu-item:active { transform: scale(.97); box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+        .p-inspection-home .menu-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--blue);
+            background: var(--brand-soft);
+        }
+        .p-inspection-home .menu-icon.green { color: #12a06b; background: #eafaf2; }
+        .p-inspection-home .menu-icon.orange { color: #e8830c; background: #fff5e6; }
+        .p-inspection-home .menu-icon.purple { color: #7b5cf0; background: #f3efff; }
+        .p-inspection-home .menu-icon.cyan { color: #0e9fb5; background: #e8f9fb; }
+        .p-inspection-home .menu-text { font-size: 13px; font-weight: 500; color: var(--text); }
+
+        /* 页头右侧身份胶囊 */
+        .p-inspection-home .patrol-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            max-width: 132px;
+            padding: 5px 9px;
+            border-radius: 14px;
+            background: var(--brand-soft);
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .p-inspection-home .patrol-role .role-text { overflow: hidden; text-overflow: ellipsis; }
+        .p-inspection-home .patrol-role .arrow {
+            width: 0; height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid currentColor;
+            flex-shrink: 0;
+        }
+
+        /* 角色切换弹层 */
+        .p-inspection-home .role-sheet-mask {
+            position: fixed;
+            inset: 0;
+            left: 50%;
+            right: auto;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,.45);
+            z-index: 3000;
+            display: none;
+            align-items: flex-end;
+        }
+        .p-inspection-home .role-sheet-mask.active { display: flex; }
+        .p-inspection-home .role-sheet {
+            width: 100%;
+            max-height: 76vh;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            padding: 16px 18px calc(18px + env(safe-area-inset-bottom));
+            animation: sheetUp .2s ease;
+            overflow-y: auto;
+        }
+        @keyframes sheetUp { from { transform: translateY(40px); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
+        .p-inspection-home .role-sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .p-inspection-home .role-sheet-title { font-size: 16px; font-weight: 600; color: var(--text); }
+        .p-inspection-home .role-sheet-cancel { font-size: 13px; color: var(--text-3); cursor: pointer; }
+        .p-inspection-home .role-section { margin-top: 12px; }
+        .p-inspection-home .role-section-title {
+            font-size: 12px;
+            color: var(--text-3);
+            padding: 4px 2px 8px;
+        }
+        .p-inspection-home .role-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .p-inspection-home .role-option:active { background: var(--fill); }
+        .p-inspection-home .role-option.active { background: var(--brand-soft); }
+        .p-inspection-home .role-option-main { flex: 1; min-width: 0; }
+        .p-inspection-home .role-option-name { display: block; font-size: 15px; font-weight: 500; color: var(--text); }
+        .p-inspection-home .role-option-sub {
+            display: block;
+            margin-top: 3px;
+            font-size: 12px;
+            color: var(--text-3);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .p-inspection-home .role-option-check { color: var(--blue); flex-shrink: 0; }
+    </style>
+</head>
+<body class="p-inspection-home" data-title="计划巡店" data-back="history" data-back-fallback="index.html" data-right="roleSelector">
+    <div id="app">
+        <header class="app-header"></header>
+        <div style="display:none">
+            <div id="roleSelector" class="patrol-role" onclick="openRoleSheet()">
+                <span class="role-text" id="currentRoleName">巡店管理员</span>
+                <span class="arrow"></span>
+            </div>
+        </div>
+
+        <div class="home-intro">标准化巡检，提升门店运营质量</div>
+        <div class="patrol-menu" id="menuList"></div>
+    </div>
+
+    <div class="role-sheet-mask" id="roleSheet" onclick="closeRoleSheet(event)">
+        <div class="role-sheet" onclick="event.stopPropagation()">
+            <div class="role-sheet-head">
+                <span class="role-sheet-title">切换角色</span>
+                <span class="role-sheet-cancel" onclick="closeRoleSheet()">取消</span>
+            </div>
+            <div id="roleList"></div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script>
+        var ROLE_NAME_MAP = { admin: '巡店管理员', inspector: '巡检员', store_manager: '门店员工' };
+
+        // 代码事实：巡检身份来自 GET /identity/list，按 admin / 非 admin 分组
+        var identityList = [
+            { id: 'id-admin-1', inspectionRole: 'admin', roleName: '巡店管理员', enterpriseName: '果多美连锁' },
+            { id: 'id-inspector-1', inspectionRole: 'inspector', roleName: '巡检员', enterpriseName: '果多美连锁', storeName: '长沙果多美' },
+            { id: 'id-manager-1', inspectionRole: 'store_manager', roleName: '门店员工', enterpriseName: '果多美连锁', storeName: '长沙果多美' }
+        ];
+
+        var currentIdentity = null;
+
+        var menuList = [
+            { key: 'remote', title: '远程巡店', page: 'camera-list.html', icon: 'video', tone: '' },
+            { key: 'onsite', title: '现场巡店', page: 'onsite-store-list.html', icon: 'pin', tone: 'green' },
+            { key: 'todo', title: '待办单', page: 'order-list.html', icon: 'clipboard', tone: 'orange' },
+            { key: 'record', title: '巡店记录', page: 'history-list.html', icon: 'file', tone: 'purple' },
+            { key: 'image', title: '图片中心', page: 'image-center.html', icon: 'image', tone: 'cyan' }
+        ];
+
+        function readIdentity() {
+            try {
+                var saved = JSON.parse(localStorage.getItem('patrol_identity') || 'null');
+                if (saved && saved.id) return saved;
+            } catch (e) {}
+            return identityList[0];
+        }
+
+        function saveIdentity(item) {
+            currentIdentity = item;
+            localStorage.setItem('patrol_identity', JSON.stringify(item));
+        }
+
+        function roleLabel(item) {
+            if (!item) return '';
+            return item.roleName || ROLE_NAME_MAP[item.inspectionRole] || item.inspectionRole || '';
+        }
+
+        function currentRoleText() {
+            var role = roleLabel(currentIdentity);
+            var enterprise = currentIdentity && currentIdentity.enterpriseName;
+            if (role && enterprise) return role + ' · ' + enterprise;
+            return role || enterprise || '';
+        }
+
+        function renderMenu() {
+            var role = currentIdentity && currentIdentity.inspectionRole;
+            var list = menuList.filter(function (item) {
+                if (item.key === 'remote' || item.key === 'onsite') {
+                    return role === 'admin' || role === 'inspector';
+                }
+                return true;
+            });
+            document.getElementById('menuList').innerHTML = list.map(function (item) {
+                return '<div class="menu-item" onclick="onMenuClick(\'' + item.key + '\')">' +
+                    '<div class="menu-icon ' + item.tone + '" data-ic="' + item.icon + '" data-sz="24" data-sw="1.7"></div>' +
+                    '<span class="menu-text">' + item.title + '</span>' +
+                '</div>';
+            }).join('');
+            if (window.hydrateIcons) window.hydrateIcons(document.getElementById('menuList'));
+        }
+
+        function onMenuClick(key) {
+            var item = menuList.find(function (m) { return m.key === key; });
+            if (!item) return;
+            location.href = item.page;
+        }
+
+        function renderRoleList() {
+            var adminList = identityList.filter(function (i) { return i.inspectionRole === 'admin'; });
+            var invitedList = identityList.filter(function (i) { return i.inspectionRole && i.inspectionRole !== 'admin'; });
+
+            function buildSection(title, list) {
+                if (!list.length) return '';
+                return '<div class="role-section">' +
+                    '<div class="role-section-title">' + title + '</div>' +
+                    list.map(function (item) {
+                        var sub = item.inspectionRole === 'admin'
+                            ? (item.enterpriseName || '')
+                            : (item.enterpriseName
+                                ? (item.storeName ? item.enterpriseName + ' · ' + item.storeName : item.enterpriseName)
+                                : (item.storeName || ''));
+                        var active = currentIdentity && String(currentIdentity.id) === String(item.id);
+                        return '<div class="role-option ' + (active ? 'active' : '') + '" onclick="selectRole(\'' + item.id + '\')">' +
+                            '<div class="role-option-main">' +
+                                '<span class="role-option-name">' + roleLabel(item) + '</span>' +
+                                (sub ? '<span class="role-option-sub">' + sub + '</span>' : '') +
+                            '</div>' +
+                            (active ? '<span class="role-option-check" data-ic="check" data-sz="20" data-sw="1.8"></span>' : '') +
+                        '</div>';
+                    }).join('') +
+                '</div>';
+            }
+
+            document.getElementById('roleList').innerHTML =
+                buildSection('企业管理员', adminList) +
+                buildSection('被邀请身份', invitedList);
+            if (window.hydrateIcons) window.hydrateIcons(document.getElementById('roleList'));
+        }
+
+        function openRoleSheet() {
+            renderRoleList();
+            document.getElementById('roleSheet').classList.add('active');
+        }
+
+        function closeRoleSheet(e) {
+            if (e && e.target && e.target.id !== 'roleSheet') return;
+            document.getElementById('roleSheet').classList.remove('active');
+        }
+
+        function selectRole(id) {
+            var item = identityList.find(function (i) { return String(i.id) === String(id); });
+            if (!item) return;
+            saveIdentity(item);
+            document.getElementById('currentRoleName').textContent = currentRoleText();
+            renderMenu();
+            closeRoleSheet();
+            if (window.UI && UI.toast) UI.toast('已切换为' + roleLabel(item));
+        }
+
+        (function init() {
+            currentIdentity = readIdentity();
+            document.getElementById('currentRoleName').textContent = currentRoleText();
+            renderMenu();
+        })();
+    </script>
+</body>
+</html>

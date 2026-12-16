@@ -15,12 +15,12 @@ const MockData = {
 
   users: [
     { id: 'u001', name: '孙长慧', role: 'inspector', roleName: '巡检员', parentAdminId: 'u003', phone: '13800138001' },
-    { id: 'u002', name: '李员工', role: 'store_manager', roleName: '现场员工', parentAdminId: 'u003', storeId: 's001', defaultStoreId: 's001', phone: '13800138002' },
+    { id: 'u002', name: '李员工', role: 'store_manager', roleName: '现场员工', parentAdminId: 'u003', storeIds: ['s001', 's002'], storeId: 's001', phone: '13800138002' },
     { id: 'u003', name: '王巡店', role: 'store_admin', roleName: '巡店管理员', phone: '13800138003' },
     { id: 'u004', name: '陈巡店', role: 'store_admin', roleName: '巡店管理员', phone: '13800138004' },
     { id: 'u005', name: '宁松松', role: 'inspector', roleName: '巡检员', parentAdminId: 'u003', phone: '13800138005' },
-    { id: 'u006', name: '赵员工', role: 'store_manager', roleName: '现场员工', parentAdminId: 'u004', storeId: 's006', defaultStoreId: 's006', phone: '13800138006' },
-    { id: 'u009', name: '周员工', role: 'store_manager', roleName: '现场员工', parentAdminId: 'u003', storeId: 's001', defaultStoreId: null, phone: '13800138009' },
+    { id: 'u006', name: '赵员工', role: 'store_manager', roleName: '现场员工', parentAdminId: 'u004', storeIds: ['s006'], storeId: 's006', phone: '13800138006' },
+    { id: 'u009', name: '周员工', role: 'store_manager', roleName: '现场员工', parentAdminId: 'u003', storeIds: ['s001'], storeId: 's001', phone: '13800138009' },
     { id: 'u007', name: '钱巡检', role: 'inspector', roleName: '巡检员', parentAdminId: 'u004', phone: '13800138007' },
     { id: 'u008', name: '管理员', role: 'admin', roleName: '管理员', phone: '13800138000' }
   ],
@@ -583,8 +583,8 @@ const MockData = {
       isOverdue: false,
       processLog: [
         { time: '2026-07-08 10:35:00', action: '创建工单', operator: '孙长慧', remark: '' },
-        { time: '2026-07-08 14:20:00', action: '指派责任人', operator: '王督导', remark: '指派给李员工' },
-        { time: '2026-07-08 15:00:00', action: '开始处理', operator: '李员工', remark: '' }
+        { time: '2026-07-08 14:20:00', action: '指派责任人', operator: '王督导', remark: '指派给李店长' },
+        { time: '2026-07-08 15:00:00', action: '开始处理', operator: '李店长', remark: '' }
       ]
     },
     {
@@ -611,9 +611,9 @@ const MockData = {
       isOverdue: true,
       processLog: [
         { time: '2026-07-07 09:00:00', action: '创建工单', operator: '孙长慧', remark: '' },
-        { time: '2026-07-07 09:05:00', action: '指派责任人', operator: '王督导', remark: '指派给李员工' },
-        { time: '2026-07-07 10:00:00', action: '开始处理', operator: '李员工', remark: '' },
-        { time: '2026-07-07 16:00:00', action: '提交整改', operator: '李员工', remark: '已清理消防通道杂物，请验收' }
+        { time: '2026-07-07 09:05:00', action: '指派责任人', operator: '王督导', remark: '指派给李店长' },
+        { time: '2026-07-07 10:00:00', action: '开始处理', operator: '李店长', remark: '' },
+        { time: '2026-07-07 16:00:00', action: '提交整改', operator: '李店长', remark: '已清理消防通道杂物，请验收' }
       ],
       processResult: {
         startTime: '2026-07-07 10:00:00',
@@ -646,9 +646,9 @@ const MockData = {
       isOverdue: false,
       processLog: [
         { time: '2026-07-06 11:00:00', action: '创建工单', operator: '孙长慧', remark: '' },
-        { time: '2026-07-06 11:05:00', action: '指派责任人', operator: '王督导', remark: '指派给李员工' },
-        { time: '2026-07-06 13:00:00', action: '开始处理', operator: '李员工', remark: '' },
-        { time: '2026-07-06 15:00:00', action: '提交整改', operator: '李员工', remark: '已整理收银台' },
+        { time: '2026-07-06 11:05:00', action: '指派责任人', operator: '王督导', remark: '指派给李店长' },
+        { time: '2026-07-06 13:00:00', action: '开始处理', operator: '李店长', remark: '' },
+        { time: '2026-07-06 15:00:00', action: '提交整改', operator: '李店长', remark: '已整理收银台' },
         { time: '2026-07-06 16:00:00', action: '验收通过', operator: '孙长慧', remark: '整改合格' }
       ],
       processResult: {
@@ -682,9 +682,9 @@ const MockData = {
       isOverdue: true,
       processLog: [
         { time: '2026-07-05 10:00:00', action: '创建工单', operator: '孙长慧', remark: '' },
-        { time: '2026-07-05 10:05:00', action: '指派责任人', operator: '王督导', remark: '指派给李员工' },
-        { time: '2026-07-05 11:00:00', action: '开始处理', operator: '李员工', remark: '' },
-        { time: '2026-07-05 14:00:00', action: '提交整改', operator: '李员工', remark: '已对员工进行培训' },
+        { time: '2026-07-05 10:05:00', action: '指派责任人', operator: '王督导', remark: '指派给李店长' },
+        { time: '2026-07-05 11:00:00', action: '开始处理', operator: '李店长', remark: '' },
+        { time: '2026-07-05 14:00:00', action: '提交整改', operator: '李店长', remark: '已对员工进行培训' },
         { time: '2026-07-05 15:00:00', action: '验收退回', operator: '孙长慧', remark: '培训记录不完整，请补充' }
       ],
       processResult: {
@@ -698,12 +698,10 @@ const MockData = {
 
   // ===================== 6. 图片中心 =====================
   images: [
-    { id: 'img001', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgZmlsbD0iI2U4ZjBmZiIvPjx0ZXh0IHg9IjEyMCIgeT0iODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMzYjZmZTAiPuetvuWIsOeFp+eJhzwvdGV4dD48L3N2Zz4=', storeId: 's001', storeName: '长沙果多美', storeKey: 's1', session: '4', photoType: 'sign_in', source: 'record', equipmentName: '', recordId: 'r003', time: '2025-12-02 09:12' },
-    { id: 'img002', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgZmlsbD0iI2ZmZjJlOCIvPjx0ZXh0IHg9IjEyMCIgeT0iODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiNlODc3MmUiPumXrumimOeFp+eJhzwvdGV4dD48L3N2Zz4=', storeId: 's001', storeName: '长沙果多美', storeKey: 's1', session: '4', photoType: 'problem', source: 'point', equipmentName: '大厅摄像头', recordId: 'r001', time: '2025-12-02 10:26' },
-    { id: 'img003', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgZmlsbD0iI2VhZjdlYSIvPjx0ZXh0IHg9IjEyMCIgeT0iODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMzZjlmNGEiPuaVtOaUueeFp+eJhzwvdGV4dD48L3N2Zz4=', storeId: 's001', storeName: '长沙果多美', storeKey: 's1', session: '4', photoType: 'rectification', source: 'record', equipmentName: '仓库摄像头', recordId: 'r002', time: '2025-12-02 11:08' },
-    { id: 'img004', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgZmlsbD0iI2U2ZjdmNCIvPjx0ZXh0IHg9IjEyMCIgeT0iODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMwZjlkOGYiPuetvumAgOeFp+eJhzwvdGV4dD48L3N2Zz4=', storeId: 's002', storeName: '成都果多美', storeKey: 's2', session: '3', photoType: 'sign_out', source: 'record', equipmentName: '', recordId: 'r004', time: '2025-12-02 17:40' },
-    { id: 'img005', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgZmlsbD0iI2VlZjJmNiIvPjx0ZXh0IHg9IjEyMCIgeT0iODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiM1YjZiN2YiPumXqOW6l+eOr+WigzwvdGV4dD48L3N2Zz4=', storeId: 's002', storeName: '成都果多美', storeKey: 's2', session: '3', photoType: 'problem', source: 'point', equipmentName: '收银台摄像头', recordId: 'r002', time: '2025-12-01 15:22' },
-    { id: 'img006', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE2MCIgZmlsbD0iI2YzZWRmZiIvPjx0ZXh0IHg9IjEyMCIgeT0iODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiM3YTVhZjgiPuW3oeW6l+eVmeahozwvdGV4dD48L3N2Zz4=', storeId: 's001', storeName: '长沙果多美', storeKey: 's1', session: '2', photoType: 'rectification', source: 'record', equipmentName: '', recordId: 'r001', time: '2025-12-01 09:05' }
+    { id: 'img001', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiPueUqOaIt+WkjeWKoOiHquWumuS5ie+8jOS9nOWbvjwvdGV4dD48L3N2Zz4=', storeId: 's001', storeName: '长沙果多美', type: 'remote', deviceId: 'd001', deviceName: '大厅摄像头', recordId: 'r001', itemId: 'i002', itemName: '地面整洁无垃圾', time: '2022-04-25 09:39:00', problemCategory: '卫生' },
+    { id: 'img002', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiPueUqOaIt+WkjeWKoOiHquWumuS5ie+8jOS9nOWbvjwvdGV4dD48L3N2Zz4=', storeId: 's001', storeName: '长沙果多美', type: 'remote', deviceId: 'd002', deviceName: '仓库摄像头', recordId: 'r001', itemId: 'i012', itemName: '收银台整齐规范', time: '2022-04-25 09:40:00', problemCategory: '陈列' },
+    { id: 'img003', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiPueUqOaIt+WkjeWKoOiHquWumuS5ie+8jOS9nOWbvjwvdGV4dD48L3N2Zz4=', storeId: 's002', storeName: '成都果多美', type: 'remote', deviceId: 'd004', deviceName: '成都-大厅摄像头', recordId: 'r002', itemId: 'i002', itemName: '地面整洁无垃圾', time: '2022-04-25 10:15:00', problemCategory: '卫生' },
+    { id: 'img004', url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiPueUqOaIt+WkjeWKoOiHquWumuS5ie+8jOS9nOWbvjwvdGV4dD48L3N2Zz4=', storeId: 's001', storeName: '长沙果多美', type: 'onsite', deviceId: '', deviceName: '', recordId: 'r003', itemId: 'i005', itemName: '员工着装规范', time: '2022-04-25 14:20:00', problemCategory: '人员' }
   ],
 
   // ===================== 7. 通知公告 =====================

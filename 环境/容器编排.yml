@@ -42,8 +42,8 @@ services:
     ports:
       - "8080:80"
     volumes:
-      # 构建产物：应用/web 执行 npm run build:aisight 后生成 dist/
-      - "${AISIGHT_WEB_DIST:-../应用/web/dist}:/usr/local/openresty/nginx/html:ro"
+      # 构建产物：video-business-web 执行 npm run build:aisight 后生成 dist/
+      - "${AISIGHT_WEB_DIST:-../video-business-web/dist}:/usr/local/openresty/nginx/html:ro"
       - "./nginx-aisight.conf:/etc/nginx/conf.d/default.conf:ro"
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/aisight/ || exit 1"]
@@ -53,6 +53,6 @@ services:
 
 # 说明：
 # 1. web 的路径前缀必须是 /aisight/，与 vue.config.js 的 publicPath（VUE_APP_PUBLIC_PATH）一致；
-# 2. web 构建产物默认取 ../应用/web/dist（可用 AISIGHT_WEB_DIST 覆盖）；
+# 2. web 构建产物默认取 ../video-business-web/dist（可用 AISIGHT_WEB_DIST 覆盖）；
 # 3. nginx-aisight.conf 尚未入库，属待补项；没有它 web 起不来，这是已知缺口而非本文件的笔误；
 # 4. 若需在本机跑通，先补齐：server 镜像（或 Dockerfile）、web dist、nginx 站点配置。

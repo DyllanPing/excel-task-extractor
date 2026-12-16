@@ -110,7 +110,7 @@
         return el && el.clientWidth ? el.clientWidth : (fallback || 860);
     }
 
-    /* ================= 日报表（V2.3.1 · 仅客流模块 · 后端真实字段） ================= */
+    /* ================= 日报表（V2.4.0 · 仅客流模块 · 后端真实字段） ================= */
     function renderDay() {
         var store = state.store, iso = state.date, st = RD.STORES[store];
         var d = RD.getDay(store, iso), s = d.scores, ag = d.alarmCounts;
@@ -237,7 +237,7 @@
         }
     }
 
-    /* ================= 周报表（V2.3.1 · 仅客流模块 · 后端真实字段） ================= */
+    /* ================= 周报表（V2.4.0 · 仅客流模块 · 后端真实字段） ================= */
     function renderWeek() {
         var store = state.store, wr = RD.weekRange(state.date);
         var cur = RD.getRange(store, wr.start, wr.end);
@@ -311,7 +311,7 @@
         });
     }
 
-    /* ================= 月报表（V2.3.1 · 仅客流模块 · 后端真实字段） ================= */
+    /* ================= 月报表（V2.4.0 · 仅客流模块 · 后端真实字段） ================= */
     function renderMonth() {
         var store = state.store, mr = RD.monthRange(state.date);
         var cur = RD.getRange(store, mr.start, mr.end);
@@ -381,7 +381,7 @@
         });
     }
 
-    /* ================= 年报表（V2.3.1 · 仅客流模块 · 后端真实字段） ================= */
+    /* ================= 年报表（V2.4.0 · 仅客流模块 · 后端真实字段） ================= */
     function renderYear() {
         var store = state.store;
         var yr = RD.aggregate("year", store, state.date);

@@ -16,6 +16,7 @@
   - chandao-docs       # 六件套一次性产出 + 原型截图插入 PRD
   - task-book          # 任务书（两 Sheet：审批表 + 原子功能点需求评估）
   - doc-generator      # 单份文档的生成规则与一致性扫描
+  - zentao-fill        # 禅道批量需求录入（Trae 内置浏览器 + Excel）
 
 模板路径: 插件/禅道/assets/模板
 # assets/模板 保留两级，使 task-book 脚本内的 ../../../../assets/模板 相对上溯零改动。
@@ -41,7 +42,8 @@
   外部程序:
     - Chrome 或 Edge 可执行文件（截图用；路径由 CHROME_PATH 提供，无默认值）
     - Microsoft Excel（可选；评审记录表导出 PDF 做视觉校验时需要）
-  凭证: []
+    - Trae 内置浏览器（zentao-fill：browser_navigate / browser_evaluate）
+  凭证: [".trae/config/zentao.json"]
 
 变量:
   浏览器路径:

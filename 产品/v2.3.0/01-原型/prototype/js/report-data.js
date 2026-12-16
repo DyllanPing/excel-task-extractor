@@ -145,7 +145,7 @@
     return v;
   }
 
-  /* ================= 单日数据（V2.3.1 · 仅客流模块 · 后端真实字段） =================
+  /* ================= 单日数据（V2.4.0 · 仅客流模块 · 后端真实字段） =================
    * 后端真实来源：
    *   客流统计 ID=22 people_counting → SDC /ITGT/HumanCount → traffic_device_hourly → inflow/outflow per hour
    *   告警类（person_gather/invade）→ ai_alarm_info → GROUP BY algorithm_id → COUNT(*)
@@ -165,7 +165,7 @@
     var peakVal = raw.peakVal, peakIdx = raw.peakIdx;
 
     /* 告警统计：模拟 ai_alarm_info COUNT(*) 按 algorithm_id 分组
-     * V2.3.1 仅客流模块 2 个告警算法开放，其余 13 个后续版本 */
+     * V2.4.0 仅客流模块 2 个告警算法开放，其余 13 个后续版本 */
     var alarmPeopleGather = Math.round(r() * 8.5);           // ID=3 person_gather 排队预警
     var alarmInvade = Math.round(r() * 4.5);                 // ID=21 invade 重点区域防护
     var alarmFire = 0, alarmRoadBlocked = 0, alarmFireEquipment = 0; // 后续版本
@@ -186,7 +186,7 @@
       inflowTotal:inflowTotal, outflowTotal:outflowTotal, netFlow:inflowTotal - outflowTotal,
       inflowHours:inflowHours, outflowHours:outflowHours,
       peakVal:peakVal, peakIdx:peakIdx, peakHour:HOURS[peakIdx],
-      /* 告警统计（后端真实字段 · V2.3.1 仅客流模块 2 个算法） */
+      /* 告警统计（后端真实字段 · V2.4.0 仅客流模块 2 个算法） */
       alarmCounts:{
         person_gather: alarmPeopleGather,          // ID=3 排队预警（人员聚集）
         invade: alarmInvade,                       // ID=21 重点区域防护
@@ -311,7 +311,7 @@
     };
   }
 
-  /* ================= 总览摘要（静态实时 · V2.3.1 仅客流模块） ================= */
+  /* ================= 总览摘要（静态实时 · V2.4.0 仅客流模块） ================= */
   /* 分析语句统一走 AnalysisDict 标准情况字典：按 code + 参数取模板（无 AI，纯数据统计） */
   function dictText(code, params) {
     return window.AnalysisDict ? window.AnalysisDict.get(code, params).text : "";
@@ -378,7 +378,7 @@
     };
   }
 
-  /* ================= 对比（V2.3.1 仅客流模块） ================= */
+  /* ================= 对比（V2.4.0 仅客流模块） ================= */
   function cmpRows(A, B){
     return [
       {name:"综合评分",   unit:"分",   a:A.scores.total,  b:B.scores.total,  better:"high"},

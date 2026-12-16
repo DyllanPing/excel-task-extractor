@@ -1,4 +1,4 @@
-﻿const http = require('http');
+﻿﻿const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
@@ -35,7 +35,7 @@ function getLocalIP() {
 
 const server = http.createServer((req, res) => {
     const parsedUrl = new URL(req.url, `http://${req.headers.host}`);
-    let filePath = parsedUrl.pathname === '/' ? '/browse.html' : parsedUrl.pathname;
+    let filePath = parsedUrl.pathname === '/' ? '/pc/report-overview.html' : parsedUrl.pathname;
     filePath = decodeURIComponent(filePath);
     
     if (filePath.includes('..')) {

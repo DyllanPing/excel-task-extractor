@@ -1,4 +1,4 @@
-/* AI商企视界 V2.4.0 —— 页面需求面板（PC / APP 共用）
+/* AI商企视界 V2.5.0 —— 页面需求面板（PC / APP 共用）
  * 位置：最外层左侧独立列，展开时原型整体等比缩放让出空间，不覆盖页面。
  * 层级：低于抽屉(400)/弹窗(600)，高于侧栏(5)与顶栏(10)。
  * 布局：左侧目录树 + 可拖拽分隔条 + 右侧需求文档。
@@ -340,6 +340,27 @@ body.reqp-dragging .reqp-gutter::after { background: var(--blue, #2d68f6); }
     background: #fff;
 }
 .reqp-item:last-child { margin-bottom: 0; }
+/* 可点击卡片：进入对应页面并定位需求点 */
+.reqp-item.is-link {
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.reqp-item.is-link:hover {
+    border-color: #c9dbff;
+    background: #fafcff;
+    box-shadow: 0 2px 10px rgba(45, 104, 246, .08);
+}
+/* 页面徽章点击定位后：高亮对应需求卡 */
+.reqp-item.is-focus {
+    border-color: #9fc0ff;
+    background: #f5f9ff;
+    box-shadow: 0 0 0 3px rgba(45, 104, 246, .16);
+    animation: reqp-focus .9s ease-out;
+}
+@keyframes reqp-focus {
+    0% { box-shadow: 0 0 0 7px rgba(45, 104, 246, .26); }
+    100% { box-shadow: 0 0 0 3px rgba(45, 104, 246, .16); }
+}
 .reqp-item-h {
     display: flex;
     align-items: baseline;

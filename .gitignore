@@ -13,10 +13,10 @@ unpackage/
 插件/**/.trae/*
 !插件/**/.trae/skills/
 !插件/**/.trae/skills/**
-# 代码端只保留 skills（应用/server 原为 video-cloud-cbss）
-应用/server/.trae/*
-!应用/server/.trae/skills/
-!应用/server/.trae/skills/**
+# 根目录下三端为独立 Git 仓库（各自对应远端 GitLab），根仓库不跟踪其文件
+/video-business-app/
+/video-business-web/
+/video-cloud-cbss/
 
 # 产品侧本地备份：rules.md / design-tokens.json 已并入 规范/，本地保留但不入库
 产品/.trae/

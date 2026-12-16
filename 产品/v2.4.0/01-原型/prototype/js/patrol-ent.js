@@ -1,7 +1,7 @@
 /* AI商企视界 V2.4.0 —— 巡店管家企业切换器（平台 / 总部账号只读）
  * 职责：在巡店管家页头注入企业切换器，维护当前企业上下文。
- * 页面：报表总览、日/周/月/年报表、店铺对比、区域对比、节假日报表、工单管理。
- * 规则：平台可选全部企业；总部账号仅可选绑定企业；报表必须落到单一企业。
+ * 页面：报表总览、日/周/月/年报表、店铺对比、区域对比、节假日报表、门店管理。
+ * 规则：平台可选全部企业；总部账号仅可选已绑定企业；报表始终落到单一企业。
  */
 (function () {
     "use strict";
@@ -9,23 +9,15 @@
     var STORE_PREFIX = "vbw-patrol-ent-";
     var ALL = "all";
 
-    var ENTS = [
-        { id: "E1001", name: "长沙果多美商贸有限公司" },
-        { id: "E1002", name: "武汉好又多连锁超市" },
-        { id: "E1003", name: "南昌旺旺食品有限公司" },
-        { id: "E1004", name: "郑州家园便利连锁" },
-        { id: "E1005", name: "开心每一天商业管理" },
-        { id: "E1006", name: "合肥鲜丰水果有限公司" }
-    ];
-
     var REPORT_PAGES = {
         "report-overview.html": 1,
         "report-period.html": 1,
         "report-store-compare.html": 1,
         "report-area-compare.html": 1,
-        "report-holiday.html": 1
+        "report-holiday.html": 1,
+        "store-management.html": 1
     };
-    var LIST_PAGE = "work-orders.html";
+    var LIST_PAGE = "__none__";
 
     function ensureCss() {
         if (document.getElementById("patrolEntCss")) return;
@@ -74,7 +66,12 @@
     }
 
     function ents() {
-        return role() === "supervisor" ? ENTS.slice(0, 3) : ENTS.slice();
+        var cat = (window.Site && window.Site.SUP_ENT_CATALOG) || [];
+        var all = cat.map(function (e) { return { id: e.id, name: e.name }; });
+        if (window.Site && Site.isSupervisor && Site.isSupervisor()) {
+            return all.filter(function (e) { return Site.entVisible(e.id); });
+        }
+        return all;
     }
 
     function storeKey() { return STORE_PREFIX + role(); }
@@ -99,6 +96,7 @@
 
     function label(id) {
         if (id === ALL) return "全部企业";
+        if (!id) return "未绑定企业";
         var e = byId(id);
         return e ? e.name : "全部企业";
     }
@@ -205,7 +203,7 @@
                 if (kw && (en.name + en.id).toLowerCase().indexOf(kw) === -1) return;
                 html += optHtml(en.id, en.name, en.id, currentId(wrap) === en.id);
             });
-            list.innerHTML = html || '<div class="pe-empty">未找到匹配企业</div>';
+            list.innerHTML = html || '<div class="pe-empty">' + (listData.length ? '未找到匹配企业' : '当前账号未绑定企业') + '</div>';
         }
 
         wrap._renderList = renderList;
@@ -234,7 +232,7 @@
     function mount() {
         /* 告警相关页面并入巡店菜单，但不挂企业切换器（页面自带筛选与只读态） */
         var side = document.body.getAttribute("data-side") || "";
-        if (side === "alarmlist") { cleanup(); return; }
+        if (side === "alarmlist" || side === "autoconfig") { cleanup(); return; }
         var head = document.querySelector(".main .page-head");
         if (!head) return;
         var wrap = head.querySelector(".patrol-ent");

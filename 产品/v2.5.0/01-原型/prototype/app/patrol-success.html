@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 巡店提交成功</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        body.p-patrol-success { background: #f5f7f9; }
+        .p-patrol-success .content { padding: 34px 20px 24px; display: flex; flex-direction: column; align-items: center; }
+        .p-patrol-success .success-mark {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #28c76f, #12a06b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(18,160,107,.25);
+        }
+        .p-patrol-success .success-title { margin-top: 16px; font-size: 21px; font-weight: 700; color: var(--text); }
+        .p-patrol-success .success-tip { margin-top: 7px; font-size: 12px; color: var(--text-3); text-align: center; }
+        .p-patrol-success .result-card {
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 22px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+        }
+        .p-patrol-success .result-title { font-size: 14px; font-weight: 600; color: var(--text); }
+        .p-patrol-success .result-stats { display: flex; margin-top: 14px; }
+        .p-patrol-success .result-stat { flex: 1; text-align: center; border-right: 1px solid var(--fill); }
+        .p-patrol-success .result-stat:last-child { border-right: none; }
+        .p-patrol-success .result-stat .val { font-size: 20px; font-weight: 700; color: var(--blue); }
+        .p-patrol-success .result-stat .label { margin-top: 3px; font-size: 11px; color: var(--text-3); }
+        .p-patrol-success .divider { height: 1px; background: var(--fill); margin: 14px 0; }
+        .p-patrol-success .store-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .p-patrol-success .store-name { font-size: 14px; font-weight: 600; color: var(--text); }
+        .p-patrol-success .store-type {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 7px;
+            background: var(--brand-soft);
+            color: var(--blue);
+        }
+        .p-patrol-success .actions { width: 100%; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+        .p-patrol-success .action-btn {
+            width: 100%;
+            padding: 12px 0;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+        .p-patrol-success .action-primary { background: var(--blue); color: #fff; }
+        .p-patrol-success .action-order { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+        .p-patrol-success .action-order.disabled { background: var(--fill); color: var(--text-3); border-color: transparent; cursor: not-allowed; }
+        .p-patrol-success .action-back { background: transparent; color: var(--text-3); }
+    </style>
+</head>
+<body class="p-patrol-success" data-title="巡店提交成功" data-back="history" data-back-fallback="inspection-home.html">
+    <div id="app">
+        <header class="app-header"></header>
+        <div class="content">
+            <div class="success-mark">
+                <span data-ic="check" data-sz="34" data-sw="2.4"></span>
+            </div>
+            <div class="success-title">巡店提交成功</div>
+            <div class="success-tip">如需创建整改工单，请前往巡店记录</div>
+
+            <div class="result-card">
+                <div class="result-title">巡店结果</div>
+                <div class="result-stats">
+                    <div class="result-stat"><div class="val" id="scoreVal">88/100</div><div class="label">得分</div></div>
+                    <div class="result-stat"><div class="val" id="checkedVal">9/12</div><div class="label">已检查项</div></div>
+                    <div class="result-stat"><div class="val" id="durationVal">08:12</div><div class="label">耗时</div></div>
+                </div>
+                <div class="divider"></div>
+                <div class="store-row">
+                    <span class="store-name">长沙果多美</span>
+                    <span class="store-type" id="typeVal">现场巡店</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="action-btn action-primary" onclick="location.href='history-list.html'">查看巡店记录</button>
+                <button class="action-btn action-order" id="createOrderBtn" onclick="createOrder()">一键创建工单（2）</button>
+                <button class="action-btn action-back" onclick="location.href='inspection-home.html'">返回巡检首页</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script>
+        var type = 'onsite';
+        var problemCount = 2;
+
+        function createOrder() {
+            if (problemCount <= 0) return;
+            location.href = 'create-all-work-order.html?store=s1';
+        }
+
+        (function init() {
+            var match = /[?&]type=([^&]*)/.exec(location.search);
+            if (match) type = decodeURIComponent(match[1]);
+            if (type === 'remote') {
+                document.getElementById('typeVal').textContent = '远程巡店';
+                document.getElementById('scoreVal').textContent = '86/100';
+                document.getElementById('durationVal').textContent = '03:25';
+                problemCount = 2;
+            }
+            var btn = document.getElementById('createOrderBtn');
+            if (problemCount > 0) {
+                btn.textContent = '一键创建工单（' + problemCount + '）';
+            } else {
+                btn.textContent = '暂无不合格项';
+                btn.className = 'action-btn action-order disabled';
+            }
+        })();
+    </script>
+</body>
+</html>

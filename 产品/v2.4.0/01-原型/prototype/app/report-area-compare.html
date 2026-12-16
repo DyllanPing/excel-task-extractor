@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <script src="../js/phone-frame.js"></script>
@@ -19,21 +19,17 @@
 
     <script src="../js/app-shell.js"></script>
     <script src="../js/site.js"></script>
-    <script src="../js/ui.js"></script>
-    <script src="../js/report-data.js"></script>
+    <script src="../js/ui.js?v=20261119"></script>
+    <script src="../js/analysis-dict.js?v=20261120a"></script>
+    <script src="../js/data-source.js"></script>
+    <script src="../js/report-data.js?v=20261120a"></script>
     <script src="../js/charts.js"></script>
     <script src="../js/store-picker.js"></script>
     <script src="../js/date-picker.js"></script>
     <script>
-        var S = ReportData, U = S.U;
+        var S = ReportData, U = S.U, HOURS = S.HOURS;
         var QP = new URLSearchParams(location.search);
-        var STORE = S.STORES[QP.get("store")] ? QP.get("store") : "wangjing", DATE = S.DEFAULT_DATE, scope = "all";
-        var SCOPES = [
-            { k: "all", n: "全部" },
-            { k: "front", n: "入口+主展区" },
-            { k: "main_only", n: "仅主展区" },
-            { k: "cash_only", n: "收银区" }
-        ];
+        var STORE = S.STORES[QP.get("store")] ? QP.get("store") : "wangjing", DATE = S.DEFAULT_DATE;
 
         function el(id) { return document.getElementById(id); }
 
@@ -56,76 +52,74 @@
             render();
         }
 
-        function conclusion(c) {
-            if (!c.rows.length) return '<div class="concl">暂无区域数据</div>';
-            var trial = null, cash = null;
-            c.rows.forEach(function (r) { if (r.key === "trial") trial = r; if (r.key === "cash") cash = r; });
-            var note = "";
-            if (trial || cash) {
-                var parts = [];
-                if (trial) parts.push("试用区停留 " + trial.stay + "min、" + U.num(trial.count) + " 人次");
-                if (cash) parts.push("收银区停留 " + cash.stay + "min、" + U.num(cash.count) + " 人次");
-                note = '<p><span class="tag orange">注意</span>' + parts.join("；") + '，结合停留与客流判断是否需增派导购或加开收银通道。</p>';
-            }
-            return '<div class="concl">' +
-                '<p><span class="tag">' + c.hot.name + '最热</span>' + c.hot.name + '进入 <b>' + U.num(c.hot.count) + ' 人次（' + c.hot.share.toFixed(1) + '%）</b>，为' + c.cold.name +
-                '的 <b>' + (c.hot.count / Math.max(1, c.cold.count)).toFixed(1) + ' 倍</b>' +
-                '<span class="why">——依据：顾客进门后往哪走，决定了各区域的客流，' + c.longStay.name + '停留最长（' + c.longStay.stay + ' 分钟）</span>' +
-                '<span class="adv">，建议在' + c.cold.name + '增加指引和试用，把' + c.hot.name + '的顾客往后场引。</span>' +
-                '<span class="ref-line">参考值：<b>单个区域不超过 35% · 平均停留不少于 3 分钟</b></span></p>' +
-                '<p><span class="tag teal">区域停留可优化</span>' + c.rows.filter(function (r) { return r.stay < 2; }).length + ' 个区域顾客逛得太快、' +
-                c.rows.filter(function (r) { return r.stay > 7; }).length + ' 个区域停留偏长' +
-                '<span class="why">——依据：顾客停留越久，成交机会越大</span>' +
-                '<span class="adv">，建议逛得快的区域多做试用和讲解，停留偏长的区域看看是不是需要人引导。</span></p>' +
-                note + '</div>';
+        /* 占位条目：依赖设备 / 依赖算法 */
+        function futureList(title, items) {
+            return '<div style="flex:1;min-width:140px;background:#f7f9fc;border:1px dashed #d5dbe3;border-radius:10px;padding:10px 12px">' +
+                '<span class="tag" style="font-size:11px">' + title + '</span>' +
+                '<ul style="margin:8px 0 0;padding-left:16px;font-size:12px;color:#5a6472;line-height:1.9">' +
+                items.map(function (t) { return '<li>' + t + '</li>'; }).join("") + '</ul></div>';
+        }
+
+        /* 时段对比卡：基于已有的入口客流数据 */
+        function hourStat(ic, cls, k, hour, val) {
+            return '<div style="flex:1;background:#f7f9fc;border-radius:10px;padding:10px 12px;display:flex;gap:8px;align-items:center">' +
+                '<div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:' + cls + ';color:#fff;flex:0 0 30px">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg></div>' +
+                '<div style="min-width:0"><div style="font-size:11px;color:#959595">' + k + '</div>' +
+                '<div style="font-size:16px;font-weight:700;color:#1f2329">' + hour + '<span style="font-size:11px;font-weight:400;color:#959595"> 起</span></div>' +
+                '<div style="font-size:11px;color:#5a6472">' + val + ' 人/时</div></div></div>';
         }
 
         function render() {
-            var c = S.compare("area", { store: STORE, date: DATE, scope: scope });
-            if (scope !== "all" && c.rows.length) {
-                c.rows.forEach(function (r) { r.share = c.total ? r.count / c.total * 100 : 0; });
+            var d = S.getDay(STORE, DATE);
+            /* 早/晚高峰按营业时段实测取峰值：上午 09:00–13:00、晚间 16:00–21:00 */
+            function peakIn(a, b) {
+                var bi = a;
+                for (var h = a; h <= b; h++) { if (d.inflowHours[h] > d.inflowHours[bi]) bi = h; }
+                return bi;
             }
-            var hotIdx = c.rows.indexOf(c.hot);
+            var amPk = peakIn(0, 3), pmPk = peakIn(7, 12);
             el("storeShort").textContent = S.STORES[STORE].short + " ▾";
             el("areaBody").innerHTML =
                 '<div class="filter-card">' +
                 '<div class="filter-row">' +
                 '<div class="fr-chip" onclick="pickStore()"><span class="fr-name">' + S.STORES[STORE].short + '</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></div>' +
-                '<span class="fr-label">区域</span>' +
-                SCOPES.map(function (s) {
-                    return '<div class="fr-chip' + (s.k === scope ? " on" : "") + '" onclick="setScope(\'' + s.k + '\')"><span class="fr-name">' + s.n + '</span></div>';
-                }).join("") + '</div>' +
+                '</div>' +
                 '<div class="date-pill" style="flex-wrap:wrap;gap:6px">' +
                 '<div class="dp-arrow" onclick="shiftDay(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>' +
                 '<div class="dp-cal-trigger" onclick="pickDate()">' + DATE + '</div>' +
                 '<div class="dp-arrow" onclick="shiftDay(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>' +
-                '<div style="width:100%;font-size:10px;color:var(--muted);text-align:center;margin-top:1px">' + c.data.weekday + ' · 点击店铺可切换门店</div></div>' +
+                '<div style="width:100%;font-size:10px;color:var(--muted);text-align:center;margin-top:1px">' + d.weekday + ' · 功能规划中</div></div>' +
                 '</div>' +
-                '<div class="card"><div class="card-head"><div class="title">区域客流分布</div><div class="note">按摄像头归属</div></div>' +
-                '<div class="chart" id="areaChart"></div></div>' +
-                '<div class="card"><div class="card-head"><div class="title">区域排行</div><div class="note">去重人数 + 停留</div></div>' +
-                c.rows.map(function (r, i) {
-                    var tag = r.stay < 2 ? "short" : (r.stay > 7 ? "long" : "mid");
-                    return '<div class="region-row"><span style="width:18px;font-size:12px;color:#c8ccd3">' + (i + 1) + '</span>' +
-                        '<span class="region-name">' + r.name + '</span>' +
-                        '<span class="region-cam">' + r.cam + '</span>' +
-                        '<div class="region-bar"><i class="h' + ((i % 4) + 1) + '" style="width:' + r.share.toFixed(0) + '%"></i></div>' +
-                        '<span class="region-val"><b>' + U.num(r.count) + '</b></span>' +
-                        '<span class="stay-tag ' + tag + '">' + r.stay + 'min</span></div>';
-                }).join("") + '</div>' +
-                '<div class="card"><div class="card-head"><div class="title">关键发现</div></div>' + conclusion(c) + '</div>' +
-                '<div class="footer-note">V' + Site.VERSION + ' 数据统计 · 以实际对接为准</div>';
 
-            var box = el("areaChart");
-            box.innerHTML = Charts.bar({
-                width: Math.max(280, box.clientWidth), height: 200,
-                labels: c.rows.map(function (r) { return r.name; }),
-                data: c.rows.map(function (r) { return r.count; }),
-                highlight: [hotIdx], hiColor: "#2d68f6", color: "#cbd8ff"
-            });
+                '<div class="card"><div class="card-head"><div class="title">区域客流对比</div><div class="note">功能规划中 · 区域级数据需多路摄像头支持</div></div>' +
+                '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+                futureList("依赖设备", [
+                    "主展区：区域内客流统计",
+                    "试用区：区域内客流统计",
+                    "收银区：排队超时分析",
+                    "休息区：区域内客流统计"
+                ]) +
+                futureList("依赖算法", [
+                    "区域客流分块统计（未开放）",
+                    "多摄像机数据汇总（未开放）",
+                    "排队超时统计（未开放）"
+                ]) +
+                '</div>' +
+                '<p style="font-size:12px;color:#5a6472;line-height:1.7;margin:12px 2px 0">当前已支持入口摄像机的客流统计（进入 / 离开 / 高峰），区域级别数据需要店内每一路摄像头都接入系统并配置区域划分。重点区域防护功能已开放，完整区域对比将在后续版本提供。</p>' +
+                '<div class="concl"><span class="tag orange">功能规划中</span>当前版本 <b>已支持入口摄像机的客流统计</b>，区域级客流数据需升级接入。如需区域对比功能，需要给每一路摄像机完成接入与区域划分配置。</div>' +
+                '</div>' +
+
+                '<div class="card"><div class="card-head"><div class="title">当前已支持的同类能力</div><div class="note">时段对比 · 基于已有的入口客流数据</div></div>' +
+                '<p style="font-size:12px;color:#5a6472;line-height:1.7;margin:0 2px 10px">虽然区域对比暂未开放，但入口摄像机的 <b>分时客流统计</b>已可用，可以做 <b>时段级别的客流分析</b>。</p>' +
+                '<div style="display:flex;gap:8px">' +
+                hourStat('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/>', "#2d68f6", "上午高峰", HOURS[amPk], U.num(d.inflowHours[amPk])) +
+                hourStat('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', "#0e9c8a", "晚间高峰", HOURS[pmPk], U.num(d.inflowHours[pmPk])) +
+                hourStat('<path d="M3 17l5-5 4 3 6-7"/>', "#f59e0b", "高峰小时", HOURS[d.peakIdx], U.num(d.peakVal)) +
+                '</div></div>' +
+
+                '<div class="footer-note">数据口径 · 门店客流统计与告警统计</div>';
         }
-
-        function setScope(k) { scope = k; render(); }
 
         render();
     </script>

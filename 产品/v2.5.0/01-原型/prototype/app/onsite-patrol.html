@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../js/phone-frame.js"></script>
+    <script src="../js/app-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI商企视界 - 现场巡店</title>
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/app.css">
+    <style>
+        body.p-onsite-patrol { background: #f7f8fa; }
+        .p-onsite-patrol .score-panel {
+            padding: 10px 14px 12px;
+            background: #fff;
+        }
+        .p-onsite-patrol .score-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .p-onsite-patrol .progress-label { font-size: 13px; color: #5a5f66; }
+        .p-onsite-patrol .progress-value { font-size: 18px; font-weight: 700; color: #1a1a1a; margin-left: 4px; }
+        .p-onsite-patrol .score-stats { display: flex; gap: 8px; font-size: 12px; }
+        .p-onsite-patrol .stat { white-space: nowrap; }
+        .p-onsite-patrol .stat.deduct { color: #ff6a00; }
+        .p-onsite-patrol .stat.fail { color: #ff3b30; }
+        .p-onsite-patrol .stat.pass { color: #12b76a; }
+        .p-onsite-patrol .stat.na { color: #1a1a1a; }
+        .p-onsite-patrol .score-bar { height: 4px; border-radius: 2px; background: #eef0f3; overflow: hidden; margin-top: 10px; }
+        .p-onsite-patrol .score-bar-inner { height: 100%; border-radius: 2px; background: #436fff; transition: width .25s ease; }
+        .p-onsite-patrol .duration-row { display: flex; justify-content: flex-end; margin-top: 8px; font-size: 12px; color: #9aa0a6; }
+        .p-onsite-patrol .duration-row .val { color: #5a5f66; margin-left: 4px; }
+
+        .p-onsite-patrol .search-wrapper { padding: 4px 14px 10px; background: #fff; }
+        .p-onsite-patrol .search-box { display: flex; align-items: center; gap: 8px; padding: 10px 13px; background: #f5f7f9; border-radius: 10px; }
+        .p-onsite-patrol .search-box input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 14px; outline: none; }
+
+        .p-onsite-patrol .check-list { padding: 10px 14px 90px; }
+        .p-onsite-patrol .group-block { margin-bottom: 6px; }
+        .p-onsite-patrol .group-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px; cursor: pointer; }
+        .p-onsite-patrol .group-title { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; color: #1a1a1a; }
+        .p-onsite-patrol .group-arrow { font-size: 11px; color: #9aa0a6; transition: transform .2s; }
+        .p-onsite-patrol .group-arrow.collapsed { transform: rotate(-90deg); }
+        .p-onsite-patrol .group-count { font-size: 13px; color: #5a5f66; }
+        .p-onsite-patrol .check-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+        }
+        .p-onsite-patrol .card-title { font-size: 15px; font-weight: 600; color: #1a1a1a; line-height: 1.45; }
+        .p-onsite-patrol .card-desc { margin-top: 5px; font-size: 13px; color: #9aa0a6; line-height: 1.55; }
+        .p-onsite-patrol .actions { display: flex; gap: 8px; margin-top: 12px; }
+        .p-onsite-patrol .action-btn {
+            flex: 1;
+            text-align: center;
+            padding: 9px 0;
+            border-radius: 8px;
+            background: #eef1ff;
+            color: #436fff;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .p-onsite-patrol .action-btn.active { color: #fff; }
+        .p-onsite-patrol .action-btn.active.deduct { background: #ff8a1f; }
+        .p-onsite-patrol .action-btn.active.pass { background: #12b76a; }
+        .p-onsite-patrol .action-btn.active.fail { background: #ff3b30; }
+        .p-onsite-patrol .action-btn.active.na { background: #8c8c8c; }
+        .p-onsite-patrol .action-btn.shot { flex: 0 0 44px; background: #436fff; color: #fff; display: flex; align-items: center; justify-content: center; }
+        .p-onsite-patrol .images { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+        .p-onsite-patrol .image {
+            width: 66px;
+            height: 50px;
+            border-radius: 7px;
+            background: linear-gradient(135deg,#dfe6ef,#c9d4e2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8b9bb4;
+            font-size: 9px;
+        }
+        .p-onsite-patrol .extra { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #fff7f0; border: 1px solid #ffe7cc; font-size: 12px; color: #5a5f66; line-height: 1.5; }
+        .p-onsite-patrol .empty { padding: 40px 20px; text-align: center; color: #9aa0a6; font-size: 13px; }
+
+        .p-onsite-patrol .footer-bar {
+            position: fixed;
+            left: 50%;
+            right: auto;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+            background: rgba(255,255,255,.97);
+            border-top: 1px solid #f0f1f3;
+            z-index: 200;
+            backdrop-filter: blur(8px);
+        }
+        .p-onsite-patrol .footer-bar .btn {
+            width: 100%;
+            padding: 13px 0;
+            border-radius: 24px;
+            border: none;
+            background: #436fff;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .p-onsite-patrol .modal-mask {
+            position: fixed;
+            inset: 0;
+            left: 50%;
+            right: auto;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,.45);
+            z-index: 3000;
+            display: none;
+            align-items: flex-end;
+        }
+        .p-onsite-patrol .modal-mask.active { display: flex; }
+        .p-onsite-patrol .modal-sheet {
+            width: 100%;
+            max-height: 80vh;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            animation: onsiteSheetUp .2s ease;
+        }
+        @keyframes onsiteSheetUp { from { transform: translateY(40px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
+        .p-onsite-patrol .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: #e6e8eb; margin: 8px auto 0; }
+        .p-onsite-patrol .modal-head { padding: 12px 16px 6px; text-align: center; flex-shrink: 0; }
+        .p-onsite-patrol .modal-title { font-size: 17px; font-weight: 600; color: #1a1a1a; }
+        .p-onsite-patrol .modal-subtitle { margin-top: 4px; font-size: 12px; color: #9aa0a6; }
+        .p-onsite-patrol .modal-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+        .p-onsite-patrol .form-item { display: block; margin-bottom: 14px; }
+        .p-onsite-patrol .form-label { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #1a1a1a; margin-bottom: 8px; }
+        .p-onsite-patrol .form-label .req { color: #ff4d4f; margin-left: 2px; }
+        .p-onsite-patrol .counter { font-size: 12px; color: #c0c4cc; }
+        .p-onsite-patrol textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #f5f7f9;
+            min-height: 130px;
+            resize: none;
+            outline: none;
+            color: #1a1a1a;
+        }
+        .p-onsite-patrol .modal-foot { display: flex; gap: 12px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); flex-shrink: 0; }
+        .p-onsite-patrol .modal-foot .btn { flex: 1; padding: 13px 0; border-radius: 10px; font-size: 15px; border: none; cursor: pointer; }
+        .p-onsite-patrol .btn-ghost { background: #eef1ff; color: #436fff; }
+        .p-onsite-patrol .btn-primary { background: #436fff; color: #fff; }
+    </style>
+</head>
+<body class="p-onsite-patrol" data-title="食堂标准模板" data-back="history" data-back-fallback="onsite-signin.html" data-right-text="提交" data-right-call="goSubmit" data-right-style="color:#436fff;font-size:14px;font-weight:500;">
+    <div id="app">
+        <header class="app-header"></header>
+
+        <div class="score-panel">
+            <div class="score-summary">
+                <div><span class="progress-label">巡店进度</span><span class="progress-value" id="progress">0/5</span></div>
+                <div class="score-stats" id="stats"></div>
+            </div>
+            <div class="score-bar"><div class="score-bar-inner" id="scoreBar" style="width:0%"></div></div>
+            <div class="duration-row"><span>巡店时长</span><span class="val" id="duration">00:04</span></div>
+        </div>
+
+        <div class="search-wrapper">
+            <div class="search-box">
+                <span data-ic="search" data-sz="16" data-sw="2" style="color:#9aa0a6"></span>
+                <input id="keyword" placeholder="请输入点检项" oninput="renderList()">
+            </div>
+        </div>
+
+        <div class="check-list" id="checkList"></div>
+
+        <div class="footer-bar"><button class="btn" onclick="goSubmit()">提交巡店结果</button></div>
+    </div>
+
+    <div class="modal-mask" id="deductMask" onclick="closeMask(event,'deductMask')">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <div class="modal-title">减分</div>
+                <div class="modal-subtitle">请确认减分原因</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label"><span>减分原因<span class="req">*</span></span><span class="counter" id="deductCounter">0/200</span></label>
+                    <textarea id="deductReason" maxlength="200" placeholder="请确认减分原因">未达到合格标准</textarea>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeMask(null,'deductMask')">取消</button>
+                <button class="btn btn-primary" onclick="confirmDeduct()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-mask" id="failMask" onclick="closeMask(event,'failMask')">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="modal-head">
+                <div class="modal-title">问题标注</div>
+                <div class="modal-subtitle">请描述发现的问题</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label"><span>问题描述<span class="req">*</span></span><span class="counter" id="failCounter">0/200</span></label>
+                    <textarea id="failReason" maxlength="200" placeholder="请输入问题描述（必填）"></textarea>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeMask(null,'failMask')">取消</button>
+                <button class="btn btn-primary" onclick="confirmFail()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
+    <script>
+        var groups = [
+            {
+                type: '环境卫生', collapsed: false,
+                list: [
+                    { id: 1, title: '门头灯箱干净无灰尘', content: '门头灯箱，干净无灰尘，门头灯按时开启关闭（8:00-17:00 关闭状态）', status: '', images: [] },
+                    { id: 2, title: '垃圾篓无溢出', content: '垃圾篓内垃圾不超过2/3，周围地面无垃圾', status: '', images: [] }
+                ]
+            },
+            {
+                type: '安全管理', collapsed: false,
+                list: [
+                    { id: 3, title: '监控设备正常', content: '店内监控设备正常运行，画面清晰', status: '', images: [] },
+                    { id: 4, title: '消防通道畅通', content: '消防通道无堵塞，消防标识清晰可见', status: '', images: [] }
+                ]
+            },
+            {
+                type: '服务质量', collapsed: true,
+                list: [
+                    { id: 5, title: '员工服务用语规范', content: '员工使用标准服务用语，主动接待顾客', status: '', images: [] }
+                ]
+            }
+        ];
+
+        var activeItem = null;
+
+        function allItems() {
+            var arr = [];
+            groups.forEach(function (g) { arr = arr.concat(g.list); });
+            return arr;
+        }
+
+        function statusLabel(key) {
+            return { deduct: '减分', pass: '合格', fail: '不合格', na: '不适用' }[key] || '';
+        }
+
+        function renderStats() {
+            var items = allItems();
+            var counts = { deduct: 0, fail: 0, pass: 0, na: 0 };
+            items.forEach(function (i) { if (counts[i.status] !== undefined) counts[i.status]++; });
+            document.getElementById('stats').innerHTML = [
+                { key: 'deduct', label: '减分', count: counts.deduct },
+                { key: 'fail', label: '不合格', count: counts.fail },
+                { key: 'pass', label: '合格', count: counts.pass },
+                { key: 'na', label: '不适用', count: counts.na }
+            ].map(function (s) {
+                return '<span class="stat ' + s.key + '">' + s.label + ' ' + s.count + '</span>';
+            }).join('');
+            var evaluated = items.filter(function (i) { return !!i.status; }).length;
+            document.getElementById('progress').textContent = evaluated + '/' + items.length;
+            document.getElementById('scoreBar').style.width = (evaluated / items.length * 100) + '%';
+        }
+
+        function renderList() {
+            var keyword = (document.getElementById('keyword').value || '').trim().toLowerCase();
+            var html = '';
+            groups.forEach(function (group, gi) {
+                var list = group.list.filter(function (item) {
+                    if (!keyword) return true;
+                    return item.title.toLowerCase().indexOf(keyword) !== -1 ||
+                        item.content.toLowerCase().indexOf(keyword) !== -1 ||
+                        group.type.toLowerCase().indexOf(keyword) !== -1;
+                });
+                if (!list.length) return;
+                var evaluated = list.filter(function (i) { return !!i.status; }).length;
+                html += '<div class="group-block">' +
+                    '<div class="group-head" onclick="toggleGroup(' + gi + ')">' +
+                        '<span class="group-title"><span class="group-arrow ' + (group.collapsed ? 'collapsed' : '') + '">&#9662;</span>' + group.type + '</span>' +
+                        '<span class="group-count">' + evaluated + '/' + list.length + '</span>' +
+                    '</div>' +
+                    (group.collapsed ? '' : list.map(function (item) {
+                        return '<div class="check-card">' +
+                            '<div class="card-title">' + item.title + '</div>' +
+                            '<div class="card-desc">' + item.content + '</div>' +
+                            '<div class="actions">' +
+                                ['deduct', 'pass', 'fail', 'na'].map(function (key) {
+                                    return '<div class="action-btn ' + key + (item.status === key ? ' active' : '') + '" onclick="selectAction(' + item.id + ',\'' + key + '\')">' + statusLabel(key) + '</div>';
+                                }).join('') +
+                                '<div class="action-btn shot" onclick="takePhoto(' + item.id + ')"><span data-ic="camera" data-sz="16" data-sw="1.8"></span></div>' +
+                            '</div>' +
+                            (item.images && item.images.length
+                                ? '<div class="images">' + item.images.map(function (img) { return '<div class="image">' + img + '</div>'; }).join('') + '</div>'
+                                : '') +
+                            (item.status === 'deduct' && item.reason ? '<div class="extra">减分原因：' + item.reason + '</div>' : '') +
+                            (item.status === 'fail' && item.reason ? '<div class="extra">问题描述：' + item.reason + '</div>' : '') +
+                        '</div>';
+                    }).join('')) +
+                '</div>';
+            });
+            document.getElementById('checkList').innerHTML = html || '<div class="empty">暂无匹配的点检项</div>';
+            if (window.hydrateIcons) hydrateIcons(document.getElementById('checkList'));
+            renderStats();
+        }
+
+        function toggleGroup(index) {
+            groups[index].collapsed = !groups[index].collapsed;
+            renderList();
+        }
+
+        function findItem(id) {
+            var result = null;
+            groups.forEach(function (g) { g.list.forEach(function (i) { if (i.id === id) result = i; }); });
+            return result;
+        }
+
+        function selectAction(id, key) {
+            activeItem = findItem(id);
+            if (key === 'deduct') {
+                var el = document.getElementById('deductReason');
+                el.value = activeItem.reason || '未达到合格标准';
+                document.getElementById('deductCounter').textContent = el.value.length + '/200';
+                openMask('deductMask');
+                return;
+            }
+            if (key === 'fail') {
+                var f = document.getElementById('failReason');
+                f.value = activeItem.reason || '';
+                document.getElementById('failCounter').textContent = f.value.length + '/200';
+                openMask('failMask');
+                return;
+            }
+            activeItem.status = key;
+            activeItem.reason = '';
+            renderList();
+        }
+
+        function confirmDeduct() {
+            var reason = document.getElementById('deductReason').value.trim();
+            if (!reason) { UI.toast('请填写减分原因'); return; }
+            activeItem.status = 'deduct';
+            activeItem.reason = reason;
+            activeItem.images = ['现场照片'];
+            closeMask(null, 'deductMask');
+            renderList();
+        }
+
+        function confirmFail() {
+            var reason = document.getElementById('failReason').value.trim();
+            if (!reason) { UI.toast('请填写问题描述'); return; }
+            activeItem.status = 'fail';
+            activeItem.reason = reason;
+            activeItem.images = ['现场照片'];
+            closeMask(null, 'failMask');
+            renderList();
+        }
+
+        function takePhoto(id) {
+            var item = findItem(id);
+            item.images = item.images || [];
+            item.images.push('现场照片');
+            renderList();
+            UI.toast('拍照成功');
+        }
+
+        function openMask(id) { document.getElementById(id).classList.add('active'); }
+        function closeMask(e, id) {
+            if (e && e.target && e.target.id !== id) return;
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function goSubmit() {
+            location.href = 'onsite-submit.html';
+        }
+
+        (function init() {
+            var d = document.getElementById('deductReason');
+            d.addEventListener('input', function () {
+                document.getElementById('deductCounter').textContent = d.value.length + '/200';
+            });
+            var f = document.getElementById('failReason');
+            f.addEventListener('input', function () {
+                document.getElementById('failCounter').textContent = f.value.length + '/200';
+            });
+            renderList();
+        })();
+    </script>
+</body>
+</html>

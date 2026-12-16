@@ -1,297 +1,369 @@
-<!DOCTYPE html>
+﻿﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <script src="../js/phone-frame.js"></script>
     <script src="../js/app-icons.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AI商企视界 - 门店巡店记录</title>
+    <title>AI商企视界 - 店铺巡店详情</title>
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/app.css">
-    <style>
-        body.p-store-history { background: #f5f7f9; }
-        .p-store-history .content { padding: 8px 0 24px; }
-        .p-store-history .store-card {
-            margin: 4px 14px 10px;
-            background: #fff;
-            border-radius: 14px;
-            padding: 16px;
-            box-shadow: 0 1px 2px rgba(16,24,40,.04);
-        }
-        .p-store-history .store-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--fill); }
-        .p-store-history .store-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: #436fff;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .p-store-history .store-name { font-size: 18px; font-weight: 700; color: #1a1a1a; }
-        .p-store-history .store-sub { margin-top: 2px; font-size: 12px; color: #9aa0a6; }
-        .p-store-history .metric-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px 4px;
-            margin-top: 14px;
-        }
-        .p-store-history .metric { text-align: center; }
-        .p-store-history .metric-val { font-size: 20px; font-weight: 700; color: #1a1a1a; }
-        .p-store-history .metric-val.blue { color: #436fff; }
-        .p-store-history .metric-val.good { color: #12b76a; }
-        .p-store-history .metric-val.bad { color: #ff3b30; }
-        .p-store-history .metric-label { margin-top: 4px; font-size: 12px; color: #9aa0a6; }
-        .p-store-history .formula {
-            margin-top: 16px;
-            font-size: 12px;
-            color: #9aa0a6;
-            line-height: 1.5;
-        }
-        .p-store-history .type-filter {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 0 14px 10px;
-            padding: 13px 14px;
-            background: #fff;
-            border-radius: 10px;
-            font-size: 14px;
-            color: #1a1a1a;
-            cursor: pointer;
-            box-shadow: 0 1px 2px rgba(16,24,40,.03);
-        }
-        .p-store-history .type-filter .filter-arrow { color: #c0c4cc; font-size: 12px; }
-        .p-store-history .session-list { padding: 0 14px; }
-        .p-store-history .session-card {
-            background: #fff;
-            border-radius: 14px;
-            padding: 14px 15px;
-            margin-bottom: 10px;
-            box-shadow: 0 1px 2px rgba(16,24,40,.03);
-            cursor: pointer;
-        }
-        .p-store-history .session-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .p-store-history .session-name { font-size: 15px; font-weight: 600; color: var(--text); }
-        .p-store-history .type-tag { font-size: 10px; padding: 2px 7px; border-radius: 7px; margin-left: 6px; vertical-align: 1px; font-weight: 400; }
-        .p-store-history .type-tag.remote { background: var(--brand-soft); color: var(--blue); }
-        .p-store-history .type-tag.onsite { background: #eafaf2; color: #12a06b; }
-        .p-store-history .session-time { font-size: 11px; color: var(--text-3); flex-shrink: 0; }
-        .p-store-history .session-meta { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-3); }
-        .p-store-history .session-meta .score { color: var(--blue); font-weight: 600; }
-        .p-store-history .camera-tags { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px; }
-        .p-store-history .camera-tag { font-size: 11px; padding: 3px 8px; border-radius: 7px; background: var(--fill); color: var(--text-2); }
-        .p-store-history .empty { padding: 60px 20px; text-align: center; color: #9aa0a6; font-size: 14px; }
-
-        .p-store-history .type-mask {
-            position: fixed;
-            inset: 0;
-            left: 50%;
-            right: auto;
-            width: 100%;
-            max-width: 430px;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,.45);
-            z-index: 3000;
-            display: none;
-            align-items: flex-end;
-        }
-        .p-store-history .type-mask.active { display: flex; }
-        .p-store-history .type-sheet {
-            width: 100%;
-            background: #fff;
-            border-radius: 18px 18px 0 0;
-            padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
-        }
-        .p-store-history .type-sheet-title { text-align: center; font-size: 15px; font-weight: 600; color: #1a1a1a; padding: 12px 0 8px; }
-        .p-store-history .type-option {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 20px;
-            font-size: 15px;
-            color: #1a1a1a;
-            cursor: pointer;
-            border-top: 1px solid var(--fill);
-        }
-        .p-store-history .type-option.selected { color: #436fff; font-weight: 500; }
-    </style>
+    <link rel="stylesheet" href="../css/app-pages.css">
 </head>
-<body class="p-store-history" data-title="门店巡店记录" data-title-id="pageTitle" data-back="history" data-back-fallback="history-list.html">
+<body class="p-store-history-detail" data-title="店铺巡店" data-back="history" data-back-fallback="profile.html">
     <div id="app">
         <header class="app-header"></header>
-        <div class="content">
-            <div class="store-card">
-                <div class="store-head">
-                    <div class="store-icon" data-ic="home" data-sz="20" data-sw="2"></div>
+
+        <!-- 月度汇总（可展开收起） -->
+        <div class="month-summary expanded" id="monthSummary">
+            <div class="summary-head" onclick="toggleSummary()">
+                <div class="left">
+                    <div class="store-icon"><span class="ic" data-ic="store" data-sz="20" data-sw="1.8"></span></div>
                     <div>
-                        <div class="store-name" id="storeName">长沙果多美</div>
-                        <div class="store-sub" id="storeSub">华中区 · 本月巡店汇总</div>
+                        <div class="store-title" id="storeTitle">店铺</div>
+                        <div class="store-meta" id="storeMeta">本月巡店汇总</div>
                     </div>
                 </div>
-                <div class="metric-grid" id="metricGrid"></div>
-                <div class="formula">综合评分 = 得分率 × 70% + 覆盖率 × 30%</div>
+                <div class="toggle-arrow" id="toggleArrow">&#9660;</div>
             </div>
-
-            <div class="type-filter" onclick="openTypePicker()">
-                <span id="typeFilterText">全部类型</span>
-                <span class="filter-arrow">&#9662;</span>
+            <!-- 默认展开的精简内容 -->
+            <div class="summary-collapsed-body" id="collapsedBody">
+                <div class="score-stat">
+                    <div class="big-score" id="monthCompositeScore">--</div>
+                    <div class="label">月度综合评分</div>
+                    <div class="sub-tag" id="monthFreqTag"></div>
+                </div>
             </div>
-
-            <div class="session-list" id="sessionList"></div>
+            <!-- 展开后的详细内容（8项） -->
+            <div class="expanded-body" id="expandedBody">
+                <div class="detail-grid">
+                    <div class="detail-cell count">
+                        <div class="num" id="patrolCount">0</div>
+                        <div class="lbl">巡店次数</div>
+                    </div>
+                    <div class="detail-cell req">
+                        <div class="num" id="requiredCount">0</div>
+                        <div class="lbl">规定次数</div>
+                    </div>
+                    <div class="detail-cell cover">
+                        <div class="num" id="coverRate">0%</div>
+                        <div class="lbl">巡店覆盖率</div>
+                    </div>
+                    <div class="detail-cell avg">
+                        <div class="num" id="scoreRate">0%</div>
+                        <div class="lbl">得分率</div>
+                    </div>
+                    <div class="detail-cell total">
+                        <div class="num" id="totalScore">0</div>
+                        <div class="lbl">累计得分</div>
+                    </div>
+                    <div class="detail-cell comp">
+                        <div class="num" id="composite">0</div>
+                        <div class="lbl">综合评分</div>
+                    </div>
+                    <div class="detail-cell unq">
+                        <div class="num" id="unqualifiedCount">0</div>
+                        <div class="lbl">问题项数</div>
+                    </div>
+                    <div class="detail-cell good">
+                        <div class="num" id="qualifiedRate">0%</div>
+                        <div class="lbl">合格率</div>
+                    </div>
+                </div>
+                <div style="font-size:12px;color:var(--text-3);margin-top:10px;padding-left:2px;">
+                    综合评分 = 得分率 × 70% + 覆盖率 × 30%
+                </div>
+            </div>
         </div>
-    </div>
 
-    <div class="type-mask" id="typeMask" onclick="closeType(event)">
-        <div class="type-sheet" onclick="event.stopPropagation()">
-            <div class="type-sheet-title">选择巡店类型</div>
-            <div class="type-option selected" data-key="all" onclick="selectType('all')"><span>全部类型</span><span>&#10003;</span></div>
-            <div class="type-option" data-key="remote" onclick="selectType('remote')"><span>远程巡店</span><span></span></div>
-            <div class="type-option" data-key="onsite" onclick="selectType('onsite')"><span>现场巡店</span><span></span></div>
-        </div>
+        <main class="app-content">
+            <div id="cameraGroups"></div>
+        </main>
     </div>
 
     <script src="../js/app-shell.js"></script>
-    <script src="../js/ui.js"></script>
+    <script src="../js/ui.js?v=20261119"></script>
+<script src="../js/mock-data.js"></script>
     <script>
-        var TYPE_LABEL = { all: '全部类型', remote: '远程巡店', onsite: '现场巡店' };
-        var activeType = 'all';
+        const params = new URLSearchParams(location.search);
+        const storeId = params.get('storeId') || MockData.stores[0].id;
+        const now = new Date();
 
-        var STORE_DATA = {
-            s1: {
-                name: '长沙果多美', region: '华中区',
-                metrics: { visitCount: 4, required: 8, coverage: '50%', scoreRate: '83.4%', totalScore: '344/400', composite: 86, problems: 7, passRate: '81.5%' },
-                sessions: [
-                    { no: 4, time: '2025-12-03 09:12', type: 'remote', scoreRate: 88, inspector: '李巡检', scope: '门店整体检查', duration: '12分30秒', problems: 3, cameras: ['入口收银区', '生鲜区', '后厨操作间'] },
-                    { no: 3, time: '2025-12-01 16:20', type: 'onsite', scoreRate: 92, inspector: '王管理员', scope: '门店整体检查', duration: '25分10秒', problems: 2 },
-                    { no: 2, time: '2025-11-28 10:05', type: 'remote', scoreRate: 85, inspector: '李巡检', scope: '门店整体检查', duration: '10分05秒', problems: 2, cameras: ['生鲜区', '后厨操作间'] },
-                    { no: 1, time: '2025-11-25 14:30', type: 'onsite', scoreRate: 79, inspector: '王管理员', scope: '门店整体检查', duration: '28分40秒', problems: 4 }
-                ]
-            },
-            s2: {
-                name: '武汉好又多', region: '华中区',
-                metrics: { visitCount: 3, required: 8, coverage: '37.5%', scoreRate: '79.2%', totalScore: '234/400', composite: 78, problems: 12, passRate: '72.3%' },
-                sessions: [
-                    { no: 3, time: '2025-12-02 15:40', type: 'onsite', scoreRate: 82, inspector: '王管理员', scope: '门店整体检查', duration: '24分', problems: 4 },
-                    { no: 2, time: '2025-11-29 09:30', type: 'remote', scoreRate: 77, inspector: '李巡检', scope: '门店整体检查', duration: '11分', problems: 5, cameras: ['入口收银区', '休闲零食区'] },
-                    { no: 1, time: '2025-11-26 14:10', type: 'remote', scoreRate: 79, inspector: '李巡检', scope: '门店整体检查', duration: '9分', problems: 3, cameras: ['生鲜区'] }
-                ]
-            },
-            s3: {
-                name: '南昌旺旺超市', region: '华中区',
-                metrics: { visitCount: 4, required: 8, coverage: '50%', scoreRate: '89.4%', totalScore: '368/400', composite: 92, problems: 3, passRate: '93.2%' },
-                sessions: [
-                    { no: 4, time: '2025-12-01 11:20', type: 'onsite', scoreRate: 94, inspector: '王管理员', scope: '门店整体检查', duration: '22分', problems: 1 },
-                    { no: 3, time: '2025-11-29 16:00', type: 'remote', scoreRate: 88, inspector: '李巡检', scope: '门店整体检查', duration: '10分', problems: 1, cameras: ['入口收银区'] },
-                    { no: 2, time: '2025-11-27 10:00', type: 'remote', scoreRate: 87, inspector: '李巡检', scope: '门店整体检查', duration: '8分', problems: 1, cameras: ['生鲜区'] }
-                ]
-            },
-            s4: {
-                name: '郑州家园便利', region: '华中区',
-                metrics: { visitCount: 2, required: 8, coverage: '25%', scoreRate: '71.4%', totalScore: '130/200', composite: 65, problems: 16, passRate: '68.5%' },
-                sessions: [
-                    { no: 2, time: '2025-11-28 10:05', type: 'remote', scoreRate: 70, inspector: '李巡检', scope: '门店整体检查', duration: '12分', problems: 8, cameras: ['入口收银区', '生鲜区'] },
-                    { no: 1, time: '2025-11-24 15:20', type: 'onsite', scoreRate: 73, inspector: '王管理员', scope: '门店整体检查', duration: '30分', problems: 8 }
-                ]
-            },
-            s5: {
-                name: '开心每一天', region: '华东区',
-                metrics: { visitCount: 0, required: 8, coverage: '0%', scoreRate: '0%', totalScore: '0/0', composite: 0, problems: 0, passRate: '0%' },
-                sessions: []
+        // 月度规定巡店次数（每周2次×4周=8次；后续改为后台配置）
+        const REQUIRE_PATROLS_PER_MONTH = 8;
+
+        function calcCompositeMetric(totalScore, totalMax, patrolCount) {
+            const scoreRate = totalMax > 0 ? Math.min(100, totalScore / totalMax * 100) : 0;
+            const coverRate = Math.min(100, patrolCount / REQUIRE_PATROLS_PER_MONTH * 100);
+            const composite = Math.round(scoreRate * 0.7 + coverRate * 0.3);
+            let freqText, freqCls;
+            if (patrolCount >= REQUIRE_PATROLS_PER_MONTH) {
+                freqText = `巡店充足 · ${patrolCount}/${REQUIRE_PATROLS_PER_MONTH}次`; freqCls = 'fulfill';
+            } else if (patrolCount / REQUIRE_PATROLS_PER_MONTH >= 0.6) {
+                freqText = `基本达标 · ${patrolCount}/${REQUIRE_PATROLS_PER_MONTH}次`; freqCls = 'basic';
+            } else {
+                freqText = `巡店偏少 · ${patrolCount}/${REQUIRE_PATROLS_PER_MONTH}次`; freqCls = 'lack';
             }
-        };
-
-        var storeKey = 's1';
-        var storeData = STORE_DATA.s1;
-
-        function getParam(name) {
-            var match = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search);
-            return match ? decodeURIComponent(match[1]) : '';
+            return {
+                composite, scoreRate: Math.round(scoreRate),
+                coverRate: Math.round(coverRate),
+                freqText, freqCls
+            };
         }
 
-        function renderMetrics() {
-            var m = storeData.metrics;
-            var items = [
-                { val: m.visitCount, label: '巡店次数' },
-                { val: m.required, label: '规定次数' },
-                { val: m.coverage, label: '巡店覆盖率', cls: 'blue' },
-                { val: m.scoreRate, label: '得分率', cls: 'good' },
-                { val: m.totalScore, label: '累计得分', cls: 'blue' },
-                { val: m.composite, label: '综合评分', cls: 'blue' },
-                { val: m.problems, label: '问题项数', cls: 'bad' },
-                { val: m.passRate, label: '合格率', cls: 'good' }
-            ];
-            document.getElementById('metricGrid').innerHTML = items.map(function (item) {
-                return '<div class="metric"><div class="metric-val ' + (item.cls || '') + '">' + item.val + '</div><div class="metric-label">' + item.label + '</div></div>';
-            }).join('');
+        function isThisMonth(timeStr) {
+            const d = new Date(timeStr.replace(/\//g, '-'));
+            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
         }
 
-        function renderSessions() {
-            var list = storeData.sessions.filter(function (s) { return activeType === 'all' || s.type === activeType; });
-            var wrap = document.getElementById('sessionList');
-            if (!list.length) {
-                wrap.innerHTML = '<div class="empty">暂无巡店记录</div>';
+        function toggleSummary() {
+            const el = document.getElementById('monthSummary');
+            const collapsed = document.getElementById('collapsedBody');
+            const arrow = document.getElementById('toggleArrow');
+            el.classList.toggle('expanded');
+            if (el.classList.contains('expanded')) {
+                collapsed.style.display = 'none';
+            } else {
+                collapsed.style.display = 'flex';
+            }
+        }
+
+        function loadStoreInfo() {
+            const store = MockData.stores.find(s => s.id === storeId);
+            if (store) {
+                document.getElementById('storeTitle').textContent = store.name;
+                document.getElementById('storeMeta').textContent = (store.region || '') + ' · 本月巡店汇总';
+            }
+        }
+
+        function renderMonthSummary(records) {
+            const totalScore = records.reduce((s, r) => s + (r.score || 0), 0);
+            const totalMax = records.reduce((s, r) => s + (r.totalScore || 100), 0);
+            // 巡店次数按「提交会话」计，不按摄像头条数
+            const patrolCount = groupSessions(records).length;
+            const metric = calcCompositeMetric(totalScore, totalMax, patrolCount);
+            const unqCount = records.reduce((s, r) => s + (r.unqualifiedCount || 0), 0);
+            const totalItems = records.reduce((s, r) => {
+                const catScores = r.categoryScores || [];
+                const catTotal = catScores.reduce((acc, c) => acc + (c.totalScore || 0), 0);
+                return s + (catTotal > 0 ? Math.round(catTotal / 5) : 20);
+            }, 0);
+            const qualifiedRate = totalItems > 0 ? Math.round(Math.max(0, (totalItems - unqCount) / totalItems) * 100) + '%' : '-';
+
+            document.getElementById('monthCompositeScore').textContent = metric.composite;
+            const freqTag = document.getElementById('monthFreqTag');
+            freqTag.className = 'freq-tag sub-tag ' + metric.freqCls;
+            freqTag.textContent = metric.freqText;
+
+            document.getElementById('patrolCount').textContent = patrolCount;
+            document.getElementById('requiredCount').textContent = REQUIRE_PATROLS_PER_MONTH;
+            document.getElementById('coverRate').textContent = metric.coverRate + '%';
+            document.getElementById('scoreRate').textContent = metric.scoreRate + '%';
+            document.getElementById('totalScore').textContent = totalScore + '/' + totalMax;
+            document.getElementById('composite').textContent = metric.composite;
+            document.getElementById('unqualifiedCount').textContent = unqCount;
+            document.getElementById('qualifiedRate').textContent = qualifiedRate;
+        }
+
+        function scoreColorClass(score, max) {
+            const pct = max > 0 ? (score / max) * 100 : 0;
+            if (pct < 60) return 'low';
+            if (pct < 80) return 'mid';
+            return '';
+        }
+
+        // 按巡店会话分组：同一次提交（sessionId 相同）的多个摄像头明细归为一条巡店；
+        // 历史数据无 sessionId 时，每条记录独立成一次巡店
+        function groupSessions(records) {
+            const map = {};
+            const order = [];
+            records.forEach(r => {
+                const key = r.sessionId || ('solo_' + r.id);
+                if (!map[key]) {
+                    map[key] = {
+                        key,
+                        records: [],
+                        startTime: r.startTime || '',
+                        endTime: r.endTime || r.startTime || '',
+                        inspectorName: r.inspectorName || '',
+                        type: r.type,
+                        score: 0,
+                        totalScore: 0,
+                        unqualifiedCount: 0,
+                        durationMin: 0
+                    };
+                    order.push(key);
+                }
+                const s = map[key];
+                s.records.push(r);
+                if ((r.startTime || '') < s.startTime || !s.startTime) s.startTime = r.startTime;
+                if ((r.endTime || r.startTime || '') > s.endTime) s.endTime = r.endTime || r.startTime;
+                s.score += r.score || 0;
+                s.totalScore += r.totalScore || 100;
+                s.unqualifiedCount += r.unqualifiedCount || 0;
+                s.durationMin += parseDurationMin(r.duration);
+            });
+            // 会话内摄像头按巡检先后（开始时间升序）
+            order.forEach(k => map[k].records.sort((a, b) => (a.startTime || '').localeCompare(b.startTime || '')));
+            // 会话整体按时间倒序
+            return order.map(k => map[k]).sort((a, b) => (b.startTime || '').localeCompare(a.startTime || ''));
+        }
+
+        function parseDurationMin(d) {
+            const s = String(d || '');
+            const mm = s.match(/(\d+)分/);
+            const ss = s.match(/(\d+)秒/);
+            return (mm ? +mm[1] : 0) + (ss ? +ss[1] / 60 : 0);
+        }
+
+        function formatDuration(mins) {
+            const m = Math.floor(mins + 0.001);
+            const sec = Math.round((mins - m) * 60);
+            return sec > 0 ? `${m}分${sec}秒` : `${m}分`;
+        }
+
+        /* ====== 会话列表：分页 + 折叠展开 ====== */
+        const PAGE_SIZE = 5; // 首屏显示最近 5 次巡店
+        let allSessions = [];
+        let visibleCount = PAGE_SIZE;
+        const expandedKeys = new Set(); // 保持已展开会话（加载更多重渲染后不丢失）
+
+        function renderSessions(records) {
+            allSessions = groupSessions(records);
+            visibleCount = PAGE_SIZE;
+            expandedKeys.clear();
+            renderSessionList();
+        }
+
+        function renderSessionList() {
+            const container = document.getElementById('cameraGroups');
+
+            if (allSessions.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">' + Icon('file', 30, 1.6) + '</div><div class="text">本月该店铺暂无巡店记录</div></div>';
                 return;
             }
-            wrap.innerHTML = list.map(function (s) {
-                var typeLabel = s.type === 'remote' ? '远程' : '现场';
-                return '<div class="session-card" onclick="openSession(' + s.no + ')">' +
-                    '<div class="session-top">' +
-                        '<span class="session-name">第 ' + s.no + ' 次巡店<span class="type-tag ' + s.type + '">' + typeLabel + '</span></span>' +
-                        '<span class="session-time">' + s.time + '</span>' +
-                    '</div>' +
-                    '<div class="session-meta">' +
-                        '<span>得分率 <span class="score">' + s.scoreRate + '%</span></span>' +
-                        '<span>' + s.inspector + '</span>' +
-                        '<span>' + s.duration + '</span>' +
-                        '<span>问题 ' + s.problems + ' 项</span>' +
-                    '</div>' +
-                    (s.cameras
-                        ? '<div class="camera-tags">' + s.cameras.map(function (c) { return '<span class="camera-tag">' + c + '</span>'; }).join('') + '</div>'
-                        : '') +
-                '</div>';
+
+            const total = allSessions.length;
+            const visible = allSessions.slice(0, visibleCount);
+            const cardsHtml = visible.map((s, idx) => {
+                // 时间最早的为「第1次」，最新的序号最大
+                const seq = total - idx;
+                // 会话得分率 = 各明细得分合计 / 满分合计（避免出现 252/264 这种难懂的机械相加值）
+                const rate = s.totalScore > 0 ? Math.round(s.score / s.totalScore * 100) : 0;
+                const rateCls = rate < 60 ? 'low' : (rate < 80 ? 'mid' : '');
+                // 类型只认 type 字段，禁止用「有无摄像头」推断（远程漏写 deviceId 也不能被误判成现场）
+                const isOnsiteSession = s.type === 'onsite';
+                const typeTag = isOnsiteSession
+                    ? `<span class="type-tag onsite">现场</span>`
+                    : `<span class="type-tag">远程</span>`;
+                const timeShort = (s.startTime || '').slice(5, 16); // MM-DD HH:mm
+                const camCount = s.records.filter(r => r.type !== 'onsite' && r.deviceId).length;
+                const metaParts = [
+                    s.inspectorName || '-',
+                    isOnsiteSession ? '门店整体检查' : `${camCount} 台摄像头`,
+                    `时长 ${formatDuration(s.durationMin)}`
+                ];
+                if (s.unqualifiedCount > 0) metaParts.push(`<em class="prob">问题 ${s.unqualifiedCount} 项</em>`);
+
+                const headCommon = `
+                            <div class="sh-main">
+                                <div class="sh-row1">
+                                    <span class="seq-badge">第${seq}次</span>
+                                    <span class="session-time">${timeShort}</span>
+                                    ${typeTag}
+                                </div>
+                                <div class="sh-row2">${metaParts.join(' · ')}</div>
+                            </div>
+                            <div class="session-rate ${rateCls}">
+                                <div class="num">${rate}<span class="pct">%</span></div>
+                                <div class="lbl">${isOnsiteSession ? '得分率' : '平均得分率'}</div>
+                            </div>`;
+
+                // 现场巡店：1 会话固定 1 条门店整体明细，无子列表、无展开箭头，整卡直进详情
+                if (isOnsiteSession) {
+                    const detailId = s.records[0] ? s.records[0].id : '';
+                    return `
+                    <div class="session-card" data-key="${s.key}">
+                        <div class="session-head" onclick="goRecordDetail('${detailId}')">
+                            ${headCommon}
+                            <div class="expand-ico">&#10095;</div>
+                        </div>
+                    </div>
+                    `;
+                }
+
+                const camerasHtml = s.records.map(r => {
+                    const camCls = scoreColorClass(r.score, r.totalScore || 100);
+                    const unq = r.unqualifiedCount || 0;
+                    const timeSeg = (r.startTime || '').slice(11, 16) + ' - ' + (r.endTime || '').slice(11, 16);
+                    return `
+                        <div class="cam-line" onclick="goRecordDetail('${r.id}')">
+                            <div class="cam-dot">${Icon('camera', 12, 2)}</div>
+                            <div class="cam-info">
+                                <div class="cam-nm">${r.deviceName || '未命名摄像头'}</div>
+                                <div class="cam-sub">
+                                    ${timeSeg} · ${formatDuration(parseDurationMin(r.duration))}
+                                    ${unq > 0 ? ' · <span class="prob">问题 ' + unq + ' 项</span>' : ''}
+                                </div>
+                            </div>
+                            <div class="cam-sc ${camCls}">${r.score}<span class="ds">/${r.totalScore || 100}</span></div>
+                            <div class="arrow">&#10095;</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="session-card ${expandedKeys.has(s.key) ? 'open' : ''}" data-key="${s.key}">
+                        <div class="session-head" onclick="toggleSession('${s.key}')">
+                            ${headCommon}
+                            <div class="expand-ico">&#9660;</div>
+                        </div>
+                        <div class="cam-list">${camerasHtml}</div>
+                    </div>
+                `;
             }).join('');
+
+            // 分页底栏：未加载完显示「展开更多」，全部加载后显示总数提示
+            let footer = '';
+            if (visibleCount < total) {
+                footer = `<div class="load-more"><button onclick="loadMoreSessions()">展开更多巡店记录（还有 ${total - visibleCount} 次）</button></div>`;
+            } else if (total > PAGE_SIZE) {
+                footer = `<div class="list-end">已显示全部 ${total} 次巡店</div>`;
+            }
+            container.innerHTML = cardsHtml + footer;
         }
 
-        function openTypePicker() {
-            document.getElementById('typeMask').classList.add('active');
+        // 点击会话头：展开/收起摄像头子列表（只切 class，不整列表重绘，避免页面跳动）
+        function toggleSession(key) {
+            const card = document.querySelector('.session-card[data-key="' + key + '"]');
+            if (!card) return;
+            const willOpen = !card.classList.contains('open');
+            card.classList.toggle('open', willOpen);
+            if (willOpen) expandedKeys.add(key); else expandedKeys.delete(key);
         }
 
-        function closeType(e) {
-            if (e && e.target && e.target.id !== 'typeMask') return;
-            document.getElementById('typeMask').classList.remove('active');
+        function loadMoreSessions() {
+            visibleCount += PAGE_SIZE;
+            renderSessionList();
         }
 
-        function selectType(key) {
-            activeType = key;
-            document.getElementById('typeFilterText').textContent = TYPE_LABEL[key];
-            Array.prototype.forEach.call(document.querySelectorAll('.type-option'), function (el) {
-                var on = el.getAttribute('data-key') === key;
-                el.classList.toggle('selected', on);
-                el.lastElementChild.textContent = on ? '\u2713' : '';
-            });
-            closeType();
-            renderSessions();
+        function goRecordDetail(recordId) {
+            location.href = `history-detail.html?id=${recordId}`;
         }
 
-        function openSession(no) {
-            location.href = 'history-detail.html?store=' + storeKey + '&session=' + no;
+        /* ====== 初始化 ====== */
+        loadStoreInfo();
+
+        // 取本月该店铺的所有巡店记录
+        let storeRecords = MockData.inspectionRecords.filter(r => r.storeId === storeId && isThisMonth(r.startTime));
+        // 若没有本月数据，回退到所有记录（方便演示）
+        if (storeRecords.length === 0) {
+            storeRecords = MockData.inspectionRecords.filter(r => r.storeId === storeId);
         }
 
-        (function init() {
-            var key = getParam('store');
-            storeKey = (key && STORE_DATA[key]) ? key : 's1';
-            storeData = STORE_DATA[storeKey];
-            document.getElementById('storeName').textContent = storeData.name;
-            document.getElementById('storeSub').textContent = storeData.region + ' · 本月巡店汇总';
-            var titleEl = document.getElementById('pageTitle');
-            if (titleEl) titleEl.textContent = storeData.name;
-            renderMetrics();
-            renderSessions();
-        })();
+        renderMonthSummary(storeRecords);
+        renderSessions(storeRecords);
     </script>
 </body>
 </html>

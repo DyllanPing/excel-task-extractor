@@ -21,12 +21,11 @@
                         <span class="page-sub" id="periodSub"></span>
                     </div>
 
-                    <div class="box">
+                    <div class="filter-plate">
                         <div class="form-row">
                             <div class="form-item">
-                                <span class="label">店铺:</span>
-                                <div class="sel-wrap" data-sel>
-                                    <div class="ipt sel-ctrl"><span class="sel-val">望京SOHO旗舰店</span><span class="chev">▼</span></div>
+                                <div class="sel-wrap store-pill" data-sel>
+                                    <div class="sel-ctrl"><span class="pill-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="sel-val">望京SOHO旗舰店</span><span class="chev">▼</span></div>
                                     <div class="sel-menu">
                                         <div class="sel-opt on" data-store="wangjing">望京SOHO旗舰店</div>
                                         <div class="sel-opt" data-store="guomao">国贸店</div>
@@ -45,14 +44,13 @@
                             </div>
                             <div class="form-item">
                                 <span class="label">日期:</span>
-                                <input class="ipt" type="date" id="periodDate" value="2026-10-19" min="2026-01-01" max="2026-12-31">
+                                <input class="ipt date-inp" type="date" id="periodDate" value="2026-10-19" min="2025-01-01" max="2026-12-31">
                                 <button class="date-nav" id="periodPrev" title="上一周期">‹</button>
                                 <button class="date-nav" id="periodNext" title="下一周期">›</button>
                             </div>
                             <div class="form-item"><span class="date-range" id="periodRange"></span></div>
-                            <div class="form-item float-right">
-                                <button class="btn" id="periodReset">重 置</button>
-                                <button class="btn primary" id="periodQuery">查 询</button>
+                            <div class="form-item">
+                                <button class="btn ghost" id="periodReset">重 置</button>
                             </div>
                         </div>
                     </div>
@@ -67,10 +65,12 @@
     </div>
 </div>
 <script src="../js/site.js"></script>
-<script src="../js/ui.js"></script>
-<script src="../js/report-data.js"></script>
+<script src="../js/ui.js?v=20261119"></script>
+<script src="../js/analysis-dict.js?v=20261120a"></script>
+<script src="../js/data-source.js"></script>
+<script src="../js/report-data.js?v=20261120a"></script>
 <script src="../js/charts.js"></script>
-<script src="../js/shell.js"></script>
+<script src="../js/shell.js?v=20261212"></script>
 <script>
 (function () {
     "use strict";
@@ -78,9 +78,7 @@
     var PERIODS = ["day", "week", "month", "year"];
     var m = location.search.match(/period=(day|week|month|year)/);
     var period = m ? m[1] : "day";
-    var ENT = RD.detectEnt();
-    if (ENT) RD.setScope(ENT);
-    var state = { store:RD.STORE_KEYS[0], date:RD.DEFAULT_DATE, cmp:"day" };
+    var state = { store:"wangjing", date:RD.DEFAULT_DATE, cmp:"day" };
 
     function $(id){ return document.getElementById(id); }
 
@@ -99,13 +97,6 @@
         $("periodRange").textContent = meta.range;
         $("periodRange").style.display = period === "day" ? "none" : "";
         $("periodDate").value = state.date;
-        var sel = document.querySelector("[data-sel]");
-        if (sel) {
-            sel.querySelector(".sel-val").textContent = U.storeName(state.store);
-            Array.prototype.forEach.call(sel.querySelectorAll(".sel-opt"), function (o) {
-                o.classList.toggle("on", o.getAttribute("data-store") === state.store);
-            });
-        }
         Array.prototype.forEach.call(document.querySelectorAll("#periodSeg .seg"), function (x) {
             x.classList.toggle("on", x.getAttribute("data-period") === period);
         });
@@ -119,220 +110,100 @@
         return el && el.clientWidth ? el.clientWidth : (fallback || 860);
     }
 
-    /* ================= 日报表 ================= */
+    /* ================= 日报表（V2.4.0 · 仅客流模块 · 后端真实字段） ================= */
     function renderDay() {
         var store = state.store, iso = state.date, st = RD.STORES[store];
-        var d = RD.getDay(store, iso), s = d.scores;
+        var d = RD.getDay(store, iso), s = d.scores, ag = d.alarmCounts;
         var prevD = RD.getDay(store, U.ymd(U.addDays(U.parseYMD(iso), -1)));
-        var personScore = U.clamp(Math.round(s.queue * 0.55 + 78 * 0.45), 55, 98);
-        var hot = d.regions.reduce(function (a, b) { return a.count >= b.count ? a : b; });
-        var second = d.regions.slice().sort(function (a, b) { return b.count - a.count; })[1];
-        var entry = d.regions[0], main = d.regions[1], trial = d.regions[2], cash = d.regions[3];
-        var topAge = d.ages.reduce(function (a, b) { return a.n >= b.n ? a : b; });
-        var young = d.ages[0].n + d.ages[1].n;
-        var newPct = U.shareOf(d.newC, d.dedup), oldPct = 100 - newPct;
-        var malePct = U.shareOf(d.male, d.dedup), femalePct = 100 - malePct;
-        var maxR = Math.max.apply(null, d.regions.map(function (r) { return r.count; }));
         var peakEnd = RD.HOURS[Math.min(d.peakIdx + 1, RD.HOURS.length - 1)];
-        var over = d.peakVal > 10;
-        var kpPct = U.pctOf(d.enter, prevD.enter), kpUp = kpPct >= 0;
-        var kpDiff = d.enter - prevD.enter;
-        var trafficGrade = U.gradeOf(s.traffic, 80);
+        var over = d.peakVal > d.histPeak;
+        var kpPct = U.pctOf(d.inflowTotal, prevD.inflowTotal), kpUp = kpPct >= 0;
+        var kpDiff = d.inflowTotal - prevD.inflowTotal;
 
         var html = "";
 
-        /* ---- 客流分析 ---- */
-        html += '<div class="box"><div class="box-title">客流分析' + U.scoreTitle(s.traffic, 80) +
-            '<span class="title-note">' + st.name + ' · 按小时统计</span></div>' +
-            '<div class="kp-row"><div class="kp-main"><div class="kp-k">当日总人次</div>' +
-                '<div class="kp-num">' + d.enter + '<span>人次</span></div>' +
-                '<span class="kp-badge ' + (kpUp ? "up" : "down") + '">' + (kpUp ? IC.ARU : IC.ARD) + '对比上一日 ' + (kpDiff >= 0 ? "+" : "") + kpDiff + ' 人 · ' + (kpPct >= 0 ? "+" : "") + U.one(kpPct) + '%</span></div>' +
+        /* ---- ① 客流统计（后端真实：SDC /ITGT/HumanCount → traffic_device_hourly） ---- */
+        html += '<div class="box"><div class="box-title">客流统计' + U.scoreTitle(s.traffic, 75) +
+            '<span class="title-note">入口摄像机逐小时统计 · 进店 / 出店人数</span></div>' +
+            '<div class="kp-row"><div class="kp-main"><div class="kp-k">今日进入人次</div>' +
+                '<div class="kp-num">' + d.inflowTotal + '<span>人</span></div>' +
+                '<span class="kp-badge ' + (kpUp ? "up" : "down") + '">' + (kpUp ? IC.ARU : IC.ARD) + '对比昨日 ' + (kpDiff >= 0 ? "+" : "") + kpDiff + ' 人 · ' + (kpPct >= 0 ? "+" : "") + U.one(kpPct) + '%</span></div>' +
                 '<div class="kp-side"><span class="kp-ic orange">' + IC.clock + '</span><div><div class="kp-k">高峰时段</div><div class="kp-v">' + RD.HOURS[d.peakIdx] + '–' + peakEnd + ' · <b>' + d.peakVal + ' 人</b></div></div></div>' +
-                '<div class="kp-side"><span class="kp-ic blue">' + IC.target + '</span><div><div class="kp-k">参考值</div><div class="kp-v">单小时进店 ≤ <b>10 人</b></div></div></div>' +
+                '<div class="kp-side"><span class="kp-ic teal">' + IC.trend18 + '</span><div><div class="kp-k">净客流</div><div class="kp-v"><b>+' + d.netFlow + ' 人</b>（进 ' + d.inflowTotal + ' / 出 ' + d.outflowTotal + '）</div></div></div>' +
             '</div>' +
-            '<div class="stat-cards">' +
-                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">实际到店</div><div class="sc-v">' + d.dedup + '<span>人次</span></div><div class="sc-d">占进店总量 ' + U.one(U.shareOf(d.dedup, d.enter)) + '%</div></div></div>' +
-                '<div class="stat-card"><span class="sc-ic purple">' + IC.repeat + '</span><div><div class="sc-k">多次进店</div><div class="sc-v">' + d.repeat + '<span>人次</span></div><div class="sc-d">回头客占实际到店 ' + U.one(U.shareOf(d.repeat, d.dedup)) + '%</div></div></div>' +
-                '<div class="stat-card"><span class="sc-ic teal">' + IC.pass + '</span><div><div class="sc-k">门口路过</div><div class="sc-v">' + d.pass + '<span>人次</span></div><div class="sc-d">其中进店 ' + d.enter + ' 人</div></div></div>' +
-                '<div class="stat-card"><span class="sc-ic green">' + IC.rate + '</span><div><div class="sc-k">进店率</div><div class="sc-v">' + U.one(d.rate) + '<span>%</span></div><div class="sc-d">' + d.enter + ' / ' + d.pass + ' · ' + trafficGrade.t + '</div></div></div>' +
-            '</div>' +
-            '<div class="sub-title">分时趋势<span class="sub-note">进店人数 · ' + RD.HOURS[d.peakIdx] + '–' + peakEnd + ' 最忙</span></div>' +
+            '<div class="sub-title">分时趋势<span class="sub-note">蓝色进入 · 橙色离开 · ' + RD.HOURS[d.peakIdx] + '–' + peakEnd + ' 最忙</span></div>' +
             '<div class="chart" id="dailyLine"></div>' +
-            '<div class="concl"><span class="tag' + (over ? "" : " teal") + '">' + (over ? "客流偏高" : "客流平稳") + '</span>最忙在 <b>' + RD.HOURS[d.peakIdx] + '–' + peakEnd + '，进了 ' + d.peakVal + ' 人</b><span class="why">——依据：这一小时进店 ' + d.peakVal + ' 人，占全天 ' + d.enter + ' 人次的 ' + U.one(U.shareOf(d.peakVal, d.enter)) + '%</span><span class="adv">，建议' + (over ? "高峰时段多安排人手，门口加引导" : "保持现在的排班节奏") + '。</span><span class="ref-line">参考值：<b>单小时进店 ≤ 10 人</b>' + (over ? "，超出就加人、加强门口引导" : "") + '</span></div>' +
+            /* 标准情况：DAY_SUM_PEAK（双端同源，字典见 js/analysis-dict.js） */
+            (function () {
+                var anP = window.AnalysisDict.get("DAY_SUM_PEAK", {
+                    capLevel: over ? "warn" : "ok", peakHour: RD.HOURS[d.peakIdx] + "–" + peakEnd,
+                    peakVal: d.peakVal, share: U.one(U.shareOf(d.peakVal, d.inflowTotal)), histPeak: d.histPeak
+                });
+                return '<div class="concl"><span class="tag' + (over ? " orange" : " teal") + '">' + anP.levelName + '</span>' + anP.text + '<span class="why">——依据：' + anP.basis + '</span><span class="ref-line">参考规则：' + anP.rule + '</span></div>';
+            })() +
         '</div>';
 
-        /* ---- 客流结构 ---- */
-        html += '<div class="box"><div class="box-title">客流结构<span class="title-note">构成 · 区域 · 对照' + ({day:"昨日", week:"上周同日", month:"上月同日"}[state.cmp]) + '</span></div>' +
-            '<p class="sec-lead">实际到店占 <b>' + U.one(U.shareOf(d.dedup, d.enter)) + '%</b>，' + hot.name + '人最多（<b>' + U.one(hot.share) + '%</b>），但平均只停留 <b>' + U.one(hot.stay) + ' 分钟</b>。</p>' +
+        /* ---- ② 客流模块告警（后端真实：ai_alarm_info GROUP BY algorithm_id） ---- */
+        /* 告警越少越好，和 gradeOf 逻辑相反；tone 用已有 CSS 类 teal/orange */
+        var alarmPerfGrade;
+        if (d.alarmTotal === 0) alarmPerfGrade = {t:"良好", tone:"teal"};
+        else if (d.alarmTotal <= 3) alarmPerfGrade = {t:"达标", tone:"teal"};
+        else if (d.alarmTotal <= 6) alarmPerfGrade = {t:"偏多", tone:"orange"};
+        else alarmPerfGrade = {t:"偏多需关注", tone:"orange"};
+
+        html += '<div class="box"><div class="box-title">客流模块告警' + U.scoreTitle(s.alarm, 75) +
+            '<span class="title-note">今日客流告警统计 · 按告警类型分组 · 越少越好</span></div>' +
+            '<p class="sec-lead">今日告警共 <b>' + d.alarmTotal + ' 条</b>（当前开放告警类型：排队预警 + 重点区域防护），' + alarmPerfGrade.t + '。</p>' +
             '<div class="two-col"><div class="col">' +
-                '<div class="sub-title">横向对比<span class="tabs" id="cmpTabs">' +
-                    '<span class="tab' + (state.cmp === "day" ? " on" : "") + '" data-cmp="day">对比昨日</span>' +
-                    '<span class="tab' + (state.cmp === "week" ? " on" : "") + '" data-cmp="week">对比上周同日</span>' +
-                    '<span class="tab' + (state.cmp === "month" ? " on" : "") + '" data-cmp="month">对比上月同日</span></span></div>' +
-                '<div class="legend-row"><span class="legend-item"><span class="legend-dot" style="background:#2d68f6"></span>本期</span><span class="legend-item"><span class="legend-dot" style="background:#cbd5f0"></span>对比期</span><span class="legend-right" id="cmpBaseLabel"></span></div>' +
-                '<div class="chart" id="cmpBar"></div><div class="concl" id="cmpConcl"></div>' +
+                '<div class="sub-title">告警分布</div>' +
+                '<div class="alarm-list">' +
+                    '<div class="alarm-row"><span class="algo-badge alarm-person_gather">排队预警</span><div class="algo-name">排队预警（人员聚集）</div><div class="algo-num"><b>' + ag.person_gather + '</b><span>条</span></div><div class="algo-bar"><i style="width:' + (ag.person_gather ? U.one(ag.person_gather / Math.max(ag.person_gather + ag.invade, 1) * 100) : 0) + '%"></i></div></div>' +
+                    '<div class="alarm-row"><span class="algo-badge alarm-invade">重点区域防护</span><div class="algo-name">重点区域防护（异常入侵）</div><div class="algo-num"><b>' + ag.invade + '</b><span>条</span></div><div class="algo-bar"><i style="width:' + (ag.invade ? U.one(ag.invade / Math.max(ag.person_gather + ag.invade, 1) * 100) : 0) + '%"></i></div></div>' +
+                '</div>' +
+                '<div class="concl"><span class="tag ' + alarmPerfGrade.tone + '">告警' + alarmPerfGrade.t + '</span>今日客流模块告警 <b>' + d.alarmTotal + ' 条</b>（排队预警 ' + ag.person_gather + '、重点区域 ' + ag.invade + '）<span class="why">——依据：今日全部客流告警按类型汇总</span><span class="ref-line">评分规则：告警越少健康分越高 · 健康分 = 100 −（告警总数 ÷ 10）× 50</span></div>' +
             '</div><div class="col">' +
-                '<div class="sub-title">区域分布<span class="sub-note">按区域看进店人数 · 含平均停留</span></div>' +
-                '<div class="region-list">' + d.regions.map(function (r, i) {
-                    return '<div class="region-row"><span class="region-name">' + r.name + '</span><div class="region-bar"><i class="h' + (i + 1) + '" style="width:' + U.one(r.count / maxR * 100) + '%"></i></div><span class="region-val"><b>' + r.count + '</b> 人 · ' + U.one(r.share) + '%</span><span class="region-stay"><span class="stay-badge s-' + r.tag + '">' + ({short:"短", ok:"适中", long:"偏长"}[r.tag]) + '</span><span class="stay-desc">停留 ' + U.one(r.stay) + ' 分钟</span></span></div>';
-                }).join("") + '</div>' +
-                '<div class="stay-legend"><span><i class="stay-badge s-short">短</i>路过为主 · 购买意愿低</span><span><i class="stay-badge s-ok">适中</i>正常逛店</span><span><i class="stay-badge s-long">偏长</i>兴趣浓或停留久</span></div>' +
-                '<div class="concl"><span class="tag">' + hot.name + (hot.share > 35 ? "人最多" : "占比最高") + '</span>' + hot.name + ' <b>' + hot.count + ' 人次、占 ' + U.one(hot.share) + '%</b>，是' + second.name + '（' + U.one(second.share) + '%）的 ' + U.one(hot.count / second.count) + ' 倍<span class="why">——依据：客人大多集中在' + hot.name + '</span><span class="adv">，建议在' + hot.name + '到' + second.name + '之间多摆促销堆头，' + second.name + '把陈列补齐。</span><span class="ref-line">参考值：<b>单个区域占比 ≤ 35% · 停留 ≥ 3 分钟</b></span></div>' +
-                '<div class="concl"><span class="tag teal">停留结构</span>' + main.name + '与' + trial.name + '停留 <b>' + U.one(main.stay) + '–' + U.one(trial.stay) + ' 分钟</b>，' + cash.name + ' ' + U.one(cash.stay) + ' 分钟正常；' + (entry.stay < 3 ? '<span class="tag orange">' + entry.name + '停留偏短</span>仅 ' + U.one(entry.stay) + ' 分钟' : '停留时间健康') + '<span class="why">——依据：路过的人多，大多直接走进' + main.name + '</span><span class="adv">，建议' + entry.name + '多放爆款和促销海报，先把人留住。</span></div>' +
+                '<div class="sub-title">更多智能能力（陆续开放）</div>' +
+                '<div class="future-grid">' +
+                    '<div class="future-card"><span class="tag-badge">经营分析智能</span><ul><li>排队超时</li><li>区域统计</li></ul></div>' +
+                    '<div class="future-card"><span class="tag-badge">环境事件智能</span><ul><li>遗留检测</li><li>移动侦测</li><li>徘徊检测</li><li>整洁检测</li></ul></div>' +
+                '</div>' +
+                '<p class="future-note">以上智能能力已在产品规划中，将陆续开放。</p>' +
             '</div></div></div>';
 
-        /* ---- 人员分析 ---- */
-        var qFilled = Math.min(10, d.queuePeak);
-        var pips = "";
-        for (var i = 0; i < 10; i++) {
-            var cls = "p-off";
-            if (i < qFilled) cls = (i >= qFilled - 1 && d.waitMin > 3) ? "p-bad" : ((i >= qFilled - 3 && d.waitMin > 3) ? "p-warn" : "p-on");
-            pips += '<i class="' + cls + '">' + IC.person + '</i>';
-        }
-        var qFull = Math.round(s.queue / 20);
-        var queueLead = s.queue < 75
-            ? '<em>高峰排队 ' + d.queuePeak + ' 人、等待 ' + U.one(d.waitMin) + ' 分钟，是唯一未达标项。</em>'
-            : '<b>高峰排队 ' + d.queuePeak + ' 人、等待 ' + U.one(d.waitMin) + ' 分钟，整体可控。</b>';
-        html += '<div class="box"><div class="box-title">人员分析' + U.scoreTitle(personScore, 75) + '<span class="title-note">人数统计 + 排队提醒</span></div>' +
-            '<p class="sec-lead">以 <b>' + topAge.k + '</b>为主（' + U.one(U.shareOf(topAge.n, d.dedup)) + '%），新客占 ' + U.one(newPct) + '%；' + queueLead + '</p>' +
-            '<div class="grid-2">' +
-                '<div class="cell"><div class="sub-title">性别比例</div><div class="donut-flex"><div class="chart" id="genderDonut" style="width:190px;flex:0 0 190px"></div><div class="donut-legend">' +
-                    '<span class="lg-line"><span class="sq" style="background:#2d68f6"></span>男 <b>' + d.male + ' 人</b><span class="pct">' + U.one(malePct) + '%</span></span>' +
-                    '<span class="lg-line"><span class="sq" style="background:#f2a0b8"></span>女 <b>' + d.female + ' 人</b><span class="pct">' + U.one(femalePct) + '%</span></span>' +
-                    '<span class="lg-line" style="color:rgba(0,0,0,.45);font-size:12px">统计：当日实际到店 ' + d.dedup + ' 人</span></div></div>' +
-                    '<div class="concl"><span class="tag">' + (malePct >= femalePct ? "男性略多" : "女性略多") + '</span>' + d.dedup + ' 名到店客人中<b>男性 ' + d.male + ' 人（' + U.one(malePct) + '%）、女性 ' + d.female + ' 人（' + U.one(femalePct) + '%）</b><span class="why">——依据：性别比例' + (Math.abs(malePct - femalePct) < 8 ? "比较均衡" : "差异明显") + '</span><span class="adv">，建议' + (malePct >= femalePct ? "男顾客常买的品类放主推位，女顾客体验区保持现状" : "女顾客常买的品类多给陈列面，男顾客品类保持基础排面") + '。</span></div></div>' +
-                '<div class="cell"><div class="sub-title">年龄分布<span class="sub-note">统计：当日实际到店 ' + d.dedup + ' 人</span></div><div class="age-rows">' + d.ages.map(function (a) {
-                    var p = U.shareOf(a.n, d.dedup), isHot = a.n === topAge.n;
-                    return '<div class="age-row' + (isHot ? " hot" : "") + '"><span class="ar-k">' + a.k + '</span><div class="ar-bar"><i style="width:' + U.one(p) + '%"></i></div><span class="ar-v">' + a.n + ' 人 · ' + Math.round(p) + '%</span></div>';
-                }).join("") + '</div>' +
-                    '<div class="concl"><span class="tag teal">年轻顾客多</span><b>' + topAge.k + '占 ' + Math.round(U.shareOf(topAge.n, d.dedup)) + '%</b>，18–35 岁合计 ' + Math.round(U.shareOf(young, d.dedup)) + '%<span class="why">——依据：年轻顾客是消费主力</span><span class="adv">，建议新品和推广多面向年轻顾客。</span></div></div>' +
-                '<div class="cell"><div class="sub-title">新老客构成<span class="sub-note">统计：当日实际到店 ' + d.dedup + ' 人</span></div><div class="age-rows">' +
-                    '<div class="age-row hot"><span class="ar-k">新客</span><div class="ar-bar"><i style="width:' + U.one(newPct) + '%"></i></div><span class="ar-v">' + d.newC + ' 人 · ' + U.one(newPct) + '%</span></div>' +
-                    '<div class="age-row"><span class="ar-k">老客</span><div class="ar-bar"><i style="width:' + U.one(oldPct) + '%"></i></div><span class="ar-v">' + d.oldC + ' 人 · ' + U.one(oldPct) + '%</span></div></div>' +
-                    '<div class="concl"><span class="tag orange">' + (newPct >= oldPct ? "新客为主" : "老客为主") + '</span><b>新客 ' + d.newC + ' 人（' + U.one(newPct) + '%）、老客 ' + d.oldC + ' 人（' + U.one(oldPct) + '%）</b>，' + (newPct >= oldPct ? "新客接近老客的 " + U.one(d.newC / Math.max(1, d.oldC)) + " 倍" : "老客占比更高") + '<span class="why">——依据：' + (newPct >= oldPct ? "第一次来的客人占比偏高" : "老客回头比较稳定") + '</span><span class="adv">，建议用入会礼和复购券，把新客变成回头客。</span></div></div>' +
-                '<div class="cell"><div class="sub-title">排队情况<span class="sub-note">等待超过 3 分钟自动提醒</span></div><div class="queue-wrap">' +
-                    '<div class="q-people">' + pips + '</div>' +
-                    '<div class="queue-mid"><div class="q-big"><b>' + d.queuePeak + '</b><span>人排队</span>' + (d.queuePeak > 5 ? '<em>高于标准</em>' : '') + '</div>' +
-                    '<div class="q-stars"><span class="on">' + "★".repeat(qFull) + '</span><span>' + "★".repeat(5 - qFull) + '</span><em>' + U.one(s.queue / 20) + ' / 5 分</em></div></div>' +
-                    '<div class="q-clock">' + IC.clock + '</div></div>' +
-                    '<div class="queue-meta"><span>平均等待 <b>' + U.one(d.waitMin) + ' 分钟</b></span><span class="' + (d.timeout > 0 ? "bad" : "") + '">等待超 3 分钟 <b>' + d.timeout + ' 次</b></span><span>单人结账 <b>45 秒</b></span></div>' +
-                    '<div class="concl"><span class="tag' + (d.waitMin > 3 ? " orange" : " teal") + '">' + (d.waitMin > 3 ? "排队偏长" : "排队正常") + '</span>最忙时排队 <b>' + d.queuePeak + ' 人、平均等 ' + U.one(d.waitMin) + ' 分钟</b>，等待超 3 分钟 ' + d.timeout + ' 次<span class="why">——依据：' + RD.HOURS[d.peakIdx] + '–' + peakEnd + ' 一波客人集中结账，' + (d.waitMin > 3 ? "等待已经超过 3 分钟" : "等待都在 3 分钟内") + '</span><span class="adv">，建议' + (d.waitMin > 3 ? "11:30–12:30 多安排 1 名收银，引导顾客自助结账" : "保持现在的收银排班") + '。</span><span class="ref-line">参考值：<b>最忙时排队 ≤ 5 人 · 平均等待 ≤ 3 分钟</b></span></div></div>' +
-            '</div></div>';
-
-        /* ---- 店内环境 ---- */
-        var doneN = d.envEvents.filter(function (e) { return e.done; }).length;
-        var todoN = d.envEvents.length - doneN;
-        var lastTodo = d.envEvents.filter(function (e) { return !e.done; })[0];
-        html += '<div class="box"><div class="box-title">店内环境分析' + U.scoreTitle(s.clean, 85) + '<span class="title-note">自动识别：物品遗留 · 人员走动 · 长时间徘徊 · 整洁</span></div>' +
-            '<p class="sec-lead">今天共 <b>' + d.envEvents.length + ' 条提醒</b>，已处理 ' + doneN + ' 条、待处理 ' + todoN + ' 条；整洁度 <b>' + d.clean + ' 分</b>。</p>' +
-            '<div class="env-grid"><div><table class="env-table"><thead><tr><th style="width:90px">时间</th><th style="width:110px">类型</th><th style="width:110px">区域</th><th>状态</th></tr></thead><tbody>' +
-                d.envEvents.map(function (e) {
-                    return '<tr><td>' + e.time + '</td><td><span class="chip t-' + e.type + '">' + e.typeName + '</span></td><td>' + e.region + '</td><td><span class="chip ' + (e.done ? "s-done" : "s-todo") + '">' + (e.done ? "已处理" : "待处理") + '</span></td></tr>';
-                }).join("") + '</tbody></table></div>' +
-                '<div class="env-sum">' +
-                    '<div class="sum-card"><div class="sum-icon b">' + IC.bag + '</div><div><div class="sum-name">物品遗留</div><div class="sum-num">' + d.envCounts.yiwu + '<span>次</span></div></div></div>' +
-                    '<div class="sum-card"><div class="sum-icon p">' + IC.move + '</div><div><div class="sum-name">人员走动</div><div class="sum-num">' + d.envCounts.yidong + '<span>次</span></div></div></div>' +
-                    '<div class="sum-card"><div class="sum-icon o">' + IC.wander + '</div><div><div class="sum-name">长时间徘徊</div><div class="sum-num">' + d.envCounts.paihuai + '<span>次</span></div></div></div>' +
-                    '<div class="sum-card"><div class="sum-icon b">' + IC.star20 + '</div><div><div class="sum-name">整洁度</div><div class="sum-num">' + d.clean + '<span>分</span></div></div></div>' +
-                    '<div class="sum-total">今天共 <b>' + d.envEvents.length + ' 条提醒</b>（物品遗留 ' + d.envCounts.yiwu + ' · 人员走动 ' + d.envCounts.yidong + ' · 长时间徘徊 ' + d.envCounts.paihuai + ' · 整洁检查 ' + d.envCounts.zhengjie + '）· 已处理 ' + doneN + ' 条 · 待处理 ' + todoN + ' 条</div>' +
-                '</div></div>' +
-                '<div class="concl"><span class="tag' + (todoN ? " orange" : "") + '">' + (todoN ? "有待处理" : "环境正常") + '</span>今天共 <b>' + d.envEvents.length + ' 条提醒（物品遗留 ' + d.envCounts.yiwu + ' · 人员走动 ' + d.envCounts.yidong + ' · 长时间徘徊 ' + d.envCounts.paihuai + ' · 整洁检查 ' + d.envCounts.zhengjie + '）</b>，整洁度 <b>' + d.clean + ' 分（' + U.gradeOf(d.clean, 85).t + '）</b>，' + doneN + ' 条已处理、' + todoN + ' 条待处理<span class="why">——依据：' + (d.envEvents.length <= 3 ? "整体提醒不多" : "高峰时段提醒相对集中") + '</span><span class="adv">，建议' + (lastTodo ? "先处理 " + lastTodo.time + " " + lastTodo.region + lastTodo.typeName : "闭店前照常检查一遍卫生") + '。</span><span class="ref-line">参考值：<b>每天提醒 ≤ 3 条 · 整洁度 ≥ 85 分</b></span></div>' +
+        /* ---- ③ 综合评分（数据库固定规则，非 AI 聊天管家） ---- */
+        html += '<div class="box"><div class="box-title">综合评分<span class="title-note">系统自动统计</span></div>' +
+            '<div class="score-breakdown">' +
+                '<div class="score-row"><div class="sr-name">客流规模</div><div class="sr-bar"><i class="sr-fill" style="width:' + s.traffic + '%"></i></div><div class="sr-val">' + s.traffic + ' 分 × 60%</div></div>' +
+                '<div class="score-row"><div class="sr-name">告警健康</div><div class="sr-bar"><i class="sr-fill" style="width:' + s.alarm + '%"></i></div><div class="sr-val">' + s.alarm + ' 分 × 40%</div></div>' +
+                '<div class="score-total">=<b>' + s.total + '</b> 分</div>' +
+            '</div>' +
+            '<p class="score-source">评分逻辑：客流规模占 60%、告警健康占 40%，按门店日常客流水平与告警数量由系统固定规则自动统计。</p>' +
         '</div>';
 
-        /* ---- 今日总结（静态呈现） ---- */
-        var trafficTone = s.traffic < 80 ? "bad" : (over ? "warn" : "ok");
-        var queueTone = s.queue < 75 ? "bad" : (d.waitMin > 3 ? "warn" : "ok");
-        var cleanTone = s.clean < 85 ? "bad" : (todoN > 0 ? "warn" : "ok");
-        var flowTone = hot.share > 35 ? "warn" : "ok";
-        var items = [
-            {k:"客流", icn:IC.people, tone:trafficTone,
-             desc:over ? "高峰 " + d.peakVal + " 人/小时，高于参考值" : "高峰 " + d.peakVal + " 人/小时，处于参考范围内",
-             detail:"高峰时段 " + RD.HOURS[d.peakIdx] + "–" + peakEnd + " 进店 " + d.peakVal + " 人，占全天 " + d.enter + " 人的 " + U.one(U.shareOf(d.peakVal, d.enter)) + "%；参考值：单小时进店不超过 10 人。",
-             adv:over ? "高峰时段在入口加派人手引导，避免拥堵" : "维持当前排班节奏"},
-            {k:"区域分布", icn:IC.repeat, tone:flowTone,
-             desc:hot.share > 35 ? hot.name + "聚集 " + U.one(hot.share) + "%，分布偏集中" : hot.name + "聚集 " + U.one(hot.share) + "%，分布较均衡",
-             detail:hot.name + "聚集 " + U.one(hot.share) + "%、平均停留 " + U.one(hot.stay) + " 分钟，" + second.name + "占 " + U.one(second.share) + "%；参考值：单区域不超过 35%，平均停留不少于 3 分钟。",
-             adv:hot.share > 35 ? "在" + second.name + "增加促销陈列，引导顾客向后场流动" : "保持现有陈列布局"},
-            {k:"收银排队", icn:IC.clock18, tone:queueTone,
-             desc:d.waitMin > 3 ? "顾客平均等待 " + U.one(d.waitMin) + " 分钟，高于参考值" : "顾客平均等待 " + U.one(d.waitMin) + " 分钟，体验良好",
-             detail:"高峰排队 " + d.queuePeak + " 人，平均等待 " + U.one(d.waitMin) + " 分钟，" + d.timeout + " 次超过 3 分钟；参考值：排队不超过 5 人，等待不超过 3 分钟。",
-             adv:d.waitMin > 3 ? "11:30–12:30 增配 1 名收银，并引导顾客自助结账" : "维持当前收银排班"},
-            {k:"环境卫生", icn:IC.star18, tone:cleanTone,
-             desc:todoN > 0 ? todoN + " 条提醒待处理，整洁 " + d.clean + " 分" : "整洁 " + d.clean + " 分，提醒均已处理",
-             detail:"今日共 " + d.envEvents.length + " 条提醒（物品遗留 " + d.envCounts.yiwu + " · 人员走动 " + d.envCounts.yidong + " · 长时间徘徊 " + d.envCounts.paihuai + " · 整洁检查 " + d.envCounts.zhengjie + "），已处理 " + doneN + " 条、待处理 " + todoN + " 条；参考值：每日提醒不超过 3 条，整洁度不低于 85 分。",
-             adv:lastTodo ? "先处理 " + lastTodo.time + " " + lastTodo.region + lastTodo.typeName + "，闭店前完成一次全店巡检" : "闭店前完成一次全店巡检"}
-        ];
-        var issues = items.filter(function (x) { return x.tone !== "ok"; });
-        var oks = items.filter(function (x) { return x.tone === "ok"; });
-        var badItems = items.filter(function (x) { return x.tone === "bad"; });
-        var headline = issues.length
-            ? (badItems.length ? "今日经营存在 " + issues.length + " 项需关注，建议尽快处理" : "今日经营整体平稳，" + issues.length + " 项可进一步优化")
-            : "今日经营状态良好，各项指标正常";
-        var countLine = issues.length
-            ? '已检查 <b>' + items.length + '</b> 个方面，以下 <b class="o">' + issues.length + '</b> 项建议优化：'
-            : '已检查 <b>' + items.length + '</b> 个方面，各项均正常：';
-
-        var tomorrow = RD.getDay(store, U.ymd(U.addDays(U.parseYMD(iso), 1)));
-        var nextWeek = RD.getRange(store, U.ymd(U.addDays(U.parseYMD(iso), 1)), U.ymd(U.addDays(U.parseYMD(iso), 7)));
-        var thisWeek = RD.getRange(store, U.ymd(U.addDays(U.parseYMD(iso), -6)), iso);
-        var wkTrend = U.pctOf(nextWeek.enter, thisWeek.enter);
-
-        function rpRow(x, open) {
-            var ok = x.tone === "ok";
-            return '<div class="rp-item' + (ok ? " ok" : "") + (open ? " open" : "") + '">' +
-                '<div class="rp-row"><span class="rp-ic ' + (ok ? "green" : "orange") + '">' + x.icn + '</span>' +
-                '<span class="rp-name">' + x.k + '</span>' +
-                '<span class="rp-desc"><span class="rp-desc-tx">' + x.desc + '</span></span>' +
-                '<span class="rp-spin ai-spin"></span>' +
-                '<span class="rp-chev">' + IC.rpChev + '</span></div>' +
-                '<div class="rp-detail"><p>' + x.detail + '</p>' +
-                '<div class="rp-sub"><span class="rp-sub-ic">' + IC.robot + '</span><b>建议</b><span class="rp-adv-t">' + x.adv + '</span><a class="rp-link">' + (ok ? "保持标准" : "加入待办") + '</a></div></div></div>';
-        }
-
-        var sumKey = store + "|" + iso, sumDone = !!(window.UI && UI.summaryDone(sumKey));
-        var RP_RUN_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M3.5 7.5h3l1.5-2h8l1.5 2h3v11h-17z"/><circle cx="12" cy="12.6" r="3.2"/></svg>';
-
-        html += '<div class="box"><div class="box-title">今日总结' + U.scoreTitle(s.total, 80, "分") + '<span class="title-note">AI 逐项核对 · 每日 08:30 推送</span></div>' +
-            '<div class="rp' + (sumDone ? " done" : "") + '" data-done="' + (sumDone ? "1" : "0") + '" data-key="' + sumKey + '">' +
-                '<div class="rp-head"><div class="rp-orb">' + IC.robot + '</div>' +
-                    '<div style="min-width:0"><div class="rp-h">' +
-                        '<span class="rp-h-wait"><span class="rp-count-b">' + items.length + ' 项</span>待 AI 分析<span class="rp-h-dot">·</span><span>数据截至 21:00</span></span>' +
-                        '<span class="rp-h-tx">' + headline + '</span></div>' +
-                    '<div class="rp-st"><span class="rp-tag">' + IC.robot + 'AI 管家</span>' + iso + ' ' + U.weekdayCN(U.parseYMD(iso)) + ' · 客流、区域、收银、卫生 ' + items.length + ' 个方面</div></div>' +
-                    '<div class="rp-actions"><button type="button" class="rp-btn dark rp-run">' + RP_RUN_IC + '<span class="rp-btn-t">' + (sumDone ? "生成简报" : "开始分析") + '</span></button></div></div>' +
-                '<div class="rp-count"><span class="rp-count-wait"><span class="ai-spin"></span><span class="rp-count-t">' + items.length + ' 个方面数据已就绪，点击「开始分析」逐项核对</span><span class="ai-dots"><i></i><i></i><i></i></span></span><span class="rp-count-done">' + countLine + '</span></div>' +
-                '<div class="rp-list">' + issues.map(function (x, i) { return rpRow(x, sumDone && i === 0); }).join("") + '</div>' +
-                (oks.length ? '<div class="rp-ok-title">其余 ' + oks.length + ' 项正常：</div><div class="rp-list">' + oks.map(function (x) { return rpRow(x, false); }).join("") + '</div>' : '') +
-                '<div class="rp-foot">' +
-                    '<div class="rp-foot-h">后续安排</div>' +
-                    '<div class="f"><span class="f-ic">' + IC.trend18 + '</span><span class="f-tag">明日（' + U.weekdayCN(U.addDays(U.parseYMD(iso), 1)) + '）</span><span class="f-v">预计 <b>' + tomorrow.enter + '</b> 人次，较今日 <em>' + (U.pctOf(tomorrow.enter, d.enter) >= 0 ? "+" : "") + U.one(U.pctOf(tomorrow.enter, d.enter)) + '%</em>，建议提前排班</span></div>' +
-                    '<div class="f"><span class="f-ic purple">' + IC.people + '</span><span class="f-tag">未来 7 天</span><span class="f-v">较本周 <b>' + (wkTrend >= 0 ? "+" : "") + U.one(wkTrend) + '%</b>，' + (Math.abs(wkTrend) < 3 ? "与本周基本持平" : (wkTrend >= 0 ? "客流呈回升趋势" : "客流略有回落")) + '</span></div>' +
-                    '<div class="f"><span class="f-ic green">' + IC.target + '</span><span class="f-tag">设备状态</span><span class="f-v">摄像头 <b>5/5</b> 在线，系统正常</span></div>' +
-                '</div>' +
-            '</div></div>';
-
-        $("dayBody").innerHTML = html;
-
-        requestAnimationFrame(function () {
-            var lineEl = $("dailyLine");
-            if (lineEl) {
-                lineEl.innerHTML = window.Charts.line({
-                    width: chartWidth("dailyLine"), height: 300, labels: RD.HOURS, minimal: true,
-                    series: [{name:"进入", color:"#2d68f6", data:d.hours, area:true}],
-                    annotate: {seriesIndex:0, indices:[d.peakIdx], text:"高峰 " + RD.HOURS[d.peakIdx] + " · " + d.peakVal + " 人"}
-                });
-            }
-            drawCmp();
-            var donutEl = $("genderDonut");
-            if (donutEl) {
-                donutEl.innerHTML = window.Charts.donut({
-                    size: 190, top: String(d.dedup), sub: "实际到店",
-                    segs: [{value:d.male, color:"#2d68f6"}, {value:d.female, color:"#f2a0b8"}]
-                });
-            }
-        });
+        return html;
     }
 
+    function renderDayAndCharts() {
+        $("dayBody").innerHTML = renderDay();
+        requestAnimationFrame(renderCharts);
+    }
+
+    function renderCharts() {
+        var d = RD.getDay(state.store, state.date);
+        var lineEl = $("dailyLine");
+        if (lineEl) {
+            lineEl.innerHTML = window.Charts.line({
+                width: chartWidth("dailyLine"), height: 300, labels: RD.HOURS, minimal: true,
+                series: [
+                    {name:"进入 inflow", color:"#2d68f6", data:d.inflowHours, area:true},
+                    {name:"离开 outflow", color:"#f59e0b", data:d.outflowHours}
+                ],
+                annotate: {seriesIndex:0, indices:[d.peakIdx], text:"高峰 " + RD.HOURS[d.peakIdx] + " · " + d.peakVal + " 人"}
+            });
+        }
+    }
+
+    /* 对比图（只用后端真实字段：inflowTotal / peakVal / alarmTotal / scores） */
     function drawCmp() {
         var store = state.store, iso = state.date;
         var d = RD.getDay(store, iso);
@@ -350,58 +221,80 @@
                 width: chartWidth("cmpBar", 620),
                 aShort:"本期", bShort:label, aColor:"#2d68f6", bColor:"#cbd5f0",
                 rows:[
-                    {name:"总人次", unit:"人", a:d.enter, b:b.enter, better:"high"},
-                    {name:"实际到店", unit:"人", a:d.dedup, b:b.dedup, better:"high"},
-                    {name:"门口路过", unit:"人", a:d.pass, b:b.pass, better:"high"},
-                    {name:"进店率", unit:"%", a:d.rate, b:b.rate, dec:1, better:"high"}
+                    {name:"总进入人次", unit:"人",   a:d.inflowTotal, b:b.inflowTotal, better:"high"},
+                    {name:"高峰小时值", unit:"人/时", a:d.peakVal,     b:b.peakVal,     better:"high"},
+                    {name:"告警总数",   unit:"条",   a:d.alarmTotal,  b:b.alarmTotal,  better:"low"},
+                    {name:"综合评分",   unit:"分",   a:d.scores.total, b:b.scores.total, better:"high"}
                 ]
             });
         }
-        var p = U.pctOf(d.enter, b.enter), up = p >= 0;
+        var p = U.pctOf(d.inflowTotal, b.inflowTotal), up = p >= 0;
         var cmpConcl = $("cmpConcl");
         if (cmpConcl) {
-            cmpConcl.innerHTML = '<span class="tag' + (up ? "" : " teal") + '">' + (up ? "客流上行" : "客流回落") + '</span>本期总人次 <b>' + d.enter + '</b>，较' + label + ' <b>' + (up ? "多" : "少") + ' ' + Math.abs(d.enter - b.enter) + ' 人次</b>（' + (up ? "+" : "") + U.one(p) + '%）<span class="why">——依据：实际到店 ' + (d.dedup >= b.dedup ? "+" : "") + (d.dedup - b.dedup) + ' 人，门口路过 ' + (d.pass >= b.pass ? "+" : "") + (d.pass - b.pass) + ' 人</span><span class="adv">，建议' + (up ? "保持当前引流动作，重点承接高峰" : "复盘" + label + "的活动与天气因素，补充到店激励") + '。</span><span class="ref-line">参考值：<b>每天客流上下浮动 10% 以内都算正常</b></span>';
+            var alarmCmp = d.alarmTotal - b.alarmTotal;
+            var peakCmp = d.peakVal - b.peakVal;
+            cmpConcl.innerHTML = '<span class="tag' + (up ? "" : " teal") + '">' + (up ? "客流上行" : "客流回落") + '</span>本期进入 <b>' + d.inflowTotal + '</b> 人，较' + label + ' <b>' + (up ? "多" : "少") + ' ' + Math.abs(d.inflowTotal - b.inflowTotal) + ' 人</b>（' + (up ? "+" : "") + U.one(p) + '%）<span class="why">——依据：高峰 ' + (peakCmp >= 0 ? "+" : "") + peakCmp + ' 人/时，告警 ' + (alarmCmp <= 0 ? "减少" : "增加") + ' ' + Math.abs(alarmCmp) + ' 条</span><span class="ref-line">参考值：<b>每天客流上下浮动 10% 以内都算正常</b></span>';
         }
     }
 
-    /* ================= 周报表 ================= */
+    /* ================= 周报表（V2.4.0 · 仅客流模块 · 后端真实字段） ================= */
     function renderWeek() {
         var store = state.store, wr = RD.weekRange(state.date);
         var cur = RD.getRange(store, wr.start, wr.end);
         var prev = RD.getRange(store, U.ymd(U.addDays(U.parseYMD(wr.start), -7)), U.ymd(U.addDays(U.parseYMD(wr.end), -7)));
         var days = cur.list, s = cur.scores;
-        var peak = days.reduce(function (a, b) { return a.enter >= b.enter ? a : b; });
-        var low = days.reduce(function (a, b) { return a.enter <= b.enter ? a : b; });
+        var peak = days.reduce(function (a, b) { return a.inflowTotal >= b.inflowTotal ? a : b; });
+        var low = days.reduce(function (a, b) { return a.inflowTotal <= b.inflowTotal ? a : b; });
         var weekend = days.filter(function (x) { return U.isWeekend(x.date); });
         var work = days.filter(function (x) { return !U.isWeekend(x.date); });
-        var weAvg = U.avgArr(weekend.map(function (x) { return x.enter; }));
-        var wdAvg = U.avgArr(work.map(function (x) { return x.enter; }));
-        var hourSum = RD.HOURS.map(function (_, i) { return U.sumArr(days.map(function (x) { return x.hours[i]; })); });
+        var weAvg = U.avgArr(weekend.map(function (x) { return x.inflowTotal; }));
+        var wdAvg = U.avgArr(work.map(function (x) { return x.inflowTotal; }));
+        /* inflowHours 是 getRange 返回的日均小时值（13 个时段） */
+        var hourSum = cur.inflowHours.slice();
         var peakHour = hourSum.indexOf(Math.max.apply(null, hourSum));
         var dateLabel = wr.start + " ~ " + wr.end;
-        var prevWdAvg = U.avgArr(prev.list.filter(function (x) { return !U.isWeekend(x.date); }).map(function (x) { return x.enter; }));
-        var prevWeAvg = U.avgArr(prev.list.filter(function (x) { return U.isWeekend(x.date); }).map(function (x) { return x.enter; }));
+        var prevWdAvg = U.avgArr(prev.list.filter(function (x) { return !U.isWeekend(x.date); }).map(function (x) { return x.inflowTotal; }));
+        var prevWeAvg = U.avgArr(prev.list.filter(function (x) { return U.isWeekend(x.date); }).map(function (x) { return x.inflowTotal; }));
 
         var html = '<div class="box"><div class="box-title">本周经营' + U.scoreTitle(s.total, 80) + '<span class="title-note">' + dateLabel + ' · 按天统计</span></div>' +
             '<div class="stat-cards">' +
-                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">周总人次</div><div class="sc-v">' + U.num(cur.enter) + '<span>人次</span></div>' + U.trendM(cur.enter, prev.enter, "对比上周") + '</div></div>' +
-                '<div class="stat-card"><span class="sc-ic teal">' + IC.rate + '</span><div><div class="sc-k">日均人次</div><div class="sc-v">' + U.num(cur.enter / cur.days) + '<span>人次</span></div>' + U.trendM(cur.enter / cur.days, prev.enter / prev.days, "对比上周日均") + '</div></div>' +
-                '<div class="stat-card"><span class="sc-ic orange">' + IC.clock18 + '</span><div><div class="sc-k">高峰日</div><div class="sc-v">' + U.num(peak.enter) + '<span>人次</span></div>' + U.factM(U.weekdayCN(peak.date) + " " + U.fmtMD(peak.iso), "进入人次最高") + '</div></div>' +
-                '<div class="stat-card"><span class="sc-ic purple">' + IC.trend18 + '</span><div><div class="sc-k">最低日</div><div class="sc-v">' + U.num(low.enter) + '<span>人次</span></div>' + U.factM(U.weekdayCN(low.date) + " " + U.fmtMD(low.iso), "进入人次最低") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">周总进入人次</div><div class="sc-v">' + U.num(cur.inflowTotal) + '<span>人次</span></div>' + U.trendM(cur.inflowTotal, prev.inflowTotal, "对比上周") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic teal">' + IC.clock18 + '</span><div><div class="sc-k">日均进入</div><div class="sc-v">' + U.num(cur.inflowTotal / cur.days) + '<span>人次/天</span></div>' + U.trendM(cur.inflowTotal / cur.days, prev.inflowTotal / prev.days, "对比上周日均") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic orange">' + IC.trend18 + '</span><div><div class="sc-k">高峰日</div><div class="sc-v">' + U.num(peak.inflowTotal) + '<span>人次</span></div>' + U.factM(U.weekdayCN(peak.date) + " " + U.fmtMD(peak.iso), "进入人次最高") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic purple">' + IC.star18 + '</span><div><div class="sc-k">最低日</div><div class="sc-v">' + U.num(low.inflowTotal) + '<span>人次</span></div>' + U.factM(U.weekdayCN(low.date) + " " + U.fmtMD(low.iso), "进入人次最低") + '</div></div>' +
             '</div>' +
             '<div class="sub-title">每日客流趋势<span class="sub-note">进入人次 · 高峰 ' + U.fmtMD(peak.iso) + '</span></div>' +
             '<div class="chart" id="weekBar"></div>' +
-            '<div class="concl"><span class="tag' + (weAvg >= wdAvg ? " teal" : "") + '">' + (weAvg >= wdAvg ? "周末更强" : "工作日更强") + '</span>周末日均 <b>' + U.num(weAvg) + ' 人</b>，工作日日均 <b>' + U.num(wdAvg) + ' 人</b>，<b>' + (weAvg >= wdAvg ? "周末高 " + (weAvg - wdAvg).toFixed(0) + " 人" : "工作日高 " + (wdAvg - weAvg).toFixed(0) + " 人") + '</b><span class="why">——依据：本周高峰出现在 ' + U.weekdayCN(peak.date) + '（' + peak.enter + ' 人次），高峰时段 ' + RD.HOURS[peakHour] + ' 起</span><span class="adv">，建议' + (weAvg >= wdAvg ? "周末提前 30 分钟多安排导购与收银" : "工作日午间加强引流，周末保持基础排班") + '。</span><span class="ref-line">参考值：<b>周末日均比工作日高 15% 以上</b></span></div>' +
+            /* 标准情况：WEEK_WORK_WEEKEND（双端同源） */
+            (function () {
+                var anW = window.AnalysisDict.get("WEEK_WORK_WEEKEND", {
+                    we: U.num(weAvg), wd: U.num(wdAvg),
+                    side: weAvg >= wdAvg ? "周末高" : "工作日高",
+                    diff: Math.abs(Math.round(weAvg - wdAvg)),
+                    peakDay: U.weekdayCN(peak.date), peak: peak.inflowTotal, peakHour: RD.HOURS[peakHour]
+                });
+                return '<div class="concl"><span class="tag' + (weAvg >= wdAvg ? " teal" : "") + '">' + anW.levelName + '</span>' + anW.text + '<span class="why">——依据：' + anW.basis + '</span><span class="ref-line">参考规则：' + anW.rule + '</span></div>';
+            })() +
         '</div>';
 
         html += '<div class="box"><div class="box-title">工作日 / 周末对照<span class="title-note">按天汇总 · 与上周同期对照</span></div>' +
             '<table class="env-table"><thead><tr><th>指标</th><th>本周</th><th>上周同期</th><th>变化</th></tr></thead><tbody>' +
-                '<tr><td>工作日日均</td><td>' + U.num(wdAvg) + ' 人次</td><td>' + U.num(prevWdAvg) + ' 人次</td><td class="' + (wdAvg >= prevWdAvg ? "trend-up" : "trend-down") + '">' + (wdAvg >= prevWdAvg ? "+" : "") + U.one(U.pctOf(wdAvg, prevWdAvg)) + '%</td></tr>' +
-                '<tr><td>周末日均</td><td>' + U.num(weAvg) + ' 人次</td><td>' + U.num(prevWeAvg) + ' 人次</td><td class="' + (weAvg >= prevWeAvg ? "trend-up" : "trend-down") + '">' + (weAvg >= prevWeAvg ? "+" : "") + U.one(U.pctOf(weAvg, prevWeAvg)) + '%</td></tr>' +
-                '<tr><td>高峰时段</td><td>' + RD.HOURS[peakHour] + ' 起 · ' + Math.max.apply(null, hourSum) + ' 人次</td><td>—</td><td class="trend-flat">—</td></tr>' +
-                '<tr><td>平均进店率</td><td>' + U.one(cur.rate) + '%</td><td>' + U.one(prev.rate) + '%</td><td class="' + (cur.rate >= prev.rate ? "trend-up" : "trend-down") + '">' + (cur.rate >= prev.rate ? "+" : "") + U.one(cur.rate - prev.rate) + ' pt</td></tr>' +
+                '<tr><td>工作日日均进入</td><td>' + U.num(wdAvg) + ' 人次</td><td>' + U.num(prevWdAvg) + ' 人次</td><td class="' + (wdAvg >= prevWdAvg ? "trend-up" : "trend-down") + '">' + (wdAvg >= prevWdAvg ? "+" : "") + U.one(U.pctOf(wdAvg, prevWdAvg)) + '%</td></tr>' +
+                '<tr><td>周末日均进入</td><td>' + U.num(weAvg) + ' 人次</td><td>' + U.num(prevWeAvg) + ' 人次</td><td class="' + (weAvg >= prevWeAvg ? "trend-up" : "trend-down") + '">' + (weAvg >= prevWeAvg ? "+" : "") + U.one(U.pctOf(weAvg, prevWeAvg)) + '%</td></tr>' +
+                '<tr><td>周内高峰时段</td><td>' + RD.HOURS[peakHour] + ' 起 · 日均 ' + hourSum[peakHour] + ' 人</td><td>—</td><td class="trend-flat">—</td></tr>' +
+                '<tr><td>周告警总数</td><td>' + cur.alarmTotal + ' 条</td><td>' + prev.alarmTotal + ' 条</td><td class="' + (cur.alarmTotal <= prev.alarmTotal ? "trend-up" : "trend-down") + '">' + (cur.alarmTotal <= prev.alarmTotal ? "减少" : "增加") + ' ' + Math.abs(cur.alarmTotal - prev.alarmTotal) + ' 条</td></tr>' +
             '</tbody></table>' +
-            '<div class="concl"><span class="tag teal">结构稳定</span>本周进店率 <b>' + U.one(cur.rate) + '%</b>，较上周 ' + (cur.rate >= prev.rate ? "提升" : "下降") + ' <b>' + U.one(Math.abs(cur.rate - prev.rate)) + ' 个百分点</b>；工作日与周末客流比为 <b>' + U.one(wdAvg / Math.max(1, weAvg)) + ' : 1</b><span class="why">——依据：周内客流分布' + (weAvg >= wdAvg ? "向周末集中" : "相对均衡") + '</span><span class="adv">，建议按高峰日 ' + U.weekdayCN(peak.date) + ' 的排班模板覆盖全周。</span></div>' +
+            /* 标准情况：WEEK_ALARM_TREND（双端同源） */
+            (function () {
+                var anA = window.AnalysisDict.get("WEEK_ALARM_TREND", {
+                    total: cur.alarmTotal, prev: prev.alarmTotal,
+                    trendWord: cur.alarmTotal <= prev.alarmTotal ? "减少" : "增加",
+                    delta: Math.abs(cur.alarmTotal - prev.alarmTotal),
+                    ratio: U.one(wdAvg / Math.max(1, weAvg)),
+                    weekDir: weAvg >= wdAvg ? "向周末集中" : "相对均衡"
+                });
+                return '<div class="concl"><span class="tag teal">' + anA.levelName + '</span>' + anA.text + '<span class="why">——依据：' + anA.basis + '</span></div>';
+            })() +
         '</div>';
 
         $("weekBody").innerHTML = html;
@@ -411,23 +304,23 @@
                 el.innerHTML = window.Charts.bar({
                     width: chartWidth("weekBar"), height: 300,
                     labels: days.map(function (x) { return U.weekdayCN(x.date); }),
-                    data: days.map(function (x) { return x.enter; }),
+                    data: days.map(function (x) { return x.inflowTotal; }),
                     highlight: [days.indexOf(peak)], hiColor: "#2d68f6"
                 });
             }
         });
     }
 
-    /* ================= 月报表 ================= */
+    /* ================= 月报表（V2.4.0 · 仅客流模块 · 后端真实字段） ================= */
     function renderMonth() {
         var store = state.store, mr = RD.monthRange(state.date);
         var cur = RD.getRange(store, mr.start, mr.end);
         var pd = U.addMonths(U.parseYMD(mr.start), -1);
         var prev = RD.getRange(store, U.ymd(new Date(pd.getFullYear(), pd.getMonth(), 1)), U.ymd(new Date(pd.getFullYear(), pd.getMonth() + 1, 0)));
         var days = cur.list, s = cur.scores;
-        var peak = days.reduce(function (a, b) { return a.enter >= b.enter ? a : b; });
-        var target = Math.round(RD.STORES[store].base * 1.16 * cur.days);
-        var ach = U.shareOf(cur.enter, target);
+        var peak = days.reduce(function (a, b) { return a.inflowTotal >= b.inflowTotal ? a : b; });
+        var target = Math.round(RD.ref30(store, mr.start) * cur.days);   // 月度目标 = 近30天日均 × 当月天数（滚动测算）
+        var ach = U.shareOf(cur.inflowTotal, target);
         var segs = [
             {n:"上旬", list:days.filter(function (x) { return x.date.getDate() <= 10; })},
             {n:"中旬", list:days.filter(function (x) { var d = x.date.getDate(); return d >= 11 && d <= 20; })},
@@ -437,24 +330,42 @@
 
         var html = '<div class="box"><div class="box-title">本月经营' + U.scoreTitle(s.total, 80) + '<span class="title-note">' + mr.start + ' ~ ' + mr.end + ' · 按天统计</span></div>' +
             '<div class="stat-cards">' +
-                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">月总人次</div><div class="sc-v">' + U.num(cur.enter) + '<span>人次</span></div>' + U.trendM(cur.enter, prev.enter, "对比上月") + '</div></div>' +
-                '<div class="stat-card"><span class="sc-ic teal">' + IC.rate + '</span><div><div class="sc-k">日均人次</div><div class="sc-v">' + U.num(cur.enter / cur.days) + '<span>人次</span></div>' + U.trendM(cur.enter / cur.days, prev.enter / prev.days, "对比上月日均") + '</div></div>' +
-                '<div class="stat-card"><span class="sc-ic orange">' + IC.target + '</span><div><div class="sc-k">目标达成</div><div class="sc-v">' + Math.round(ach) + '<span>%</span></div>' + U.factM("目标 " + U.num(target) + (cur.enter >= target ? " · 已达成" : " · 差 " + U.num(target - cur.enter) + " 人次"), "按日均客流上浮 16% 估算") + '</div></div>' +
-                '<div class="stat-card"><span class="sc-ic purple">' + IC.clock18 + '</span><div><div class="sc-k">高峰日</div><div class="sc-v">' + U.num(peak.enter) + '<span>人次</span></div>' + U.factM(U.fmtMD(peak.iso) + " " + U.weekdayCN(peak.date), "本月单日最高") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">月总进入人次</div><div class="sc-v">' + U.num(cur.inflowTotal) + '<span>人次</span></div>' + U.trendM(cur.inflowTotal, prev.inflowTotal, "对比上月") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic teal">' + IC.clock18 + '</span><div><div class="sc-k">日均进入</div><div class="sc-v">' + U.num(cur.inflowTotal / cur.days) + '<span>人次/天</span></div>' + U.trendM(cur.inflowTotal / cur.days, prev.inflowTotal / prev.days, "对比上月日均") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic orange">' + IC.target + '</span><div><div class="sc-k">目标达成</div><div class="sc-v">' + Math.round(ach) + '<span>%</span></div>' + U.factM("目标 " + U.num(target) + (cur.inflowTotal >= target ? " · 已达成" : " · 差 " + U.num(target - cur.inflowTotal) + " 人次"), "按近30天日均 × 当月天数测算") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic purple">' + IC.star18 + '</span><div><div class="sc-k">高峰日</div><div class="sc-v">' + U.num(peak.inflowTotal) + '<span>人次</span></div>' + U.factM(U.fmtMD(peak.iso) + " " + U.weekdayCN(peak.date), "本月单日最高") + '</div></div>' +
             '</div>' +
             '<div class="sub-title">每日客流<span class="sub-note">进入人次 · 高峰 ' + U.fmtMD(peak.iso) + '</span></div>' +
             '<div class="chart" id="monthLine"></div>' +
-            '<div class="concl"><span class="tag' + (ach >= 100 ? " teal" : " orange") + '">' + (ach >= 100 ? "目标达成" : "差 " + Math.round(target - cur.enter) + " 人次") + '</span>本月累计 <b>' + U.num(cur.enter) + ' 人次</b>，目标 ' + U.num(target) + ' 人次，达成率 <b>' + Math.round(ach) + '%</b>；高峰日 ' + U.fmtMD(peak.iso) + '（' + U.weekdayCN(peak.date) + '）<span class="why">——依据：日均 ' + U.num(cur.enter / cur.days) + ' 人次，较上月 ' + (cur.enter >= prev.enter ? "+" : "") + U.one(U.pctOf(cur.enter, prev.enter)) + '%</span><span class="adv">，建议' + (ach >= 100 ? "保持当前节奏并提前锁定下月目标" : "下旬增加 2 场到店活动补齐缺口") + '。</span><span class="ref-line">参考值：<b>月度目标完成率 100%</b></span></div>' +
+            /* 标准情况：MONTH_TARGET（双端同源） */
+            (function () {
+                var anT = window.AnalysisDict.get("MONTH_TARGET", {
+                    targetLevel: ach >= 100 ? "ok" : "warn",
+                    cur: U.num(cur.inflowTotal), target: U.num(target), ach: Math.round(ach),
+                    avg: U.num(cur.inflowTotal / cur.days),
+                    pct: (cur.inflowTotal >= prev.inflowTotal ? "+" : "") + U.one(U.pctOf(cur.inflowTotal, prev.inflowTotal)),
+                    peakDay: U.fmtMD(peak.iso) + "（" + U.weekdayCN(peak.date) + "）"
+                });
+                return '<div class="concl"><span class="tag' + (ach >= 100 ? " teal" : " orange") + '">' + (ach >= 100 ? "目标达成" : "差 " + Math.round(target - cur.inflowTotal) + " 人次") + '</span>' + anT.text + '<span class="why">——依据：' + anT.basis + '</span><span class="ref-line">参考规则：' + anT.rule + '</span></div>';
+            })() +
         '</div>';
 
         html += '<div class="box"><div class="box-title">旬度节奏<span class="title-note">按自然旬汇总 · 用于排班与活动节奏</span></div>' +
             '<table class="env-table"><thead><tr><th>周期</th><th>天数</th><th>进入人次</th><th>日均</th><th>较上旬</th></tr></thead><tbody>' + segs.map(function (sg, i) {
-                var sum = U.sumArr(sg.list.map(function (x) { return x.enter; }));
-                var prevSum = i ? U.sumArr(segs[i - 1].list.map(function (x) { return x.enter; })) : 0;
+                var sum = U.sumArr(sg.list.map(function (x) { return x.inflowTotal; }));
+                var prevSum = i ? U.sumArr(segs[i - 1].list.map(function (x) { return x.inflowTotal; })) : 0;
                 var ch = i ? (prevSum ? (sum >= prevSum ? "+" : "") + U.one(U.pctOf(sum, prevSum)) + "%" : "—") : "—";
                 return '<tr><td>' + sg.n + '</td><td>' + sg.list.length + ' 天</td><td>' + U.num(sum) + '</td><td>' + U.num(sum / Math.max(1, sg.list.length)) + '</td><td class="' + (i ? (sum >= prevSum ? "trend-up" : "trend-down") : "trend-flat") + '">' + ch + '</td></tr>';
             }).join("") + '</tbody></table>' +
-            '<div class="concl"><span class="tag teal">节奏可复制</span>上旬日均 <b>' + U.num(U.sumArr(segs[0].list.map(function (x) { return x.enter; })) / Math.max(1, segs[0].list.length)) + ' 人</b>、下旬日均 <b>' + U.num(U.sumArr(segs[2].list.map(function (x) { return x.enter; })) / Math.max(1, segs[2].list.length)) + ' 人</b><span class="why">——依据：旬度客流' + (U.sumArr(segs[2].list.map(function (x) { return x.enter; })) > U.sumArr(segs[0].list.map(function (x) { return x.enter; })) ? "后段走强" : "前段更强") + '</span><span class="adv">，建议把下旬的陈列与活动方案固化为月度标准动作。</span></div>' +
+            /* 标准情况：MONTH_SEG（双端同源） */
+            (function () {
+                var anM = window.AnalysisDict.get("MONTH_SEG", {
+                    first: U.num(U.sumArr(segs[0].list.map(function (x) { return x.inflowTotal; })) / Math.max(1, segs[0].list.length)),
+                    last: U.num(U.sumArr(segs[2].list.map(function (x) { return x.inflowTotal; })) / Math.max(1, segs[2].list.length)),
+                    segDir: U.sumArr(segs[2].list.map(function (x) { return x.inflowTotal; })) > U.sumArr(segs[0].list.map(function (x) { return x.inflowTotal; })) ? "后段走强" : "前段更强"
+                });
+                return '<div class="concl"><span class="tag teal">' + anM.levelName + '</span>' + anM.text + '<span class="why">——依据：' + anM.basis + '</span><span class="ref-line">参考规则：' + anM.rule + '</span></div>';
+            })() +
         '</div>';
 
         $("monthBody").innerHTML = html;
@@ -463,14 +374,14 @@
             if (el) {
                 el.innerHTML = window.Charts.line({
                     width: chartWidth("monthLine"), height: 300, labels: labels, minimal: true,
-                    series: [{name:"进入", color:"#2d68f6", data: days.map(function (x) { return x.enter; }), area:true}],
-                    annotate: {seriesIndex:0, indices:[peak.date.getDate() - 1], text:"高峰 " + U.fmtMD(peak.iso) + " · " + peak.enter + " 人"}
+                    series: [{name:"进入人次", color:"#2d68f6", data: days.map(function (x) { return x.inflowTotal; }), area:true}],
+                    annotate: {seriesIndex:0, indices:[peak.date.getDate() - 1], text:"高峰 " + U.fmtMD(peak.iso) + " · " + peak.inflowTotal + " 人"}
                 });
             }
         });
     }
 
-    /* ================= 年报表 ================= */
+    /* ================= 年报表（V2.4.0 · 仅客流模块 · 后端真实字段） ================= */
     function renderYear() {
         var store = state.store;
         var yr = RD.aggregate("year", store, state.date);
@@ -480,21 +391,29 @@
 
         var html = '<div class="box"><div class="box-title">全年经营' + U.scoreTitle(s.total, 80) + '<span class="title-note">' + yr.year + ' 年 · 按月统计</span></div>' +
             '<div class="stat-cards">' +
-                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">年总人次</div><div class="sc-v">' + U.num(total) + '<span>人次</span></div>' + U.trendM(total, prevTotal, "对比去年") + '</div></div>' +
-                '<div class="stat-card"><span class="sc-ic teal">' + IC.rate + '</span><div><div class="sc-k">月均人次</div><div class="sc-v">' + U.num(total / 12) + '<span>人次</span></div>' + U.factM("全年 12 个月 · " + days.length + " 天", "日均 " + U.num(total / days.length) + " 人次") + '</div></div>' +
-                '<div class="stat-card"><span class="sc-ic orange">' + IC.trend18 + '</span><div><div class="sc-k">最旺月</div><div class="sc-v">' + U.num(peak.enter) + '<span>人次</span></div>' + U.factM((peak.m + 1) + " 月 · 单日最高 " + U.num(peakDay.enter), "旺季") + '</div></div>' +
-                '<div class="stat-card"><span class="sc-ic purple">' + IC.clock18 + '</span><div><div class="sc-k">最淡月</div><div class="sc-v">' + U.num(low.enter) + '<span>人次</span></div>' + U.factM((low.m + 1) + " 月", "建议安排培训与设备检修") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic blue">' + IC.people + '</span><div><div class="sc-k">年总进入人次</div><div class="sc-v">' + U.num(total) + '<span>人次</span></div>' + U.trendM(total, prevTotal, "对比去年") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic teal">' + IC.clock18 + '</span><div><div class="sc-k">月均进入</div><div class="sc-v">' + U.num(total / 12) + '<span>人次/月</span></div>' + U.factM("全年 12 个月 · " + days.length + " 天", "日均 " + U.num(total / days.length) + " 人次") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic orange">' + IC.trend18 + '</span><div><div class="sc-k">最旺月</div><div class="sc-v">' + U.num(peak.inflowTotal) + '<span>人次</span></div>' + U.factM((peak.m + 1) + " 月 · 单日最高 " + U.num(peakDay.inflowTotal), "旺季") + '</div></div>' +
+                '<div class="stat-card"><span class="sc-ic purple">' + IC.star18 + '</span><div><div class="sc-k">最淡月</div><div class="sc-v">' + U.num(low.inflowTotal) + '<span>人次</span></div>' + U.factM((low.m + 1) + " 月", "全年客流最低月") + '</div></div>' +
             '</div>' +
             '<div class="sub-title">月度客流<span class="sub-note">进入人次 · 最旺 ' + (peak.m + 1) + ' 月</span></div>' +
             '<div class="chart" id="yearBar"></div>' +
-            '<div class="concl"><span class="tag teal">旺季清晰</span>最旺月 <b>' + (peak.m + 1) + ' 月（' + U.num(peak.enter) + ' 人次）</b>，最淡月 ' + (low.m + 1) + ' 月（' + U.num(low.enter) + ' 人次），高峰与低谷相差 <b>' + U.one(peak.enter / Math.max(1, low.enter)) + ' 倍</b><span class="why">——依据：全年日均 ' + U.num(total / days.length) + ' 人次，单日最高 ' + U.fmtMD(peakDay.iso) + '（' + U.num(peakDay.enter) + ' 人次）</span><span class="adv">，建议旺季前 2 周完成排班与备货，淡季安排培训与设备检修。</span><span class="ref-line">参考值：<b>旺季与淡季相差不超过 2 倍 · 旺季排班不缺人</b></span></div>' +
+            /* 标准情况：YEAR_PEAK（双端同源） */
+            (function () {
+                var anY = window.AnalysisDict.get("YEAR_PEAK", {
+                    peakM: peak.m + 1, peak: U.num(peak.inflowTotal),
+                    lowM: low.m + 1, low: U.num(low.inflowTotal),
+                    avg: U.num(total / days.length), alarmAvg: U.one((yr.alarmTotal || 0) / Math.max(1, days.length))
+                });
+                return '<div class="concl"><span class="tag teal">' + anY.levelName + '</span>' + anY.text + '<span class="why">——依据：' + anY.basis + '</span><span class="ref-line">参考规则：' + anY.rule + '</span></div>';
+            })() +
         '</div>';
 
         html += '<div class="box"><div class="box-title">季度对照<span class="title-note">按季度汇总 · 全年节奏</span></div>' +
             '<table class="env-table"><thead><tr><th>季度</th><th>天数</th><th>进入人次</th><th>日均</th><th>占全年</th></tr></thead><tbody>' + yr.quarters.map(function (q) {
                 return '<tr><td>' + q.n + '</td><td>' + q.cnt + ' 天</td><td>' + U.num(q.sum) + '</td><td>' + U.num(q.sum / Math.max(1, q.cnt)) + '</td><td>' + U.one(U.shareOf(q.sum, total)) + '%</td></tr>';
             }).join("") + '</tbody></table>' +
-            '<div class="concl"><span class="tag teal">可预测</span>Q1–Q4 日均分别为 <b>' + yr.quarters.map(function (q) { return U.num(q.sum / Math.max(1, q.cnt)); }).join(" / ") + ' 人次</b>，季度分布' + ((Math.max.apply(null, yr.quarters.map(function (q) { return q.sum / Math.max(1, q.cnt); })) / Math.min.apply(null, yr.quarters.map(function (q) { return q.sum / Math.max(1, q.cnt); })) < 1.25) ? "均衡" : "存在明显旺淡季") + '<span class="why">——依据：全年月度波动与节假日高度相关</span><span class="adv">，建议按季度提前定好人和预算。</span></div>' +
+            '<div class="concl"><span class="tag teal">可预测</span>Q1–Q4 日均分别为 <b>' + yr.quarters.map(function (q) { return U.num(q.sum / Math.max(1, q.cnt)); }).join(" / ") + ' 人次</b>，季度分布' + ((Math.max.apply(null, yr.quarters.map(function (q) { return q.sum / Math.max(1, q.cnt); })) / Math.min.apply(null, yr.quarters.map(function (q) { return q.sum / Math.max(1, q.cnt); })) < 1.25) ? "均衡" : "存在明显旺淡季") + '<span class="why">——依据：全年月度波动与节假日高度相关</span></div>' +
         '</div>';
 
         $("yearBody").innerHTML = html;
@@ -504,7 +423,7 @@
                 el.innerHTML = window.Charts.bar({
                     width: chartWidth("yearBar"), height: 300,
                     labels: months.map(function (x) { return (x.m + 1) + "月"; }),
-                    data: months.map(function (x) { return x.enter; }),
+                    data: months.map(function (x) { return x.inflowTotal; }),
                     highlight: [peak.m], hiColor: "#2d68f6"
                 });
             }
@@ -513,7 +432,7 @@
 
     function render() {
         renderHead();
-        if (period === "day") renderDay();
+        if (period === "day") renderDayAndCharts();
         else if (period === "week") renderWeek();
         else if (period === "month") renderMonth();
         else renderYear();
@@ -521,26 +440,23 @@
 
     /* ================= 交互 ================= */
     var wrap = document.querySelector("[data-sel]");
-    RD.buildStoreMenu(wrap);
     wrap.querySelector(".sel-ctrl").addEventListener("click", function (e) {
         e.stopPropagation();
         wrap.classList.toggle("open");
     });
-    wrap.querySelector(".sel-menu").addEventListener("click", function (e) {
-        var op = e.target.closest && e.target.closest(".sel-opt");
-        if (!op) return;
-        e.stopPropagation();
-        state.store = op.getAttribute("data-store");
-        wrap.classList.remove("open");
-        render();
+    wrap.querySelectorAll(".sel-opt").forEach(function (op) {
+        op.addEventListener("click", function (e) {
+            e.stopPropagation();
+            state.store = op.getAttribute("data-store");
+            wrap.classList.remove("open");
+            render();
+        });
     });
     document.addEventListener("click", function () { wrap.classList.remove("open"); });
 
     document.querySelectorAll("#periodSeg .seg").forEach(function (sg) {
         sg.addEventListener("click", function () {
-            var u = new URL(location.href);
-            u.searchParams.set("period", sg.getAttribute("data-period"));
-            location.href = u.href;
+            location.search = "?period=" + sg.getAttribute("data-period");
         });
     });
 
@@ -550,9 +466,9 @@
 
     document.getElementById("periodPrev").addEventListener("click", function () { shift(-1); });
     document.getElementById("periodNext").addEventListener("click", function () { shift(1); });
-    document.getElementById("periodQuery").addEventListener("click", render);
+
     document.getElementById("periodReset").addEventListener("click", function () {
-        state.store = RD.STORE_KEYS[0];
+        state.store = "wangjing";
         state.date = RD.DEFAULT_DATE;
         state.cmp = "day";
         render();
@@ -568,6 +484,11 @@
         if (d < minD) d = minD;
         if (d > maxD) d = maxD;
         state.date = U.ymd(d);
+        var pin = document.getElementById("periodDate");
+        if (pin && pin.value !== state.date) {
+            pin.value = state.date;
+            if (window.AppShell) window.AppShell.syncDates();
+        }
         render();
     }
 
@@ -578,15 +499,6 @@
         document.querySelectorAll("#cmpTabs .tab").forEach(function (x) { x.classList.toggle("on", x === tb); });
         drawCmp();
     });
-
-    /* 平台 / 总部切换企业：切换数据域并回到该企业第一家门店 */
-    var pageHead = document.querySelector(".main .page-head");
-    if (pageHead) pageHead.__patrolEntChange = function (id) {
-        RD.setScope(id);
-        state.store = RD.STORE_KEYS[0];
-        RD.buildStoreMenu(wrap);
-        render();
-    };
 
     render();
 })();
