@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <script src="../js/phone-frame.js"></script>
@@ -15,91 +15,125 @@
     <div id="app">
         <header class="app-header"></header>
 
-        <div class="img-center-tabs" id="imgTabs">
-            <div class="tab active" onclick="switchTab('all', this)">全部</div>
-            <div class="tab" onclick="switchTab('remote', this)">远程巡店</div>
-            <div class="tab" onclick="switchTab('onsite', this)">现场巡店</div>
-            <div class="tab" onclick="switchTab('store', this)">按门店</div>
-        </div>
+        <div class="img-tabs" id="imgTabs"></div>
 
-        <main class="app-content">
+        <main class="img-content">
             <div class="img-grid" id="imgGrid"></div>
+            <div class="img-footer" id="imgFooter" style="display:none">没有更多了</div>
         </main>
 
-        <!-- 大图预览弹窗 -->
-        <div class="img-preview-modal" id="previewModal" onclick="closePreview()">
-            <div class="preview-close" onclick="closePreview(); event.stopPropagation();">&#10005;</div>
+        <div class="img-preview" id="previewMask" onclick="closePreview()">
+            <div class="preview-close" onclick="closePreview()">&#10005;</div>
             <img id="previewImg" src="" alt="">
             <div class="preview-info" id="previewInfo"></div>
         </div>
     </div>
 
     <script src="../js/app-shell.js"></script>
-    <script src="../js/ui.js?v=20261119"></script>
-<script src="../js/mock-data.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/mock-data.js"></script>
     <script>
-        let currentFilter = 'all';
+        var TABS = [
+            { label: '全部', value: 'all' },
+            { label: '签到', value: 'sign_in' },
+            { label: '签退', value: 'sign_out' },
+            { label: '问题', value: 'problem' },
+            { label: '整改', value: 'rectification' }
+        ];
+        var activeType = 'all';
+        var currentList = [];
 
-        function switchTab(filter, el) {
-            currentFilter = filter;
-            document.querySelectorAll('#imgTabs .tab').forEach(t => t.classList.remove('active'));
-            el.classList.add('active');
+        function formatDate(value) {
+            if (!value) return '';
+            var text = String(value);
+            return text.length >= 10 ? text.slice(0, 10) : text;
+        }
+
+        function getFilteredList() {
+            var images = MockData.images || [];
+            if (activeType === 'all') return images.slice();
+            return images.filter(function (item) {
+                return item.photoType === activeType;
+            });
+        }
+
+        function renderTabs() {
+            var wrap = document.getElementById('imgTabs');
+            wrap.innerHTML = TABS.map(function (tab) {
+                return '<div class="tab' + (tab.value === activeType ? ' active' : '') +
+                    '" onclick="switchTab(\'' + tab.value + '\')">' + tab.label + '</div>';
+            }).join('');
+        }
+
+        function switchTab(value) {
+            if (activeType === value) return;
+            activeType = value;
+            renderTabs();
             renderImages();
         }
 
         function renderImages() {
-            let images = [...MockData.images];
-            if (currentFilter === 'remote') images = images.filter(i => i.type === 'remote');
-            if (currentFilter === 'onsite') images = images.filter(i => i.type === 'onsite');
-            if (currentFilter === 'store') {
-                // 按门店分组展示：简单去重门店名
-                const seen = new Set();
-                images = images.filter(i => {
-                    if (seen.has(i.storeId)) return false;
-                    seen.add(i.storeId);
-                    return true;
-                });
-            }
+            currentList = getFilteredList();
+            var grid = document.getElementById('imgGrid');
+            var footer = document.getElementById('imgFooter');
 
-            const container = document.getElementById('imgGrid');
-            if (images.length === 0) {
-                container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="icon">' + Icon('image', 30, 1.6) + '</div><div class="text">暂无图片</div></div>';
+            if (!currentList.length) {
+                grid.innerHTML = '<div class="img-empty">暂无相关图片</div>';
+                footer.style.display = 'none';
                 return;
             }
 
-            container.innerHTML = images.map((img, idx) => `
-                <div class="img-item" onclick="openPreview(${idx})">
-                    <img src="${img.url}" alt="">
-                    <div class="img-camera ${img.deviceName ? '' : 'none'}">${Icon('camera', 12, 2)} ${img.deviceName || (img.type === 'onsite' ? '现场巡店' : '未关联')}</div>
-                    <div class="img-tag">${img.storeName} ${img.time}</div>
-                </div>
-            `).join('');
+            grid.innerHTML = currentList.map(function (item, index) {
+                var cameraName = item.equipmentName || '未关联';
+                var cameraClass = item.equipmentName ? '' : ' img-card__camera-name--empty';
+                var title = item.storeName + ' ' + formatDate(item.time) +
+                    ' ' + (item.source === 'record' ? '巡店记录' : '点检项');
+                var media = item.url
+                    ? '<img src="' + item.url + '" alt="">'
+                    : '<div class="img-card__placeholder">' + (item.description || '暂无图片') + '</div>';
+
+                return '<div class="img-card" onclick="openPreview(' + index + ')">' +
+                    media +
+                    '<div class="img-card__detail" onclick="viewDetail(event,' + index + ')">巡店详情</div>' +
+                    '<div class="img-card__mask">' +
+                    '  <div class="img-card__camera">' + Icon('camera', 12, 2) +
+                    '    <span class="img-card__camera-name' + cameraClass + '">' + cameraName + '</span>' +
+                    '  </div>' +
+                    '  <div class="img-card__title">' + title + '</div>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+
+            footer.style.display = 'block';
         }
 
-        function openPreview(idx) {
-            let images = [...MockData.images];
-            if (currentFilter === 'remote') images = images.filter(i => i.type === 'remote');
-            if (currentFilter === 'onsite') images = images.filter(i => i.type === 'onsite');
-            if (currentFilter === 'store') {
-                const seen = new Set();
-                images = images.filter(i => {
-                    if (seen.has(i.storeId)) return false;
-                    seen.add(i.storeId);
-                    return true;
-                });
-            }
-            const img = images[idx];
-            if (!img) return;
-            document.getElementById('previewImg').src = img.url;
-            const cameraName = img.deviceName || (img.type === 'onsite' ? '现场巡店' : '未关联摄像头');
-            document.getElementById('previewInfo').innerHTML = `${img.storeName} · ${Icon('camera', 13, 2)} ${cameraName} · ${img.itemName || ''} · ${img.time}`;
-            document.getElementById('previewModal').classList.add('active');
+        function openPreview(index) {
+            var item = currentList[index];
+            if (!item || !item.url) return;
+            document.getElementById('previewImg').src = item.url;
+            document.getElementById('previewInfo').textContent =
+                item.storeName + ' · ' + (item.equipmentName || '未关联') +
+                ' · ' + formatDate(item.time) +
+                ' · ' + (item.source === 'record' ? '巡店记录' : '点检项');
+            document.getElementById('previewMask').classList.add('active');
         }
 
         function closePreview() {
-            document.getElementById('previewModal').classList.remove('active');
+            document.getElementById('previewMask').classList.remove('active');
         }
 
+        function viewDetail(event, index) {
+            if (event) event.stopPropagation();
+            var item = currentList[index];
+            if (!item || !item.recordId) {
+                UI.toast('暂无巡店记录', 'warn');
+                return;
+            }
+            location.href = 'history-detail.html?store=' + encodeURIComponent(item.storeKey || 's1') +
+                '&session=' + encodeURIComponent(item.session || '4');
+        }
+
+        renderTabs();
         renderImages();
     </script>
 </body>

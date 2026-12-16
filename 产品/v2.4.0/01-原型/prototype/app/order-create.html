@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <script src="../js/phone-frame.js"></script>
@@ -9,107 +9,460 @@
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/app.css">
-    <link rel="stylesheet" href="../css/app-pages.css">
+    <style>
+        body.p-order-create { background: #f5f7f9; }
+        .p-order-create .content { padding: 8px 14px 96px; }
+        .p-order-create .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+        }
+        .p-order-create .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .p-order-create .section-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .p-order-create .section-title::before {
+            content: '';
+            width: 3px;
+            height: 14px;
+            border-radius: 2px;
+            background: #436fff;
+        }
+        .p-order-create .section-tip { font-size: 12px; color: #9aa0a6; line-height: 1.5; }
+        .p-order-create .form-item { display: block; margin-bottom: 14px; }
+        .p-order-create .form-item:last-child { margin-bottom: 0; }
+        .p-order-create .form-label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #5a5f66; margin-bottom: 7px; }
+        .p-order-create .form-label .req { color: #ff4d4f; margin-right: 3px; }
+        .p-order-create .counter { font-size: 12px; color: #c0c4cc; }
+        .p-order-create .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 13px;
+            border: 1px solid #eef0f3;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fff;
+            color: #1a1a1a;
+            outline: none;
+        }
+        .p-order-create select.form-control {
+            color: #1a1a1a;
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c0c4cc' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+        .p-order-create select.form-control.placeholder { color: #9aa0a6; }
+        .p-order-create .form-control:focus { border-color: #436fff; }
+        .p-order-create textarea.form-control { min-height: 82px; resize: vertical; line-height: 1.55; }
+        .p-order-create .seg { display: flex; gap: 10px; }
+        .p-order-create .seg-item {
+            flex: 1;
+            text-align: center;
+            padding: 9px 0;
+            border-radius: 10px;
+            background: #fff;
+            color: #5a5f66;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #eef0f3;
+        }
+        .p-order-create .seg-item.selected { background: #fff7ef; color: #ff8a1f; border-color: #ffb066; font-weight: 500; }
+        .p-order-create .seg-item.selected[data-value="minor"] { background: #eef1ff; color: #436fff; border-color: #91b3ff; }
+        .p-order-create .seg-item.selected[data-value="serious"] { background: #fff1f0; color: #cf1322; border-color: #ffa39e; }
+        .p-order-create .uploader { display: flex; gap: 10px; flex-wrap: wrap; }
+        .p-order-create .upload-box {
+            width: 78px;
+            height: 78px;
+            border-radius: 10px;
+            border: 1px dashed #d9d9d9;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: #c0c4cc;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* 整改内容列表 */
+        .p-order-create .rectify-card {
+            border: 1px solid #eef0f3;
+            border-radius: 12px;
+            padding: 12px 12px 14px;
+            margin-bottom: 12px;
+            background: #fff;
+        }
+        .p-order-create .rectify-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .p-order-create .rectify-no {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .p-order-create .rectify-no i {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #eef1ff;
+            color: #436fff;
+            font-style: normal;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .p-order-create .rectify-remove {
+            font-size: 12px;
+            color: #cf1322;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+        .p-order-create .add-rectify {
+            width: 100%;
+            padding: 11px 0;
+            border-radius: 10px;
+            border: 1px dashed #b9cbff;
+            background: #f6f8ff;
+            color: #436fff;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .p-order-create .add-rectify:active { background: #edf2ff; }
+
+        .p-order-create .footer-bar {
+            position: fixed;
+            left: 50%;
+            right: auto;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            z-index: 200;
+            display: flex;
+            gap: 10px;
+            padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+            background: rgba(255,255,255,.97);
+            border-top: 1px solid #f0f1f3;
+            backdrop-filter: blur(8px);
+        }
+        .p-order-create .footer-bar .btn {
+            flex: 1;
+            padding: 13px 0;
+            border-radius: 10px;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+        }
+        .p-order-create .btn-ghost { background: #eef1ff; color: #436fff; }
+        .p-order-create .btn-primary { background: #436fff; color: #fff; }
+    </style>
 </head>
-<body class="p-order-create" data-title="创建工单" data-back="order-list.html" data-right-avatar="张">
+<body class="p-order-create" data-title="创建工单" data-back="history" data-back-fallback="inspection-home.html">
     <div id="app">
         <header class="app-header"></header>
-        <main class="app-content">
-            <div class="section-card">
-                <div class="section-title">工单信息</div>
-                <div class="form-list">
-                    <div class="form-item">
-                        <div class="form-label">门店名称 *</div>
-                        <select>
-                            <option>北京三里屯门店</option>
-                            <option>上海陆家嘴门店</option>
-                            <option>广州天河门店</option>
-                            <option>深圳南山门店</option>
-                        </select>
-                    </div>
-                    <div class="form-item">
-                        <div class="form-label">问题类型 *</div>
-                        <select>
-                            <option>陈列</option>
-                            <option>卫生</option>
-                            <option>服务</option>
-                            <option>安全</option>
-                            <option>设备</option>
-                            <option>其他</option>
-                        </select>
-                    </div>
-                    <div class="form-item">
-                        <div class="form-label">严重程度 *</div>
-                        <select>
-                            <option>严重</option>
-                            <option>一般</option>
-                            <option>轻微</option>
-                        </select>
-                    </div>
-                    <div class="form-item">
-                        <div class="form-label">优先级 *</div>
-                        <select>
-                            <option>高</option>
-                            <option>中</option>
-                            <option>低</option>
-                        </select>
-                    </div>
-                    <div class="form-item">
-                        <div class="form-label">问题描述 *</div>
-                        <textarea placeholder="请详细描述问题..." rows="4"></textarea>
-                    </div>
-                    <div class="form-item">
-                        <div class="form-label">问题图片</div>
-                        <div class="photo-upload">
-                            <div class="upload-item" onclick="addPhoto()"><span class="ic" data-ic="plus" data-sz="22" data-sw="1.8"></span></div>
-                            <div class="upload-item" style="background: url('../images/demo/shelf.jpg') center/cover;"></div>
-                            <div class="upload-item" style="background: url('../images/demo/display.jpg') center/cover;"></div>
-                        </div>
-                    </div>
-                    <div class="form-item">
-                        <div class="form-label">关联巡店记录</div>
-                        <input type="text" placeholder="自动关联" value="IR20260708001" readonly>
-                    </div>
-                    <div class="form-item">
-                        <div class="form-label">处理时限</div>
-                        <select>
-                            <option>24小时</option>
-                            <option>48小时</option>
-                            <option>72小时</option>
-                            <option>7天</option>
-                        </select>
-                    </div>
+        <div class="content">
+            <div class="card">
+                <div class="section-head">
+                    <div class="section-title">工单信息</div>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>门店</span></label>
+                    <select class="form-control placeholder" id="orderStore">
+                        <option value="">请选择门店</option>
+                        <option>长沙果多美</option>
+                        <option>武汉好又多</option>
+                        <option>南昌旺旺超市</option>
+                        <option>郑州家园便利</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>责任人</span></label>
+                    <select class="form-control placeholder" id="orderAssignee">
+                        <option value="">请选择责任人</option>
+                        <option>李员工</option>
+                        <option>王芳</option>
+                        <option>刘洋</option>
+                        <option>黄丽</option>
+                        <option>赵磊</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label class="form-label"><span><span class="req">*</span>处理时限(小时)</span></label>
+                    <input class="form-control" id="orderHours" type="number" min="1" value="48" placeholder="请输入处理时限">
                 </div>
             </div>
-            <div style="padding: 20px;">
-                <button class="btn btn-success" style="width: 100%;" onclick="createOrder()">创建工单</button>
+
+            <div class="card">
+                <div class="section-head">
+                    <div class="section-title">整改内容</div>
+                    <span class="section-tip" id="rectifyCount">共 1 项</span>
+                </div>
+                <div class="section-tip" style="margin-bottom: 10px;">一条工单可包含多条整改内容，门店、责任人与处理时限由整张工单共用。</div>
+                <div id="rectifyList"></div>
+                <button type="button" class="add-rectify" onclick="addRectify()"><span class="ic" data-ic="plus" data-sz="16" data-sw="2"></span>添加整改内容</button>
             </div>
-            <div class="app-bottom-tab-placeholder"></div>
-        </main>
-        <nav class="app-bottom-tab">
-            <div class="tab-item" onclick="location.href='coming-soon.html?name=AI预警'"><div class="tab-icon ic" data-ic="ai" data-sz="22" data-sw="1.8"></div><div class="tab-label">AI预警</div></div>
-            <div class="tab-item" onclick="location.href='coming-soon.html?name=服务'"><div class="tab-icon ic" data-ic="service" data-sz="22" data-sw="1.8"></div><div class="tab-label">服务</div></div>
-            <div class="tab-item active" onclick="location.href='profile.html'"><div class="tab-icon ic" data-ic="user" data-sz="22" data-sw="1.8"></div><div class="tab-label">我的</div></div>
-        </nav>
+        </div>
+
+        <div class="footer-bar">
+            <button class="btn btn-ghost" onclick="goBack()">取消</button>
+            <button class="btn btn-primary" onclick="submitOrder()">提交</button>
+        </div>
     </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/ui.js"></script>
     <script>
-        function goTo(page) {
-            window.location.href = page;
+        var CATEGORIES = ['环境卫生', '门店形象', '设备设施', '商品陈列', '服务质量', '其他'];
+        var SEVERITIES = [
+            { value: 'minor', label: '轻微' },
+            { value: 'normal', label: '一般' },
+            { value: 'serious', label: '严重' }
+        ];
+        var STORAGE_KEY = 'patrol_orders_v24';
+        var rectifyItems = [];
+
+        function getParam(name) {
+            var match = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search);
+            return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : '';
         }
-        
-        function addPhoto() {
-            UI.toast('添加图片功能演示');
+
+        function createItem(data) {
+            var init = data || {};
+            return {
+                category: init.category || '',
+                severity: init.severity || 'normal',
+                description: init.description || '',
+                requirement: init.requirement || '',
+                photos: init.photos || 0
+            };
         }
-        
-        function createOrder() {
-            UI.toast('工单创建成功');
-            setTimeout(() => {
-                window.location.href = 'order-list.html';
-            }, 1500);
+
+        function addRectify(data) {
+            rectifyItems.push(createItem(data));
+            renderRectifyList();
         }
-        
-            </script>
-<script src="../js/app-shell.js"></script>
-<script src="../js/ui.js?v=20261119"></script>
+
+        function removeRectify(index) {
+            if (rectifyItems.length <= 1) {
+                UI.toast('至少保留一条整改内容');
+                return;
+            }
+            rectifyItems.splice(index, 1);
+            renderRectifyList();
+        }
+
+        function updateField(index, field, value) {
+            if (!rectifyItems[index]) return;
+            rectifyItems[index][field] = value;
+        }
+
+        function renderRectifyList() {
+            var wrap = document.getElementById('rectifyList');
+            wrap.innerHTML = rectifyItems.map(function (item, index) {
+                var options = '<option value="">请选择</option>' + CATEGORIES.map(function (c) {
+                    return '<option value="' + c + '"' + (item.category === c ? ' selected' : '') + '>' + c + '</option>';
+                }).join('');
+                var sevHtml = SEVERITIES.map(function (s) {
+                    return '<div class="seg-item' + (item.severity === s.value ? ' selected' : '') + '" data-value="' + s.value + '" onclick="selectSeverity(' + index + ', \'' + s.value + '\')">' + s.label + '</div>';
+                }).join('');
+                return '<div class="rectify-card" data-index="' + index + '">' +
+                    '<div class="rectify-head">' +
+                        '<span class="rectify-no"><i>' + (index + 1) + '</i>整改内容 ' + (index + 1) + '</span>' +
+                        (rectifyItems.length > 1 ? '<span class="rectify-remove" onclick="removeRectify(' + index + ')">删除</span>' : '') +
+                    '</div>' +
+                    '<div class="form-item">' +
+                        '<label class="form-label"><span><span class="req">*</span>问题分类</span></label>' +
+                        '<select class="form-control' + (item.category ? '' : ' placeholder') + '" onchange="onCategoryChange(' + index + ', this)">' + options + '</select>' +
+                    '</div>' +
+                    '<div class="form-item">' +
+                        '<label class="form-label"><span><span class="req">*</span>严重程度</span></label>' +
+                        '<div class="seg">' + sevHtml + '</div>' +
+                    '</div>' +
+                    '<div class="form-item">' +
+                        '<label class="form-label"><span><span class="req">*</span>问题描述</span><span class="counter" id="descCounter' + index + '">' + item.description.length + '/200</span></label>' +
+                        '<textarea class="form-control" maxlength="200" placeholder="请描述具体问题" oninput="onDescInput(' + index + ', this)">' + escapeHtml(item.description) + '</textarea>' +
+                    '</div>' +
+                    '<div class="form-item">' +
+                        '<label class="form-label"><span>整改要求</span><span class="counter" id="reqCounter' + index + '">' + item.requirement.length + '/200</span></label>' +
+                        '<textarea class="form-control" maxlength="200" placeholder="请输入整改要求（选填）" oninput="onReqInput(' + index + ', this)">' + escapeHtml(item.requirement) + '</textarea>' +
+                    '</div>' +
+                    '<div class="form-item">' +
+                        '<label class="form-label"><span>照片</span><span class="counter">' + item.photos + '/9</span></label>' +
+                        '<div class="uploader">' +
+                            '<div class="upload-box" onclick="addPhoto(' + index + ')"><span class="ic" data-ic="plus" data-sz="22" data-sw="1.6"></span><span>拍照/上传</span></div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+            document.getElementById('rectifyCount').textContent = '共 ' + rectifyItems.length + ' 项';
+            if (window.hydrateIcons) window.hydrateIcons(wrap);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function onCategoryChange(index, el) {
+            updateField(index, 'category', el.value);
+            el.classList.toggle('placeholder', !el.value);
+        }
+
+        function selectSeverity(index, value) {
+            updateField(index, 'severity', value);
+            renderRectifyList();
+        }
+
+        function onDescInput(index, el) {
+            updateField(index, 'description', el.value);
+            var counter = document.getElementById('descCounter' + index);
+            if (counter) counter.textContent = el.value.length + '/200';
+        }
+
+        function onReqInput(index, el) {
+            updateField(index, 'requirement', el.value);
+            var counter = document.getElementById('reqCounter' + index);
+            if (counter) counter.textContent = el.value.length + '/200';
+        }
+
+        function addPhoto(index) {
+            if (!rectifyItems[index]) return;
+            if (rectifyItems[index].photos >= 9) {
+                UI.toast('最多上传9张图片');
+                return;
+            }
+            rectifyItems[index].photos += 1;
+            renderRectifyList();
+        }
+
+        function normalizeSelectStyle(el) {
+            el.addEventListener('change', function () {
+                el.classList.toggle('placeholder', !el.value);
+            });
+        }
+
+        function validate() {
+            var store = document.getElementById('orderStore').value;
+            if (!store) { UI.toast('请选择门店'); return false; }
+            var assignee = document.getElementById('orderAssignee').value;
+            if (!assignee) { UI.toast('请选择责任人'); return false; }
+            var hours = document.getElementById('orderHours').value;
+            if (!hours || Number(hours) <= 0 || isNaN(Number(hours))) { UI.toast('请输入有效的处理时限'); return false; }
+            for (var i = 0; i < rectifyItems.length; i++) {
+                var item = rectifyItems[i];
+                if (!item.category) { UI.toast('请选择第 ' + (i + 1) + ' 条整改内容的问题分类'); return false; }
+                if (!item.severity) { UI.toast('请选择第 ' + (i + 1) + ' 条整改内容的严重程度'); return false; }
+                if (!String(item.description || '').trim()) { UI.toast('请输入第 ' + (i + 1) + ' 条整改内容的问题描述'); return false; }
+            }
+            return true;
+        }
+
+        function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+        function formatNow() {
+            var d = new Date();
+            return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+                pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+        }
+
+        function readIdentity() {
+            try {
+                var saved = JSON.parse(localStorage.getItem('patrol_identity') || 'null');
+                if (saved && saved.inspectionRole) return saved;
+            } catch (e) {}
+            return { inspectionRole: 'admin', roleName: '巡店管理员', enterpriseName: '果多美连锁' };
+        }
+
+        function submitOrder() {
+            if (!validate()) return;
+            var identity = readIdentity();
+            var nowText = formatNow();
+            var store = document.getElementById('orderStore').value;
+            var assignee = document.getElementById('orderAssignee').value;
+            var hours = Number(document.getElementById('orderHours').value);
+            var compactTime = nowText.replace(/[-: ]/g, '');
+            var newOrder = {
+                id: 'WO' + compactTime + String(Math.floor(Math.random() * 900 + 100)),
+                storeName: store,
+                status: 'pending_assign',
+                creator: identity.roleName || '巡店管理员',
+                assignee: assignee || '—',
+                createTime: nowText,
+                hours: hours + '小时',
+                rectifications: rectifyItems.map(function (item) {
+                    var sev = SEVERITIES.find(function (s) { return s.value === item.severity; });
+                    return {
+                        category: item.category,
+                        severity: sev ? sev.label : '一般',
+                        description: String(item.description || '').trim(),
+                        requirement: String(item.requirement || '').trim(),
+                        photos: item.photos || 0
+                    };
+                }),
+                logs: [
+                    { action: '创建工单', operator: identity.roleName || '巡店管理员', time: nowText, remark: '共 ' + rectifyItems.length + ' 项整改内容' }
+                ]
+            };
+            var saved = [];
+            try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { saved = []; }
+            if (!Array.isArray(saved)) saved = [];
+            saved.unshift(newOrder);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+            UI.toast('工单创建成功（' + newOrder.rectifications.length + ' 项整改内容）');
+            setTimeout(function () { location.href = 'order-list.html'; }, 700);
+        }
+
+        function goBack() {
+            if (history.length > 1) history.back();
+            else location.href = 'inspection-home.html';
+        }
+
+        (function init() {
+            // 支持从巡店记录详情带入首条整改内容
+            addRectify({
+                category: getParam('category'),
+                description: getParam('desc'),
+                requirement: getParam('require')
+            });
+            var store = getParam('store');
+            if (store) {
+                var storeSel = document.getElementById('orderStore');
+                var matched = Array.prototype.find.call(storeSel.options, function (opt) { return opt.value === store; });
+                if (matched) {
+                    storeSel.value = store;
+                    storeSel.classList.remove('placeholder');
+                }
+            }
+            normalizeSelectStyle(document.getElementById('orderStore'));
+            normalizeSelectStyle(document.getElementById('orderAssignee'));
+        })();
+    </script>
 </body>
 </html>

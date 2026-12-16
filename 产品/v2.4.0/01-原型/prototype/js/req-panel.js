@@ -658,6 +658,7 @@
         var isPage = node.type === "page";
         var reqs = isPage ? (node.reqs || []) : collectModuleReqs(node, role);
         var shown = reqs.filter(function (r) { return reqMatchRole(r, roleFilter); });
+        shown.sort(function (a, b) { return (Number(a.no) || 0) - (Number(b.no) || 0); });
         var state = "";
         if (isPage) state = pageState(node, role, platform);
         else if (node.type === "noproto") {
@@ -791,6 +792,12 @@
         }
 
         selectedKey = node.key;
+        if (node.type === "root") {
+            /* 点击「PC 端 / APP 端」根节点：直接跳到对应平台首页 */
+            navigateToPage({ file: "index.html" }, node.platform);
+            renderAll(false);
+            return;
+        }
         if (node.type === "page") {
             if (node.meta && pageVisible(node.meta, currentRole(), node.platform)) {
                 navigateToPage(node.meta, node.platform);

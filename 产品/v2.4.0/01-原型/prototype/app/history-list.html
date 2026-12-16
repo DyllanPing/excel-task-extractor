@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <script src="../js/phone-frame.js"></script>
@@ -9,176 +9,953 @@
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/app.css">
-    <link rel="stylesheet" href="../css/app-pages.css">
+    <style>
+        body.p-history-list { background: #f5f7f9; }
+        .p-history-list .filter-bar {
+            padding: 8px 14px 6px;
+            background: #f5f7f9;
+        }
+        .p-history-list .store-filter-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: #fff;
+            border-radius: 10px;
+            font-size: 14px;
+            color: var(--text);
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+        }
+        .p-history-list .store-filter-btn .filter-arrow { color: var(--text-3); font-size: 12px; }
+        .p-history-list .tabs {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 14px 10px;
+            background: #f5f7f9;
+            scrollbar-width: none;
+        }
+        .p-history-list .tabs::-webkit-scrollbar { display: none; }
+        .p-history-list .tab {
+            flex: 0 0 auto;
+            padding: 7px 16px;
+            border-radius: 10px;
+            background: #fff;
+            color: #5a5f66;
+            font-size: 13px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+            cursor: pointer;
+        }
+        .p-history-list .tab.active { background: #eef1ff; color: #436fff; font-weight: 600; }
+        .p-history-list .store-record-list { padding: 0 14px 20px; }
+        .p-history-list .store-record-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.03);
+            cursor: pointer;
+        }
+        .p-history-list .store-record-card:active { box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+        .p-history-list .store-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .p-history-list .store-card-name { font-size: 18px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .p-history-list .score-grade {
+            display: inline-block;
+            padding: 1px 7px;
+            font-size: 11px;
+            border-radius: 4px;
+            background: #f2f3f5;
+            color: #9aa0a6;
+            font-weight: 400;
+        }
+        .p-history-list .score-grade.good { background: var(--brand-soft); color: var(--blue); }
+        .p-history-list .score-grade.mid { background: #fff7e6; color: #d46b08; }
+        .p-history-list .score-grade.low { background: #fff2f0; color: var(--bad); }
+        .p-history-list .score-grade.best { background: #f6ffed; color: var(--good); }
+        .p-history-list .freq-pill {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 3px 9px;
+            font-size: 12px;
+            border-radius: 6px;
+            background: #f2f3f5;
+            color: #8c8c8c;
+        }
+        .p-history-list .freq-pill.fulfill { background: #f6ffed; color: #389e0d; }
+        .p-history-list .freq-pill.lack { background: #fff7e6; color: #d46b08; }
+        .p-history-list .store-card-score-badge {
+            min-width: 66px;
+            padding: 8px 8px;
+            border-radius: 10px;
+            background: var(--brand-soft);
+            color: var(--blue);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.15;
+            flex-shrink: 0;
+        }
+        .p-history-list .store-card-score-badge.empty { background: #f2f3f5; color: #9aa0a6; }
+        .p-history-list .score-num { font-size: 22px; font-weight: 700; }
+        .p-history-list .score-unit { font-size: 12px; font-weight: 400; margin-left: 1px; }
+        .p-history-list .badge-sub { font-size: 11px; opacity: .8; margin-top: 2px; }
+        .p-history-list .store-card-body { display: flex; gap: 18px; margin-top: 12px; flex-wrap: wrap; }
+        .p-history-list .store-card-item { font-size: 13px; color: var(--text-2); }
+        .p-history-list .store-card-item .val { color: var(--blue); font-weight: 600; }
+        .p-history-list .store-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--fill);
+        }
+        .p-history-list .store-card-time { font-size: 13px; color: var(--text-3); }
+        .p-history-list .store-card-arrow { font-size: 13px; color: var(--blue); }
+        .p-history-list .empty { padding: 60px 20px; text-align: center; color: var(--text-3); font-size: 13px; }
+
+        .p-history-list .picker-mask {
+            position: fixed;
+            inset: 0;
+            left: 50%;
+            right: auto;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,.45);
+            z-index: 3000;
+            display: none;
+            align-items: flex-end;
+        }
+        .p-history-list .picker-mask.active { display: flex; }
+        .p-history-list .picker-sheet {
+            width: 100%;
+            max-height: 72vh;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .p-history-list .picker-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+        }
+        .p-history-list .picker-title { font-size: 16px; font-weight: 600; }
+        .p-history-list .picker-close { font-size: 22px; color: var(--text-3); line-height: 1; cursor: pointer; }
+        .p-history-list .picker-search { padding: 10px 16px; border-bottom: 1px solid var(--fill); }
+        .p-history-list .picker-search input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 9px;
+            background: var(--fill);
+            font-size: 14px;
+            outline: none;
+        }
+        .p-history-list .picker-body { flex: 1; overflow-y: auto; padding: 4px 0; }
+        .p-history-list .picker-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 16px;
+            font-size: 14px;
+            color: var(--text);
+            border-bottom: 1px solid var(--fill);
+            cursor: pointer;
+        }
+        .p-history-list .picker-item.selected { color: var(--blue); background: var(--brand-soft); }
+        .p-history-list .picker-item .region { font-size: 12px; color: var(--text-3); }
+        .p-history-list .picker-item.selected .region { color: var(--blue); opacity: .8; }
+
+        /* 导出入口与导出弹层 */
+        .p-history-list .export-entry {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 5px 9px;
+            border-radius: 8px;
+            background: #eef1ff;
+            color: #436fff;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .p-history-list .export-mask {
+            position: fixed;
+            inset: 0;
+            left: 50%;
+            right: auto;
+            width: 100%;
+            max-width: 430px;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,.45);
+            z-index: 3000;
+            display: none;
+            align-items: flex-end;
+        }
+        .p-history-list .export-mask.active { display: flex; }
+        .p-history-list .export-sheet {
+            width: 100%;
+            max-height: 82vh;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            animation: exportSheetUp .2s ease;
+        }
+        @keyframes exportSheetUp { from { transform: translateY(40px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
+        .p-history-list .export-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--fill);
+            flex-shrink: 0;
+        }
+        .p-history-list .export-title { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+        .p-history-list .export-close { font-size: 22px; color: var(--text-3); line-height: 1; cursor: pointer; }
+        .p-history-list .export-body { flex: 1; overflow-y: auto; padding: 16px; }
+        .p-history-list .export-file-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border: 1px solid #eef0f3;
+            border-radius: 12px;
+            background: #fafbfe;
+        }
+        .p-history-list .xlsx-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #e9f8ef;
+            color: #15803d;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .p-history-list .export-file-name { font-size: 14px; font-weight: 600; color: #1a1a1a; word-break: break-all; }
+        .p-history-list .export-file-desc { margin-top: 3px; font-size: 12px; color: #9aa0a6; line-height: 1.5; }
+        .p-history-list .export-info {
+            margin-top: 12px;
+            border-radius: 12px;
+            background: #f7f8fa;
+            padding: 4px 12px;
+        }
+        .p-history-list .export-row {
+            display: flex;
+            padding: 9px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            border-bottom: 1px solid #eef0f3;
+        }
+        .p-history-list .export-row:last-child { border-bottom: none; }
+        .p-history-list .export-row .label { color: #9aa0a6; width: 76px; flex-shrink: 0; }
+        .p-history-list .export-row .value { color: #1a1a1a; flex: 1; }
+        .p-history-list .export-section { margin-top: 16px; }
+        .p-history-list .export-section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .p-history-list .export-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .p-history-list .export-chip {
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: #f4f5f7;
+            color: #5a5f66;
+            font-size: 13px;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .p-history-list .export-chip.on {
+            background: #eef1ff;
+            color: #436fff;
+            border-color: #c9d4ff;
+            font-weight: 500;
+        }
+        .p-history-list .export-date-row {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .p-history-list .export-date-row.active { display: flex; }
+        .p-history-list .export-date-input {
+            flex: 1;
+            min-width: 0;
+            height: 38px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            color: #1a1a1a;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        .p-history-list .export-date-sep { flex-shrink: 0; font-size: 12px; color: #9aa0a6; }
+        .p-history-list .export-select {
+            width: 100%;
+            height: 42px;
+            padding: 0 36px 0 12px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            background-color: #fff;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            color: #1a1a1a;
+            font-size: 14px;
+            font-family: inherit;
+            appearance: none;
+        }
+        .p-history-list .export-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+        .p-history-list .export-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            color: #5a5f66;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .p-history-list .export-check.on {
+            border-color: #c9d4ff;
+            background: #eef1ff;
+            color: #436fff;
+        }
+        .p-history-list .export-check i {
+            position: relative;
+            width: 13px;
+            height: 13px;
+            border-radius: 3px;
+            border: 1px solid #c9ced6;
+            flex-shrink: 0;
+        }
+        .p-history-list .export-check.on i { background: #436fff; border-color: #436fff; }
+        .p-history-list .export-check.on i:after {
+            content: '';
+            position: absolute;
+            left: 3.5px;
+            top: 1px;
+            width: 4px;
+            height: 7px;
+            border: 2px solid #fff;
+            border-top: 0;
+            border-left: 0;
+            transform: rotate(42deg);
+        }
+        .p-history-list .export-check-tip {
+            font-size: 12px;
+            font-weight: 400;
+            color: #436fff;
+            cursor: pointer;
+        }
+        .p-history-list .export-count {
+            margin-top: 14px;
+            font-size: 12px;
+            color: #9aa0a6;
+        }
+        .p-history-list .export-count b { color: #436fff; font-weight: 600; }
+        .p-history-list .export-tip-error {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #cf1322;
+            line-height: 1.5;
+        }
+        .p-history-list .export-note {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #9aa0a6;
+            line-height: 1.6;
+        }
+        .p-history-list .export-foot {
+            display: flex;
+            gap: 10px;
+            padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+            flex-shrink: 0;
+        }
+        .p-history-list .export-btn {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 10px;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+        }
+        .p-history-list .export-btn-primary { background: #436fff; color: #fff; }
+        .p-history-list .export-btn-ghost { background: #eef1ff; color: #436fff; }
+        .p-history-list .export-done {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px 0 2px;
+        }
+        .p-history-list .export-done-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: #e9f8ef;
+            color: #15803d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .p-history-list .export-done-text { margin-top: 8px; font-size: 14px; font-weight: 600; color: #1a1a1a; }
+        .p-history-list .export-done-sub { margin-top: 3px; font-size: 12px; color: #9aa0a6; }
+        .p-history-list .export-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 34px 0 26px;
+            gap: 12px;
+            color: #5a5f66;
+            font-size: 13px;
+        }
+        .p-history-list .export-spinner {
+            width: 26px;
+            height: 26px;
+            border: 3px solid #e5e7eb;
+            border-top-color: #436fff;
+            border-radius: 50%;
+            animation: exportSpin .8s linear infinite;
+        }
+        @keyframes exportSpin { to { transform: rotate(360deg); } }
+        .p-history-list .export-link {
+            display: block;
+            margin: 4px auto 0;
+            background: none;
+            border: none;
+            color: #436fff;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+    </style>
 </head>
-<body class="p-history-list" data-title="巡店记录" data-back="history" data-back-fallback="inspection-home.html">
+<body class="p-history-list" data-title="巡店记录" data-back="history" data-back-fallback="inspection-home.html" data-right="exportBtn">
     <div id="app">
         <header class="app-header"></header>
-
-        <div class="filter-bar">
-            <select class="form-select" id="filterTime" onchange="renderList()">
-                <option value="month">本月</option>
-                <option value="week">本周</option>
-                <option value="today">今天</option>
-                <option value="" selected>全部时间</option>
-            </select>
-            <select class="form-select" id="filterStore" onchange="renderList()">
-                <option value="">全部门店</option>
-            </select>
+        <div style="display:none">
+            <div id="exportBtn" class="export-entry" onclick="openExportSheet()">
+                <span class="ic" data-ic="file" data-sz="14" data-sw="1.9"></span>
+                <span>导出</span>
+            </div>
         </div>
 
-        <main class="app-content">
-            <div class="store-record-list" id="recordList"></div>
-        </main>
+        <div class="filter-bar">
+            <div class="store-filter-btn" onclick="openPicker()">
+                <span id="storeFilterText">全部门店</span>
+                <span class="filter-arrow">&#9662;</span>
+            </div>
+        </div>
+        <div class="tabs" id="tabs"></div>
+        <div class="store-record-list" id="storeList"></div>
+    </div>
+
+    <div class="picker-mask" id="pickerMask" onclick="closePicker(event)">
+        <div class="picker-sheet" onclick="event.stopPropagation()">
+            <div class="picker-head">
+                <span class="picker-title">选择门店</span>
+                <span class="picker-close" onclick="closePicker()">&times;</span>
+            </div>
+            <div class="picker-search">
+                <input id="storeSearch" type="text" placeholder="搜索门店名称" oninput="renderPickerList()">
+            </div>
+            <div class="picker-body" id="pickerBody"></div>
+        </div>
+    </div>
+
+    <!-- 导出工单表格弹层 -->
+    <div class="export-mask" id="exportMask" onclick="closeExportSheet(event)">
+        <div class="export-sheet" onclick="event.stopPropagation()">
+            <div class="export-head">
+                <span class="export-title">导出工单表格</span>
+                <span class="export-close" onclick="closeExportSheet()">&times;</span>
+            </div>
+            <div class="export-body" id="exportBody"></div>
+            <div class="export-foot" id="exportFoot"></div>
+        </div>
     </div>
 
     <script src="../js/app-shell.js"></script>
-    <script src="../js/ui.js?v=20261119"></script>
-<script src="../js/mock-data.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/mock-data.js"></script>
     <script>
-        function initStoreFilter() {
-            const storeSelect = document.getElementById('filterStore');
-            MockData.stores.forEach(s => {
-                const opt = document.createElement('option');
-                opt.value = s.id;
-                opt.textContent = s.name;
-                storeSelect.appendChild(opt);
-            });
-        }
+        var RANGE_TABS = [
+            { key: 'today', label: '今日' },
+            { key: 'week', label: '本周' },
+            { key: 'month', label: '本月' },
+            { key: 'all', label: '全部' }
+        ];
+        var activeRange = 'month';
+        var activeStore = 'all';
 
-        function isInTimeRange(timeStr, range) {
-            if (!range) return true;
-            const now = new Date();
-            const d = new Date(timeStr.replace(/\//g, '-'));
-            if (range === 'today') {
-                return d.toDateString() === now.toDateString();
-            } else if (range === 'week') {
-                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-                return d >= weekAgo;
-            } else if (range === 'month') {
-                return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        var stores = [
+            {
+                id: 's1', name: '长沙果多美', region: '华中区 · 湖南长沙',
+                score: 86, grade: '良好', gradeClass: 'good',
+                visitCount: 4, required: 4, problemCount: 7, totalScore: 344, maxScore: 400,
+                lastTime: daysAgoStr(0) + ' 09:12', ranges: ['today', 'week', 'month', 'all']
+            },
+            {
+                id: 's2', name: '武汉好又多', region: '华中区 · 湖北武汉',
+                score: 78, grade: '及格', gradeClass: 'mid',
+                visitCount: 3, required: 4, problemCount: 12, totalScore: 234, maxScore: 400,
+                lastTime: daysAgoStr(1) + ' 15:40', ranges: ['week', 'month', 'all']
+            },
+            {
+                id: 's3', name: '南昌旺旺超市', region: '华中区 · 江西南昌',
+                score: 92, grade: '优秀', gradeClass: 'best',
+                visitCount: 4, required: 4, problemCount: 3, totalScore: 368, maxScore: 400,
+                lastTime: daysAgoStr(3) + ' 11:20', ranges: ['week', 'month', 'all']
+            },
+            {
+                id: 's4', name: '郑州家园便利', region: '华中区 · 河南郑州',
+                score: 65, grade: '待提升', gradeClass: 'low',
+                visitCount: 2, required: 4, problemCount: 16, totalScore: 130, maxScore: 200,
+                lastTime: daysAgoStr(30) + ' 10:05', ranges: ['month', 'all']
+            },
+            {
+                id: 's5', name: '开心每一天', region: '华中区 · 湖南长沙',
+                score: 0, grade: '暂无巡店', gradeClass: '',
+                visitCount: 0, required: 4, problemCount: 0, totalScore: 0, maxScore: 0,
+                lastTime: '—', ranges: ['today', 'week', 'month', 'all']
             }
-            return true;
+        ];
+
+        function freqOf(s) {
+            if (s.visitCount === 0) return { text: '暂无巡店', cls: '' };
+            if (s.visitCount >= s.required) return { text: '充足', cls: 'fulfill' };
+            return { text: '偏少', cls: 'lack' };
         }
 
-        function getScoreGrade(avg) {
-            if (avg >= 90) return { text: '优秀', cls: '' };
-            if (avg >= 80) return { text: '良好', cls: 'good' };
-            if (avg >= 60) return { text: '合格', cls: 'mid' };
-            return { text: '待提升', cls: 'low' };
-        }
-
-        // 月度规定巡店次数（每周2次×4周 = 8次；后续改为后台配置）
-        const REQUIRE_PATROLS_PER_MONTH = 8;
-
-        // A方案：综合评分 = 得分率×70% + 覆盖率×30%
-        function calcCompositeMetric(totalScore, totalMax, patrolCount) {
-            const scoreRate = totalMax > 0 ? Math.min(100, totalScore / totalMax * 100) : 0;
-            const coverRate = Math.min(100, patrolCount / REQUIRE_PATROLS_PER_MONTH * 100);
-            const composite = Math.round(scoreRate * 0.7 + coverRate * 0.3);
-            // 频次标签：充足 / 基本达标 / 偏少
-            let freqText, freqCls;
-            if (patrolCount >= REQUIRE_PATROLS_PER_MONTH) {
-                freqText = '巡店充足'; freqCls = 'fulfill';
-            } else if (patrolCount / REQUIRE_PATROLS_PER_MONTH >= 0.6) {
-                freqText = '基本达标'; freqCls = 'basic';
-            } else {
-                freqText = '巡店偏少'; freqCls = 'lack';
-            }
-            return {
-                composite, scoreRate: Math.round(scoreRate),
-                coverRate: Math.round(coverRate),
-                freqText, freqCls,
-                required: REQUIRE_PATROLS_PER_MONTH
-            };
-        }
-
-        function renderList() {
-            const time = document.getElementById('filterTime').value;
-            const storeId = document.getElementById('filterStore').value;
-
-            // 1. 按时间过滤巡店记录
-            let filteredRecords = MockData.inspectionRecords.filter(r => isInTimeRange(r.startTime, time));
-            if (storeId) filteredRecords = filteredRecords.filter(r => r.storeId === storeId);
-
-            // 2. 按店铺聚合
-            const storeMap = {};
-            filteredRecords.forEach(r => {
-                if (!storeMap[r.storeId]) {
-                    storeMap[r.storeId] = {
-                        storeId: r.storeId,
-                        storeName: r.storeName,
-                        storeRegion: MockData.stores.find(s => s.id === r.storeId)?.region || '',
-                        records: [],
-                        sessionKeys: new Set(),
-                        totalScore: 0,
-                        totalScoreMax: 0,
-                        patrolCount: 0,
-                        problemCount: 0,
-                        latestTime: ''
-                    };
-                }
-                const s = storeMap[r.storeId];
-                s.records.push(r);
-                // 巡店次数按提交会话计：一次提交多摄像头只计 1 次
-                s.sessionKeys.add(r.sessionId || ('solo_' + r.id));
-                s.totalScore += r.score || 0;
-                s.totalScoreMax += r.totalScore || 100;
-                s.problemCount += r.unqualifiedCount || 0;
-                if (!s.latestTime || r.startTime > s.latestTime) s.latestTime = r.startTime;
-            });
-
-            // 巡店次数 = 会话数（非摄像头明细条数）
-            Object.values(storeMap).forEach(s => { s.patrolCount = s.sessionKeys.size; });
-
-            // 3. 转为列表数组，按最近时间排序
-            let storeList = Object.values(storeMap).sort((a, b) => (b.latestTime || '').localeCompare(a.latestTime || ''));
-
-            const container = document.getElementById('recordList');
-            if (storeList.length === 0) {
-                container.innerHTML = '<div class="empty-state"><div class="icon">' + Icon('file', 30, 1.6) + '</div><div class="text">暂无巡店记录</div></div>';
-                return;
-            }
-
-            container.innerHTML = storeList.map(s => {
-                const metric = calcCompositeMetric(s.totalScore, s.totalScoreMax, s.patrolCount);
-                const grade = getScoreGrade(metric.composite);
-                const regionHtml = s.storeRegion ? `<div class="store-card-region">${s.storeRegion}</div>` : '';
-                return `
-                    <div class="store-record-card" onclick="goStoreDetail('${s.storeId}')">
-                        <div class="store-card-header">
-                            <div>
-                                <div class="store-card-name">
-                                    ${s.storeName}
-                                    <span class="score-grade ${grade.cls}">${grade.text}</span>
-                                </div>
-                                ${regionHtml}
-                                <span class="freq-tag ${metric.freqCls}">${metric.freqText} · ${s.patrolCount}/${metric.required}次</span>
-                            </div>
-                            <div class="store-card-score-badge">
-                                <span class="score-num">${metric.composite}</span><span class="score-unit">分</span>
-                                <span class="badge-sub">综合</span>
-                            </div>
-                        </div>
-                        <div class="store-card-body">
-                            <div class="store-card-item">巡店：<span class="val">${s.patrolCount}</span>次</div>
-                            <div class="store-card-item problem">问题：<span class="val">${s.problemCount}</span>个</div>
-                            <div class="store-card-item">累计得分：<span class="val">${s.totalScore}/${s.totalScoreMax}</span></div>
-                        </div>
-                        <div class="store-card-footer">
-                            <span class="store-card-time">最近巡店：${s.latestTime || '-'}</span>
-                            <span class="store-card-arrow">查看详情 &rarr;</span>
-                        </div>
-                    </div>
-                `;
+        function renderTabs() {
+            document.getElementById('tabs').innerHTML = RANGE_TABS.map(function (t) {
+                return '<div class="tab ' + (activeRange === t.key ? 'active' : '') + '" onclick="switchRange(\'' + t.key + '\')">' + t.label + '</div>';
             }).join('');
         }
 
-        function goStoreDetail(storeId) {
-            location.href = `store-history-detail.html?storeId=${storeId}`;
+        function switchRange(key) {
+            activeRange = key;
+            renderTabs();
+            renderList();
         }
 
-        initStoreFilter();
+        function renderList() {
+            var list = stores.filter(function (s) {
+                if (activeStore !== 'all' && s.id !== activeStore) return false;
+                return s.ranges.indexOf(activeRange) !== -1;
+            });
+            var wrap = document.getElementById('storeList');
+            if (!list.length) {
+                wrap.innerHTML = '<div class="empty">该时间范围内暂无巡店记录</div>';
+                return;
+            }
+            wrap.innerHTML = list.map(function (s) {
+                var freq = freqOf(s);
+                var empty = s.visitCount === 0;
+                return '<div class="store-record-card" onclick="openStore(\'' + s.id + '\')">' +
+                    '<div class="store-card-header">' +
+                        '<div>' +
+                            '<div class="store-card-name">' + s.name + '<span class="score-grade ' + s.gradeClass + '">' + s.grade + '</span></div>' +
+                            '<span class="freq-pill ' + freq.cls + '">' + freq.text + '</span>' +
+                        '</div>' +
+                        '<div class="store-card-score-badge ' + (empty ? 'empty' : '') + '">' +
+                            '<span><span class="score-num">' + s.score + '</span><span class="score-unit">分</span></span>' +
+                            '<span class="badge-sub">综合</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="store-card-body">' +
+                        '<span class="store-card-item">巡店: <span class="val">' + s.visitCount + '次</span></span>' +
+                        '<span class="store-card-item">问题: <span class="val">' + s.problemCount + '个</span></span>' +
+                        '<span class="store-card-item">累计得分: <span class="val">' + s.totalScore + '/' + s.maxScore + '</span></span>' +
+                    '</div>' +
+                    '<div class="store-card-footer">' +
+                        '<span class="store-card-time">最近巡店: ' + s.lastTime + '</span>' +
+                        '<span class="store-card-arrow">查看详情 &#8594;</span>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function renderPickerList() {
+            var keyword = (document.getElementById('storeSearch').value || '').trim();
+            var list = stores.filter(function (s) { return !keyword || s.name.indexOf(keyword) !== -1; });
+            var html = '<div class="picker-item ' + (activeStore === 'all' ? 'selected' : '') + '" onclick="selectStore(\'all\')">' +
+                '<span>全部门店</span>' +
+            '</div>';
+            html += list.map(function (s) {
+                return '<div class="picker-item ' + (activeStore === s.id ? 'selected' : '') + '" onclick="selectStore(\'' + s.id + '\')">' +
+                    '<span>' + s.name + '</span>' +
+                    '<span class="region">' + s.region + '</span>' +
+                '</div>';
+            }).join('');
+            document.getElementById('pickerBody').innerHTML = html;
+        }
+
+        function openPicker() {
+            document.getElementById('storeSearch').value = '';
+            renderPickerList();
+            document.getElementById('pickerMask').classList.add('active');
+        }
+
+        function closePicker(e) {
+            if (e && e.target && e.target.id !== 'pickerMask') return;
+            document.getElementById('pickerMask').classList.remove('active');
+        }
+
+        function selectStore(id) {
+            activeStore = id;
+            var store = stores.find(function (s) { return s.id === id; });
+            document.getElementById('storeFilterText').textContent = store ? store.name : '全部门店';
+            closePicker();
+            renderList();
+        }
+
+        function openStore(id) {
+            location.href = 'store-history-detail.html?store=' + id + '&range=' + activeRange;
+        }
+
+        /* ===================== 导出工单表格 Excel ===================== */
+        var EXPORT_FIELDS = [
+            { key: 'id', label: '工单编号' },
+            { key: 'store', label: '门店' },
+            { key: 'category', label: '问题分类' },
+            { key: 'severity', label: '严重程度' },
+            { key: 'content', label: '整改内容' },
+            { key: 'requirement', label: '整改要求' },
+            { key: 'assignee', label: '责任人' },
+            { key: 'status', label: '工单状态' },
+            { key: 'createTime', label: '创建时间' }
+        ];
+        var exportState = 'config';
+        var exportFileName = '';
+        var exportOrders = [];
+        // 导出条件（弹层内可编辑）：时间范围、门店、导出列
+        var exportFilter = {
+            range: 'month',
+            start: '',
+            end: '',
+            store: 'all',
+            fields: EXPORT_FIELDS.map(function (f) { return f.key; })
+        };
+
+        function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+        function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+        function todayStr() { return fmtDate(new Date()); }
+        function daysAgoStr(n) {
+            var d = new Date();
+            d.setDate(d.getDate() - n);
+            return fmtDate(d);
+        }
+
+        // 演示用工单数据（含一条工单多条整改内容），日期按今天相对生成
+        var workOrders = [
+            { id: 'WO' + daysAgoStr(0).replace(/-/g, '') + '018', storeId: 's1', createTime: daysAgoStr(0) + ' 09:20', status: '处理中', assignee: '王芳', category: '服务质量；设备设施', severity: '一般；严重', contents: '收银台人员未按规范佩戴口罩；冷柜温度异常', requirement: '规范佩戴口罩；联系设备维保检查制冷系统' },
+            { id: 'WO' + daysAgoStr(0).replace(/-/g, '') + '031', storeId: 's2', createTime: daysAgoStr(0) + ' 15:52', status: '待处理', assignee: '黄丽', category: '服务质量；门店形象', severity: '一般；轻微', contents: '收银台无人值守；促销价签缺失', requirement: '安排人员值守；补齐价签' },
+            { id: 'WO' + daysAgoStr(1).replace(/-/g, '') + '012', storeId: 's1', createTime: daysAgoStr(1) + ' 16:35', status: '待验收', assignee: '刘洋', category: '门店形象', severity: '轻微', contents: '入口地贴卷边', requirement: '更换入口地贴，确保平整无卷边' },
+            { id: 'WO' + daysAgoStr(3).replace(/-/g, '') + '008', storeId: 's3', createTime: daysAgoStr(3) + ' 11:35', status: '已关闭', assignee: '赵磊', category: '商品陈列', severity: '一般', contents: '临期商品专区标识不清', requirement: '重新张贴临期商品标识' },
+            { id: 'WO' + daysAgoStr(7).replace(/-/g, '') + '021', storeId: 's2', createTime: daysAgoStr(7) + ' 09:42', status: '处理中', assignee: '黄丽', category: '环境卫生', severity: '严重', contents: '后厨卫生不达标', requirement: '清洁后厨操作台与地面' },
+            { id: 'WO' + daysAgoStr(15).replace(/-/g, '') + '009', storeId: 's1', createTime: daysAgoStr(15) + ' 10:18', status: '已关闭', assignee: '王芳', category: '商品陈列', severity: '一般', contents: '端架商品陈列不饱满', requirement: '按陈列标准补满端架' },
+            { id: 'WO' + daysAgoStr(30).replace(/-/g, '') + '017', storeId: 's4', createTime: daysAgoStr(30) + ' 10:22', status: '待指派', assignee: '—', category: '门店形象；设备设施', severity: '一般；严重', contents: '门头卫生不干净；门口灯箱不亮', requirement: '清洁门头；更换灯箱灯管' }
+        ];
+
+        function getStoreById(id) {
+            return stores.find(function (s) { return s.id === id; }) || null;
+        }
+
+        // 快捷时间范围 → 起止日期；全部 / 自定义按所选值
+        function rangeBounds() {
+            var end = todayStr();
+            if (exportFilter.range === 'today') return { start: end, end: end };
+            if (exportFilter.range === 'week') {
+                var d = new Date();
+                d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+                return { start: fmtDate(d), end: end };
+            }
+            if (exportFilter.range === 'month') {
+                var now = new Date();
+                return { start: now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-01', end: end };
+            }
+            if (exportFilter.range === 'custom') return { start: exportFilter.start, end: exportFilter.end };
+            return { start: '', end: '' };
+        }
+
+        function exportDateError() {
+            if (exportFilter.range !== 'custom') return '';
+            if (exportFilter.start && exportFilter.end && exportFilter.start > exportFilter.end) return '开始日期不能晚于结束日期';
+            if (!exportFilter.start && !exportFilter.end) return '请选择自定义时间范围';
+            return '';
+        }
+
+        function getFilteredOrders() {
+            var b = rangeBounds();
+            return workOrders.filter(function (o) {
+                if (exportFilter.store !== 'all' && o.storeId !== exportFilter.store) return false;
+                var d = o.createTime.slice(0, 10);
+                if (b.start && d < b.start) return false;
+                if (b.end && d > b.end) return false;
+                return true;
+            });
+        }
+
+        function exportRangeLabel() {
+            if (exportFilter.range === 'custom') {
+                if (!exportFilter.start && !exportFilter.end) return '自定义（未设置）';
+                return (exportFilter.start || '不限') + ' 至 ' + (exportFilter.end || '不限');
+            }
+            if (exportFilter.range === 'all') return '全部时间';
+            var b = rangeBounds();
+            return b.start + ' 至 ' + b.end;
+        }
+
+        function exportStoreLabel() {
+            var s = getStoreById(exportFilter.store);
+            return s ? s.name : '全部门店';
+        }
+
+        function exportFieldsLabel() {
+            return EXPORT_FIELDS.filter(function (f) {
+                return exportFilter.fields.indexOf(f.key) !== -1;
+            }).map(function (f) { return f.label; }).join('、');
+        }
+
+        function buildExportFileName() {
+            var d = new Date();
+            return '巡店工单表格_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.xlsx';
+        }
+
+        function openExportSheet() {
+            exportState = 'config';
+            // 以页面当前筛选作为初始值，弹层内仍可自由修改
+            exportFilter.range = activeRange;
+            exportFilter.store = activeStore;
+            exportFilter.start = '';
+            exportFilter.end = '';
+            exportFilter.fields = EXPORT_FIELDS.map(function (f) { return f.key; });
+            exportFileName = buildExportFileName();
+            renderExportSheet();
+            document.getElementById('exportMask').classList.add('active');
+        }
+
+        function closeExportSheet(e) {
+            if (e && e.target && e.target.id !== 'exportMask') return;
+            document.getElementById('exportMask').classList.remove('active');
+        }
+
+        function switchExportRange(key) {
+            exportFilter.range = key;
+            if (key === 'custom') {
+                if (!exportFilter.start) exportFilter.start = daysAgoStr(30);
+                if (!exportFilter.end) exportFilter.end = todayStr();
+            }
+            renderExportSheet();
+        }
+
+        function onExportDateChange() {
+            var s = document.getElementById('exportStart');
+            var e = document.getElementById('exportEnd');
+            exportFilter.start = s ? s.value : '';
+            exportFilter.end = e ? e.value : '';
+            refreshExportState();
+        }
+
+        function onExportStoreChange(el) {
+            exportFilter.store = el.value;
+            refreshExportState();
+        }
+
+        function toggleExportField(key) {
+            var i = exportFilter.fields.indexOf(key);
+            if (i === -1) exportFilter.fields.push(key);
+            else exportFilter.fields.splice(i, 1);
+            exportFilter.fields = EXPORT_FIELDS.filter(function (f) {
+                return exportFilter.fields.indexOf(f.key) !== -1;
+            }).map(function (f) { return f.key; });
+            var el = document.querySelector('#exportFields .export-check[data-key="' + key + '"]');
+            if (el) el.classList.toggle('on', exportFilter.fields.indexOf(key) !== -1);
+            refreshExportState();
+        }
+
+        function toggleAllExportFields() {
+            if (exportFilter.fields.length === EXPORT_FIELDS.length) {
+                exportFilter.fields = [];
+            } else {
+                exportFilter.fields = EXPORT_FIELDS.map(function (f) { return f.key; });
+            }
+            var wrap = document.getElementById('exportFields');
+            if (wrap) {
+                Array.prototype.forEach.call(wrap.querySelectorAll('.export-check'), function (el) {
+                    el.classList.toggle('on', exportFilter.fields.indexOf(el.getAttribute('data-key')) !== -1);
+                });
+            }
+            refreshExportState();
+        }
+
+        function buildExportConfigHtml() {
+            var chips = RANGE_TABS.map(function (t) {
+                return '<span class="export-chip' + (exportFilter.range === t.key ? ' on' : '') + '" onclick="switchExportRange(\'' + t.key + '\')">' + t.label + '</span>';
+            }).join('');
+            chips += '<span class="export-chip' + (exportFilter.range === 'custom' ? ' on' : '') + '" onclick="switchExportRange(\'custom\')">自定义</span>';
+
+            var storeOptions = '<option value="all"' + (exportFilter.store === 'all' ? ' selected' : '') + '>全部门店</option>' +
+                stores.map(function (s) {
+                    return '<option value="' + s.id + '"' + (exportFilter.store === s.id ? ' selected' : '') + '>' + s.name + '</option>';
+                }).join('');
+
+            var fieldsHtml = EXPORT_FIELDS.map(function (f) {
+                var on = exportFilter.fields.indexOf(f.key) !== -1;
+                return '<span class="export-check' + (on ? ' on' : '') + '" data-key="' + f.key + '" onclick="toggleExportField(\'' + f.key + '\')"><i></i>' + f.label + '</span>';
+            }).join('');
+
+            return '<div class="export-file-card">' +
+                    '<div class="xlsx-badge">XLSX</div>' +
+                    '<div style="flex:1;min-width:0;">' +
+                        '<div class="export-file-name">' + exportFileName + '</div>' +
+                        '<div class="export-file-desc" id="exportFileDesc"></div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="export-section">' +
+                    '<div class="export-section-title"><span>时间范围</span><span class="export-check-tip" id="exportRangeText" style="color:#9aa0a6;cursor:default;"></span></div>' +
+                    '<div class="export-chips">' + chips + '</div>' +
+                    '<div class="export-date-row' + (exportFilter.range === 'custom' ? ' active' : '') + '" id="exportDateRow">' +
+                        '<input type="date" class="export-date-input" id="exportStart" value="' + (exportFilter.start || daysAgoStr(30)) + '" onchange="onExportDateChange()">' +
+                        '<span class="export-date-sep">至</span>' +
+                        '<input type="date" class="export-date-input" id="exportEnd" value="' + (exportFilter.end || todayStr()) + '" onchange="onExportDateChange()">' +
+                    '</div>' +
+                '</div>' +
+                '<div class="export-section">' +
+                    '<div class="export-section-title"><span>门店</span></div>' +
+                    '<select class="export-select" id="exportStore" onchange="onExportStoreChange(this)">' + storeOptions + '</select>' +
+                '</div>' +
+                '<div class="export-section">' +
+                    '<div class="export-section-title"><span>导出内容</span><span class="export-check-tip" id="exportFieldTip" onclick="toggleAllExportFields()"></span></div>' +
+                    '<div class="export-fields" id="exportFields">' + fieldsHtml + '</div>' +
+                '</div>' +
+                '<div class="export-note">一条工单包含多条整改内容时，将在「整改内容」列中以分号分隔展示。</div>' +
+                '<div class="export-tip-error" id="exportDateTip" style="display:none;"></div>' +
+                '<div class="export-tip-error" id="exportEmptyTip" style="display:none;">当前条件下暂无可导出的工单，请调整时间范围或门店后重试。</div>';
+        }
+
+        function refreshExportState() {
+            exportOrders = getFilteredOrders();
+            var desc = document.getElementById('exportFileDesc');
+            if (desc) desc.textContent = '巡店工单表格（Excel）· 当前条件共 ' + exportOrders.length + ' 条工单';
+            var rangeText = document.getElementById('exportRangeText');
+            if (rangeText) rangeText.textContent = exportRangeLabel();
+            var fieldTip = document.getElementById('exportFieldTip');
+            if (fieldTip) fieldTip.textContent = (exportFilter.fields.length === EXPORT_FIELDS.length ? '清空' : '全选') + ' · 已选 ' + exportFilter.fields.length + '/' + EXPORT_FIELDS.length + ' 列';
+            var dateTip = document.getElementById('exportDateTip');
+            var err = exportDateError();
+            if (dateTip) {
+                dateTip.style.display = err ? 'block' : 'none';
+                dateTip.textContent = err;
+            }
+            var emptyTip = document.getElementById('exportEmptyTip');
+            if (emptyTip) emptyTip.style.display = (exportOrders.length || err) ? 'none' : 'block';
+            var btn = document.getElementById('exportGenerateBtn');
+            if (btn) {
+                var disabled = !exportOrders.length || !exportFilter.fields.length || !!err;
+                btn.disabled = disabled;
+                btn.style.opacity = disabled ? '.5' : '1';
+                btn.style.cursor = disabled ? 'not-allowed' : 'pointer';
+            }
+        }
+
+        function renderExportSheet() {
+            var body = document.getElementById('exportBody');
+            var foot = document.getElementById('exportFoot');
+
+            if (exportState === 'loading') {
+                body.innerHTML = '<div class="export-loading"><div class="export-spinner"></div><span>正在生成 Excel 表格...</span></div>';
+                foot.innerHTML = '';
+                return;
+            }
+
+            if (exportState === 'done') {
+                body.innerHTML =
+                    '<div class="export-done">' +
+                        '<div class="export-done-icon"><span class="ic" data-ic="check" data-sz="28" data-sw="2"></span></div>' +
+                        '<div class="export-done-text">Excel 表格已生成</div>' +
+                        '<div class="export-done-sub">共 ' + exportOrders.length + ' 条工单记录</div>' +
+                    '</div>' +
+                    '<div class="export-file-card" style="margin-top:14px;">' +
+                        '<div class="xlsx-badge">XLSX</div>' +
+                        '<div style="flex:1;min-width:0;">' +
+                            '<div class="export-file-name">' + exportFileName + '</div>' +
+                            '<div class="export-file-desc">已生成 · 约 ' + Math.max(12, exportOrders.length * 3) + ' KB</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="export-info">' +
+                        '<div class="export-row"><span class="label">时间范围</span><span class="value">' + exportRangeLabel() + '</span></div>' +
+                        '<div class="export-row"><span class="label">门店</span><span class="value">' + exportStoreLabel() + '</span></div>' +
+                        '<div class="export-row"><span class="label">导出内容</span><span class="value">' + exportFieldsLabel() + '</span></div>' +
+                    '</div>' +
+                    '<div class="export-note">可选择保存到本地或通过系统分享给其他同事。</div>' +
+                    '<div class="export-done-sub" id="exportFeedback" style="margin-top:8px;min-height:16px;"></div>';
+                foot.innerHTML =
+                    '<button class="export-btn export-btn-ghost" onclick="exportState=\'config\';renderExportSheet();">重新导出</button>' +
+                    '<button class="export-btn export-btn-ghost" onclick="shareExport()">分享</button>' +
+                    '<button class="export-btn export-btn-primary" onclick="saveExport()">保存到本地</button>';
+                if (window.hydrateIcons) window.hydrateIcons(body);
+                return;
+            }
+
+            body.innerHTML = buildExportConfigHtml();
+            foot.innerHTML =
+                '<button class="export-btn export-btn-ghost" onclick="closeExportSheet()">取消</button>' +
+                '<button class="export-btn export-btn-primary" id="exportGenerateBtn" onclick="generateExport()">生成 Excel 表格</button>';
+            refreshExportState();
+        }
+
+        function generateExport() {
+            exportOrders = getFilteredOrders();
+            if (!exportOrders.length) { UI.toast('当前条件下暂无可导出的工单'); return; }
+            if (!exportFilter.fields.length) { UI.toast('请至少选择一列导出内容'); return; }
+            var err = exportDateError();
+            if (err) { UI.toast(err); return; }
+            exportFileName = buildExportFileName();
+            exportState = 'loading';
+            renderExportSheet();
+            setTimeout(function () {
+                exportState = 'done';
+                renderExportSheet();
+            }, 650);
+        }
+
+        function saveExport() {
+            UI.toast('已保存到本地：' + exportFileName);
+            var fb = document.getElementById('exportFeedback');
+            if (fb) fb.textContent = '已保存到本地';
+        }
+
+        function shareExport() {
+            UI.toast('已调起系统分享');
+            var fb = document.getElementById('exportFeedback');
+            if (fb) fb.textContent = '已调起系统分享：' + exportFileName;
+        }
+
+        renderTabs();
         renderList();
     </script>
 </body>
