@@ -36,29 +36,30 @@ function readStatus(dir) {
   return o;
 }
 
-// 结构变更绑 CONTEXT：入口/状态机/权限/归属/计次/数据模型 等「结构类」取舍，必须附 CONTEXT 变更号
+// 结构变更绑 CONTEXT：变更记录里出现「结构类」表述的行，必须附 CONTEXT 变更号
 function checkContextBinding(ver) {
-  const p = path.join(ROOT, ver, '02-需求', '版本取舍清单.md');
+  const p = path.join(REPO_ROOT, '交付', ver, '评审记录', '变更记录.md');
   if (!fs.existsSync(p)) return [];
   const issues = [];
   fs.readFileSync(p, 'utf8').split(/\r?\n/).forEach((line, i) => {
     if (!/^\|/.test(line)) return;
-    if (!/(替换为|替换成|改为|移除)/.test(line)) return;
-    if (!/(入口|状态机|权限|归属|计次|数据模型|门店列表|摄像头列表)/.test(line)) return;
-    if (/CONTEXT|CHG-/i.test(line)) return;
-    issues.push(`版本取舍清单.md:${i + 1} 结构类取舍未绑 CONTEXT 变更号 → ${line.trim().slice(0, 60)}`);
+    if (/^\|\s*-{2,}/.test(line)) return;
+    if (!/(入口|状态机|权限|归属|计次|数据模型)/.test(line)) return;
+    if (!/(是（|是\(|→\s*是)/.test(line)) return;
+    if (/CHG-/i.test(line)) return;
+    issues.push(`变更记录.md:${i + 1} 结构类改动未绑 CONTEXT 变更号 → ${line.trim().slice(0, 60)}`);
   });
   return issues;
 }
 
-// 增量 PRD 基线差异：存在 版本取舍清单 = 增量版，PRD 必须有「基线差异」章节；不得残留旧版本号
-function checkBaselineDiff(ver) {
+// 增量 PRD 基线差异：首个基线版本之外，PRD 必须含「基线差异」；不得残留旧版本号
+function checkBaselineDiff(ver, versions) {
   const prd = path.join(ROOT, ver, '02-需求', '产品需求文档PRD.md');
-  const qc = path.join(ROOT, ver, '02-需求', '版本取舍清单.md');
   if (!fs.existsSync(prd)) return [];
   const t = fs.readFileSync(prd, 'utf8');
   const issues = [];
-  if (fs.existsSync(qc) && !/基线差异/.test(t)) {
+  const isBaseline = versions[0] === ver;
+  if (!isBaseline && !/基线差异/.test(t)) {
     issues.push('产品需求文档PRD.md 缺「基线差异清单」章节（增量版 PRD 必须给出与基线的差异）');
   }
   if (/本次\s*V2\.0\s*版本|不在本次\s*V2\.0/.test(t)) {
@@ -95,7 +96,7 @@ function runQuality(opts = {}) {
   if (latest) {
     const groups = [
       ['结构变更绑 CONTEXT', checkContextBinding(latest)],
-      ['增量 PRD 基线差异', checkBaselineDiff(latest)],
+      ['增量 PRD 基线差异', checkBaselineDiff(latest, versions)],
     ];
     for (const [name, issues] of groups) {
       if (!issues.length) {

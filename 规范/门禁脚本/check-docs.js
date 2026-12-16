@@ -128,7 +128,7 @@ for (const [s, a] of skillEntries) {
 
 // 6. 文字卫生关键词（仅 WARN，人工裁决）
 const HYGIENE_RE = /血泪教训|实测教训|已实际发生|曾被用户|已被用户|整轮返工|已废弃口径/;
-const HYGIENE_SKIP_FILES = new Set(['发版公告.md', '版本取舍清单.md', '需求确认与影响范围.md']);
+const HYGIENE_SKIP_FILES = new Set(['发版公告.md', '需求确认与影响范围.md']);
 function walkMd(dir, out = []) {
   for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
     if (d.name === 'node_modules' || d.name === '_归档' || d.name === '.git') continue;

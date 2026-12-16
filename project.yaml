@@ -1,0 +1,127 @@
+# AI商企视界 · 项目配置（机器可读入口）
+# 与 AGENTS.md 同源；三端版本取自 pom.xml / package.json / manifest.json 实际值。
+# 本文件不写任何地址、口令与凭证。
+项目名: AI商企视界
+仓库定位: 产品资产库 + 版本映射 + 流程规范 + 三端源码克隆（不是构建源）
+
+版本:
+  在研基线: v2.3.0
+  在册版本: [v2.3.0, v2.4.0, v2.5.0]
+  归档目录: 产品/_归档
+  台账: 版本台账.md
+  状态单源: 产品/<版本>/00-版本说明.md 的 YAML front-matter（status / baseline）
+  版本目录规则: 每个版本固定四层 01-原型 / 02-需求 / 03-发版 / 04-交付，空层放 README.md
+
+代码端:
+  - 目录: video-cloud-cbss
+    名称: 后端
+    技术栈: Java 1.8 + Spring Boot 2.2.0.RELEASE（Maven 多模块 unicom_common / role_right_shiro / video_server）
+    语言版本: Java 1.8
+    端口: 9900
+    部署前缀: 无（接口经 nginx /aisight/ 反向代理）
+    启动命令: mvn clean compile install -pl role_right_shiro -am -DskipTests && mvn compile -pl video_server && cd video_server && mvn spring-boot:run
+  - 目录: video-business-web
+    名称: PC 端
+    技术栈: Vue 2.6.11 + Element UI 2.15.12 + Vuex 3.6.0 + Vue CLI 4.5（vue-cli-service ~4.5.10）
+    语言版本: JavaScript（engines 锁 node =16.20.2）
+    端口: 9009（devServer）
+    部署前缀: /aisight/（VUE_APP_PUBLIC_PATH）
+    启动命令: npm install && npm run develop
+  - 目录: video-business-app
+    名称: 移动端
+    技术栈: uni-app 2.0.2-4070520250711001 + uview-ui 2.0.36 + Vue 2.6.x
+    语言版本: JavaScript（engines node >=14）
+    端口: H5 未显式配置（uni-app 默认 8080）
+    部署前缀: H5 静态托管；APP 走云打包，不得在中文路径下构建
+    启动命令: npm install && npm run serve
+
+外部依赖:
+  # 只写类型与用途，绝不写地址、端口凭据或口令
+  - 类型: 关系型数据库
+    用途: 业务库，存账号、企业、设备、巡店、工单、告警等业务表（外部既有实例，仓库不提供）
+  - 类型: 缓存
+    用途: 登录态与热点数据缓存
+  - 类型: 消息队列
+    用途: 告警事件消费链路
+  - 类型: 对象存储
+    用途: 告警抓拍图片存取
+  - 类型: 短信网关
+    用途: 验证码与告警通知下发
+  - 类型: 视频设备接入平台
+    用途: 实时视频、国标通道与客流过线数据
+  - 类型: 第三方开放平台
+    用途: 门店订单类数据对接
+  - 类型: 政务监管推送通道
+    用途: 告警信息向监管侧推送
+  - 类型: 文件传输服务
+    用途: 设备与算法侧文件交换
+  - 类型: 浏览器与本地办公程序
+    用途: 禅道文档插件的截图与 Excel/Word 产出（插件外部依赖）
+
+门禁脚本:
+  目录: 规范/门禁脚本
+  断言集: 插件/产品流程/规则/invariants.json
+  脚本:
+    - 名称: check-pipeline.js
+      覆盖: 结构门禁 + 质量门禁汇总，按 00-版本说明.md 校验状态与产物一致
+      用法: node 规范/门禁脚本/check-pipeline.js <版本>
+      通过标准: exit 0 = 结构全 PASS 且质量 PASS
+    - 名称: check-docs.js
+      覆盖: 单源存在性 / 版本目录命名 / 分层结构 / 文档命名 / 功能清单唯一性
+      用法: node 规范/门禁脚本/check-docs.js
+      通过标准: exit 0 = 无 ERROR
+    - 名称: check-status.js
+      覆盖: 版本状态复述（状态只写 00-版本说明.md）
+      用法: node 规范/门禁脚本/check-status.js
+      通过标准: exit 0 = 无复述
+    - 名称: check-invariants.js
+      覆盖: 业务不变量断言（INV-01 ~ INV-22）
+      用法: node 规范/门禁脚本/check-invariants.js
+      通过标准: exit 0 = 无 error 级失败
+    - 名称: check-quality.js
+      覆盖: 不变量全跑 + 结构变更绑 CONTEXT + 增量 PRD 基线差异
+      用法: node 规范/门禁脚本/check-quality.js
+      通过标准: exit 0 = 质量 PASS（warn 不阻断）
+    - 名称: check-memory.js
+      覆盖: 全局记忆资产（依赖本机 ~/.trae-cn/memory，非仓库内资产）
+      用法: node 规范/门禁脚本/check-memory.js [--days=60]
+      通过标准: exit 0 = 无 ERROR
+
+角色:
+  - 名称: 产品
+    负责约束: 2 知道做成什么样算对
+    仓库技能: [pm-flow, version-docs, feature-xlsx, data-contract, release-notes, zentao-fill]
+  - 名称: 架构
+    负责约束: 1 知道在改什么
+    仓库技能: [data-contract]
+  - 名称: 全栈
+    负责约束: 3 能跑起来
+    仓库技能: []
+  - 名称: 后端
+    负责约束: 3 能跑起来（后端侧）
+    仓库技能: []
+  - 名称: PC 前端
+    负责约束: 3 能跑起来（PC 侧）
+    仓库技能: []
+  - 名称: 移动端
+    负责约束: 3 能跑起来（移动侧）
+    仓库技能: []
+  - 名称: 测试
+    负责约束: 4 能证明做完了
+    仓库技能: [chandao-docs]
+
+目录:
+  产品: 产品/<版本>/
+  交付: 交付/<版本>/
+  规范: 规范/
+  环境: 环境/
+  插件: 插件/
+  版本台账: 版本台账.md
+  说明: 说明.md
+  不变量: 产品/CONTEXT.md
+  数据契约: 产品/DATA-CONTRACT.md
+  能力状态: 产品/能力状态索引.md
+
+插件:
+  注册表: 插件/注册表.yaml
+  已挂载: [产品流程, 禅道]

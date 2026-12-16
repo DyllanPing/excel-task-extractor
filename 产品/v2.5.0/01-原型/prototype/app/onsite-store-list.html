@@ -5,10 +5,11 @@
     <script src="../js/app-icons.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AI商企视界 - 现场巡店</title>
+    <title>AI商企视界 - 选择门店</title>
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/app-pages.css">
     <style>
         body.p-onsite-store-list { background: #f5f7f9; }
         .p-onsite-store-list .search-bar { padding: 8px 14px; background: #f5f7f9; position: sticky; top: 44px; z-index: 50; }
@@ -73,7 +74,7 @@
         .p-onsite-store-list .empty { padding: 70px 20px; text-align: center; color: var(--text-3); font-size: 13px; }
     </style>
 </head>
-<body class="p-onsite-store-list" data-title="现场巡店" data-back="history" data-back-fallback="inspection-home.html" data-right="recordsWrap">
+<body class="p-onsite-store-list" data-title="选择门店" data-back="history" data-back-fallback="inspection-home.html" data-right="recordsWrap">
     <div id="app">
         <header class="app-header"></header>
         <div style="display:none">
@@ -82,29 +83,61 @@
             </div>
         </div>
 
+        <!-- 定位区域 -->
+        <div class="location-bar">
+            <span class="location-icon ic" data-ic="pin" data-sz="18" data-sw="1.8"></span>
+            <span class="location-text locating" id="locationText">
+                <span class="loading-dot"></span>正在定位
+            </span>
+            <span class="relocate-btn" onclick="relocate()">重新定位</span>
+        </div>
+
         <div class="search-bar">
             <div class="search">
                 <span data-ic="search" data-sz="16" data-sw="2" style="color:var(--text-3)"></span>
-                <input id="keyword" maxlength="30" placeholder="搜索店铺名称" oninput="renderList()">
+                <input id="keyword" maxlength="30" placeholder="搜索门店名称" oninput="renderList()">
                 <span class="clear" id="clearBtn" onclick="clearKeyword()">&#10005;</span>
             </div>
         </div>
+        <div class="list-title" id="listTitle">附近的门店</div>
         <div class="list" id="storeList"></div>
     </div>
 
     <script src="../js/app-shell.js"></script>
     <script src="../js/ui.js"></script>
     <script>
-        var stores = [
+        // 模拟 GPS 匹配结果：实际开发中调用 navigator.geolocation + 逆地理解析
+        var mockLocation = { city: '长沙市', district: '天心区', address: '湖南省长沙市天心区坡子街附近' };
+        var allStores = [
             { id: 's1', name: '长沙果多美', address: '湖南省长沙市岳麓区麓山南路 88 号', letter: 'C' },
             { id: 's2', name: '武汉好又多', address: '湖北省武汉市洪山区珞喻路 126 号', letter: 'W' },
             { id: 's3', name: '南昌旺旺超市', address: '江西省南昌市红谷滩区凤凰中大道 9 号', letter: 'N' },
             { id: 's4', name: '郑州家园便利', address: '河南省郑州市金水区花园路 23 号', letter: 'Z' }
         ];
+        var nearbyStores = [];        // 当前定位匹配到的附近门店
+
+        function relocate() {
+            var t = document.getElementById('locationText');
+            t.className = 'location-text locating';
+            t.innerHTML = '<span class="loading-dot"></span>正在定位';
+            nearbyStores = [];
+            renderList();
+            setTimeout(applyLocation, 600);
+        }
+
+        function applyLocation() {
+            var t = document.getElementById('locationText');
+            t.className = 'location-text';
+            t.textContent = mockLocation.city + mockLocation.district;
+            nearbyStores = allStores.slice();
+            renderList();
+        }
+
+        applyLocation();
 
         function filtered() {
             var keyword = (document.getElementById('keyword').value || '').trim().toLowerCase();
-            return stores.filter(function (s) {
+            return nearbyStores.filter(function (s) {
                 return !keyword || s.name.toLowerCase().indexOf(keyword) !== -1 || s.address.toLowerCase().indexOf(keyword) !== -1;
             });
         }
@@ -144,7 +177,7 @@
         }
 
         function openStore(id) {
-            var store = stores.find(function (s) { return s.id === id; });
+            var store = nearbyStores.find(function (s) { return s.id === id; });
             if (!store) return;
             location.href = 'onsite-signin.html?storeId=' + store.id +
                 '&storeName=' + encodeURIComponent(store.name) +
