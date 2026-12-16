@@ -2,7 +2,7 @@
 > 自足入口：读完即可定位版本、目录、流程、门禁与产出；本文件不复述版本状态，状态只认 `产品/<版本>/00-版本说明.md`。
 
 ## 1. 项目一句话
-AI商企视界 = 产品资产库（按版本的原型 / 需求 / 发版 / 五件套）+ 版本映射 + 流程规范 + 三端源码克隆。**本仓库不是构建源**：无根级构建、无完整 DDL（33 个 SQL 片段分散在四处，见 `环境/建表脚本/README.md`）、PC 端无 lockfile，clone 后不能一键跑通。
+AI商企视界 = 产品资产库（按版本的原型 / 需求 / 发版 / 五件套）+ 版本映射 + 流程规范 + 三端源码。**本仓库不是构建源**：无根级构建、PC 端无 lockfile、无 Dockerfile，clone 后不能一键跑通；DDL baseline 已补齐（`环境/建表脚本/baseline_v2.3.0.sql`，73 张基表，尚未空库实跑复核）。
 
 ## 2. 三端映射（版本以 `pom.xml` / `package.json` 为准）
 | 目录 | 技术栈 | 端口 | 部署前缀 |
@@ -11,7 +11,7 @@ AI商企视界 = 产品资产库（按版本的原型 / 需求 / 发版 / 五件
 | `video-business-web/` | Vue 2.6.11 + Element UI 2.15.12 + Vue CLI 4.5（`~4.5.10`），Node 锁 `=16.20.2` | dev 9009 | `/aisight/`（`VUE_APP_PUBLIC_PATH`） |
 | `video-business-app/` | uni-app 2.0.2-4070520250711001 + uview-ui 2.0.36 + Vue 2.6.x，Node `>=14` | H5 未显式配置（uni-app 默认 8080） | H5 静态托管；APP 走云打包 |
 
-三端是独立 Git 克隆，被根 `.gitignore` 忽略，根仓库不跟踪其源码文件；三端真实历史在外部 GitLab。
+三端源码自 2026-12-16 起纳入本仓库版本控制（原各端 `.git` 已移至 `.git/embedded-repos-backup/`）；构建产物由 `.gitignore` 排除。版本 → 分支 → commit 见 `版本台账.md`。
 
 ## 3. 当前在研版本与版本目录规则
 - 在研基线 **v2.3.0**（`说明.md` 第一节与 `规范/术语表.md` 一致口径）；同一时刻只允许一个。
@@ -75,6 +75,6 @@ node 规范/门禁脚本/check-docs.js              # 命名与结构，exit 0 =
 node 规范/门禁脚本/check-status.js            # 状态单源，exit 0 = 无复述
 node 规范/门禁脚本/check-invariants.js        # 不变量断言，exit 0 = 无 error 级失败
 ```
-通过标准：四条命令全部 exit 0；断言集在 `插件/产品流程/规则/invariants.json`（变量 `GATE_RULES_PATH` 可覆盖）。2026-12-17 实测：`check-docs`、`check-status` 通过；`check-pipeline` 中 v2.3.0、v2.4.0 通过、v2.5.0 FAIL（退 02-需求）；`check-invariants` FAIL（INV-02、INV-08，均落在 v2.5.0）。门禁全绿 ≠ 设计正确，只回答形状与已知不变量。
+通过标准：四条命令全部 exit 0；断言集在 `插件/产品流程/规则/invariants.json`（变量 `GATE_RULES_PATH` 可覆盖）。2026-12-16 实测：`check-docs` ERROR 0 / WARN 3、`check-status` 0 处复述、`check-pipeline` v2.3.0 / v2.4.0 / v2.5.0 结构全 PASS、`check-invariants` 失败 0 项，四条均 exit 0。门禁全绿 ≠ 设计正确，只回答形状与已知不变量。
 ## 10. 进度标记约定
 任何 AI 每完成一步，必须单独输出一行：`进度 N/10 · 步骤名 · 产出 路径`（N 取第 5 节序号，路径写真实相对路径，不得写「已完成」而无路径）。

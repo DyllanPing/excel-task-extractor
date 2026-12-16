@@ -36,3 +36,6 @@ Thumbs.db
 
 # 一次性交付物：补丁与归档包只在本地生成，不入库
 *.bundle
+
+# Trae 临时分享包：本地生成，不入库
+.trae-html-share-packages/
