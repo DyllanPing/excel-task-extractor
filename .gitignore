@@ -33,3 +33,6 @@ Thumbs.db
 # 工作区补丁产物：只在本地生成与传递，不入库
 # 例外：video-cloud-cbss/docs/iterations/** 下的历史补丁是交付证据，已跟踪，不受影响
 *.patch
+
+# 一次性交付物：补丁与归档包只在本地生成，不入库
+*.bundle
